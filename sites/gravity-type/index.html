@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>(function(){try{var t=localStorage.getItem('gravity-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+  <title>GRAVITY — A Kinetic Type Specimen</title>
+  <meta name="description" content="A type specimen where the typeface is physical material: GRAVITY hangs from springs in Recursive variable font, straining under acceleration when grabbed and flung." />
+  <meta property="og:title" content="GRAVITY — A Kinetic Type Specimen" />
+  <meta property="og:description" content="Type that has mass. Verlet-simulated letters in Recursive variable font — weight and slant driven by velocity. A Swiss playground for the physics of letterforms." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e0d0b" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ccircle cx='16' cy='11' r='5' fill='%23ff4d00'/%3E%3Crect x='15' y='11' width='2' height='15' fill='%23f4f1ea'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip" href="#playground">Skip to axis playground</a>
+
+  <header class="nav" aria-label="Primary">
+    <a class="nav__mark" href="#top" aria-label="GRAVITY, back to top">
+      <span class="dot" aria-hidden="true"></span>GRAVITY
+    </a>
+    <nav class="nav__links">
+      <a href="#playground">Axes</a>
+      <a href="#waterfall">Waterfall</a>
+      <a href="#stress">Stress test</a>
+      <a href="guide/">Guide</a>
+    </nav>
+    <button class="theme" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+      <span class="theme__track"><span class="theme__knob"></span></span>
+    </button>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" id="hero" aria-label="Kinetic wordmark">
+      <div class="hero__meta">
+        <span class="kicker">Specimen No.7 — Recursive</span>
+        <span class="kicker kicker--right">Variable · 5 axes · one family</span>
+      </div>
+
+      <div class="stage" id="stage" role="img" aria-label="The word GRAVITY, rendered as seven letters suspended on physical springs. Drag them to fling them around.">
+        <!-- letter spans injected by main.js -->
+      </div>
+
+      <div class="hero__foot">
+        <p class="lede">
+          A typeface treated as a <em>physical material</em>. Grab a letter, throw it,
+          and watch its <span class="hl">weight</span> thicken under acceleration.
+          Type with mass.
+        </p>
+        <p class="hint" id="hint">
+          <span class="hint__pulse" aria-hidden="true"></span>
+          Drag the letters. Fling them hard.
+        </p>
+      </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto" aria-label="Statement">
+      <p class="manifesto__lead">
+        Most specimens lay type on a slab and ask you to admire it. This one
+        hands you the letters and lets you feel their <em>inertia</em>.
+      </p>
+      <div class="manifesto__grid">
+        <div>
+          <span class="num">01</span>
+          <h3>Every letter is a body</h3>
+          <p>Seven independent verlet particles, each tethered to an invisible anchor by a stiff spring. Disturb one and it overshoots, wobbles, and settles.</p>
+        </div>
+        <div>
+          <span class="num">02</span>
+          <h3>Speed becomes weight</h3>
+          <p>A letter’s velocity is piped straight into the <code>wght</code> and <code>slnt</code> axes. The faster it moves, the heavier and more raked it draws.</p>
+        </div>
+        <div>
+          <span class="num">03</span>
+          <h3>One family, infinite range</h3>
+          <p>No second typeface. Everything — the mono labels, the casual body, the black display — is Recursive, moving along its own axes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AXIS PLAYGROUND -->
+    <section class="playground" id="playground" aria-label="Axis playground">
+      <div class="section-head">
+        <span class="kicker">§ 01 — The controls</span>
+        <h2 class="section-title" data-slant>Turn the dials.</h2>
+      </div>
+
+      <div class="pg">
+        <div class="pg__specimen" aria-hidden="true">
+          <span id="pg-word">Handgloves</span>
+        </div>
+
+        <div class="pg__desc">
+          <p>Recursive carries five continuous axes. Drive them yourself: watch the
+          same ten letters walk from a hairline grotesque to a fat casual monospace
+          without ever swapping fonts.</p>
+        </div>
+
+        <div class="pg__sliders" id="sliders">
+          <!-- sliders injected by main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- WATERFALL -->
+    <section class="waterfall" id="waterfall" aria-label="Size waterfall">
+      <div class="section-head">
+        <span class="kicker">§ 02 — Waterfall</span>
+        <h2 class="section-title" data-slant>Sizes, top to bottom.</h2>
+      </div>
+      <div class="falls" id="falls">
+        <!-- waterfall rows injected by main.js -->
+      </div>
+    </section>
+
+    <!-- STRESS TEST -->
+    <section class="stress" id="stress" aria-label="Stress test">
+      <div class="section-head">
+        <span class="kicker">§ 03 — Stress test</span>
+        <h2 class="section-title" data-slant>Drop your own word.</h2>
+      </div>
+      <form class="stress__form" id="stress-form" autocomplete="off">
+        <label class="sr" for="stress-input">Type a word to drop into the pile</label>
+        <input id="stress-input" name="word" type="text" maxlength="14"
+               placeholder="type a word →" value="gravity" spellcheck="false" />
+        <button type="submit">Drop it</button>
+        <button type="button" id="stress-clear" class="ghost">Sweep</button>
+      </form>
+      <p class="stress__note">Letters fall under gravity, tumble, and pile against the floor. Sweep to start over.</p>
+      <div class="pit" id="pit" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__big" data-slant>GRAVITY</div>
+    <div class="foot__cols">
+      <div>
+        <span class="kicker">Colophon</span>
+        <p>Set entirely in <strong>Recursive</strong> by Arrow Type. Physics hand-rolled in verlet integration; letterforms measured on a <code>&lt;canvas&gt;</code>, rendered in the DOM.</p>
+      </div>
+      <div>
+        <span class="kicker">Axes in play</span>
+        <p><code>MONO</code> · <code>CASL</code> · <code>wght</code> · <code>slnt</code> · <code>CRSV</code> — all live, all driven by motion.</p>
+      </div>
+      <div>
+        <span class="kicker">Read the making-of</span>
+        <p><a href="guide/">Open the guide →</a></p>
+      </div>
+    </div>
+    <p class="credit">
+      Designed &amp; built end-to-end by <a href="guide/">Claude (Fable 5)</a> — part of a 20-site autonomous design experiment.
+    </p>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

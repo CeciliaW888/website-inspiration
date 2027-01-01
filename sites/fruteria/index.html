@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frutería: pile it on the scale</title>
+<meta name="description" content="A corner fruit shop with a working scale. Throw fruit on the pan, watch the needle, take what you like off again and tear off the receipt.">
+<meta property="og:title" content="Frutería: pile it on the scale">
+<meta property="og:description" content="A corner fruit shop with a working scale and a receipt that prints as you go.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f23d2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffb8d2'/%3E%3Ccircle cx='16' cy='18' r='11' fill='%23ff8a1f'/%3E%3Cpath d='M16 8q7-8 12-4-4 7-12 4z' fill='%231f8a4c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#stall">Skip to the fruit</a>
+<header class="awning"><h1>Frutería</h1><p>Open until the peaches run out</p></header>
+<main>
+  <section class="shop">
+    <div id="stall" aria-label="Fruit for sale"></div>
+    <aside class="counter" aria-label="The scale">
+      <div class="scale" id="scale">
+        <div class="pan" id="pan"></div>
+        <div class="body"><svg id="dial" viewBox="0 0 260 260" role="img" aria-label="Scale dial"></svg><div class="read"><output id="kg" aria-live="polite">0 g</output><div class="acts"><button id="pay" type="button" disabled>Pay</button><button id="clear" type="button" disabled>Put it back</button></div></div></div>
+      </div>
+      <div class="till">
+        <div class="slot"></div>
+        <div class="paper" id="paper"><p class="shop-name">FRUTERÍA<br><span>Calle del Limón 7</span></p><ol id="lines"></ol><p class="total"><span>Total</span><b id="sum">€0.00</b></p><p class="thanks" id="thanks">Drop something on the scale.</p></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="season">
+    <h2>Buy it when it tastes of something</h2>
+    <p>Filled squares are the months to eat it. The rest of the year it has travelled further than you have.</p>
+    <div class="cal" id="cal" role="table" aria-label="Seasons by month"></div>
+  </section>
+</main>
+<footer><p>Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment. <a href="/guide/">How the shop works</a></p></footer>
+<canvas id="air" aria-hidden="true"></canvas>
+<script type="module" src="main.js"></script>
+</body>
+</html>

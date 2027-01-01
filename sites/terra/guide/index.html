@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the worlds are made | Terra</title>
+<meta name="description" content="How the worlds are made: the thinking and the code behind Terra.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23efe8d8'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23a9c6cc' stroke='%2322303a' stroke-width='1.6'/%3E%3Cpath d='M8 13q5-5 9-2t7-1M9 21q4-3 8 0t6-2' fill='none' stroke='%23b5502f' stroke-width='2.4'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #efe8d8; color: #22303a; font: 500 1.12rem/1.6 'Libre Caslon Text', Georgia, serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 46rem; margin: 0 auto; padding: clamp(1.4rem, 5vw, 4rem) 1.2rem 5rem; }
+a { color: inherit; text-underline-offset: 4px; } a:hover { color: #b0452a; }
+.back { display: inline-flex; min-height: 44px; align-items: center; }
+h1 { font: 400 clamp(2.8rem, 8vw, 5.6rem)/1 'Libre Caslon Display', Georgia, serif; margin: 1.5rem 0 2rem; text-wrap: balance; letter-spacing: -.015em; }
+h2 { font: 400 clamp(1.6rem, 3.4vw, 2.3rem)/1.1 'Libre Caslon Display', Georgia, serif; margin: 3rem 0 .7rem; }
+p { margin: 0 0 1rem; } .lead { font-size: 1.28em; line-height: 1.45; }
+pre { background: #fffaf0; padding: 1.1rem 1.2rem; overflow-x: auto; font: 400 .84rem/1.55 'DM Mono', monospace; margin: 1.3rem 0; }
+footer { margin-top: 4rem; border-top: 2px solid; padding-top: 1rem; font-size: .9em; }
+::selection { background: #b0452a; color: #efe8d8; } :focus-visible { outline: 3px solid #b0452a; outline-offset: 3px; }
+</style>
+</head>
+<body><main>
+<a class="back" href="../">&larr; Back to Terra</a>
+<h1>How the worlds are made</h1>
+
+<p class="lead">Most planet generators are dark, glowing and set in space. This one is a printed sheet, because a map is a more interesting thing to do with a world than a render of it.</p>
+<h2>One height field, four drawings</h2>
+<p>A seed picks an offset into an endless field of noise. That field is baked once, on the graphics card, into a single 4,096 by 2,048 texture of heights. The globe, the paper gores, the elevation section and the place names all read from it, so they can never disagree: the summit you clicked in the list is the same pixel that rises in the section.</p>
+<p>Continents are nine octaves of gradient noise, pushed sideways by three more so that coasts curl. Mountains are ridged noise, allowed only where a slower pattern says there is a belt, and only inland.</p>
+<pre><code>float c=fbm(q+w*1.1,9)*2.1-uLevel;
+float belts=smoothstep(-.05,.5,fbm(q*1.3+40.,3)*2.+.25);
+float m=ridge(q*2.1+w*1.6+60.,8);
+float land=smoothstep(0.,.3,c);
+float h=c&gt;0.? c*.42+land*belts*m*uRough : c*.95;
+o=vec4(h,0.,0.,1.); }`;</code></pre>
+<h2>Engraving, not lighting</h2>
+<p>The dark side of the ball is never filled with a dark colour. It is drawn with lines that swell as the surface turns from the light, the way a copperplate engraver did it. Relief comes from tilting the surface normal by the slope and comparing it with the plain sphere, so flat ground keeps its printed tint exactly.</p>
+<pre><code>// engraved shade: lines that swell as the ball turns from the light
+float sh=smoothstep(.62,-.32,dot(normalize(mix(n,view,.45)),normalize(vec3(-.55,.5,.66))));
+float ly=asin(clamp(n.y*.94+n.z*.12-n.x*.30,-1.,1.))*(62.*sqrt(uZoom)); float w=abs(fract(ly)-.5)*2.; float fw=fwidth(ly)*2.2;
+float eng=smoothstep(1.-sh*.92-fw,1.-sh*.92+fw,w)*step(.02,sh); c=mix(c,uInk,eng*.72);</code></pre>
+<h2>Gores</h2>
+<p>A sphere will not lie flat, so globe makers printed it as twelve tapering strips. Each strip is a sinusoidal projection about its own meridian: the width at any latitude is the cosine of that latitude. Print the page, cut on the ink line, and it will close over a ball.</p>
+<h2>Names</h2>
+<p>A coarse copy of the field is read back and flood-filled into connected land and water. The largest pieces get names, and each name is pinned to the highest or deepest point inside its piece. Nothing is named that is not really there.</p>
+<h2>What it costs</h2>
+<p>The bake runs once per world. After that the globe redraws only when it moves, so a still page does no work at all. There are no libraries.</p>
+<footer><p>Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p></footer>
+</main></body>
+</html>

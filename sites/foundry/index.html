@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOUNDRY* — Type Cut Under Pressure</title>
+<meta name="description" content="A brutalist type foundry. Three fictional faces, fully specimen’d. Massive type, one acid-green accent, and headlines that slip like wet letterpress.">
+<meta property="og:title" content="FOUNDRY* — Type Cut Under Pressure">
+<meta property="og:description" content="Three faces. One colour. No decoration, only structure. A specimen site built entirely from code.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#161616">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23161616'/%3E%3Ctext x='16' y='25' font-family='Archivo Black,sans-serif' font-size='26' fill='%23c6f31e' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@100;300;500;700;900&family=Archivo+Black&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<noscript><style>@media (pointer:fine){ body,a,button,.glyph,.topnav a{ cursor:auto !important; } }</style></noscript>
+</head>
+<body>
+
+<!-- SVG filter definitions: the letterpress slip -->
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="slip" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.00001 0.008" numOctaves="2" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<!-- Crosshair cursor + coordinate readout (injected content sits here) -->
+<div class="crosshair" aria-hidden="true">
+  <span class="cross cross-v"></span>
+  <span class="cross cross-h"></span>
+  <span class="coords" id="coords">X000 · Y000</span>
+</div>
+
+<!-- Acid flood easter-egg layer -->
+<div class="flood" id="flood" aria-hidden="true"><span>ACID</span></div>
+
+<header class="topbar">
+  <a class="wordmark" href="#top">FOUNDRY<sup>*</sup></a>
+  <nav class="topnav" aria-label="Primary">
+    <a href="#gravure">Gravure</a>
+    <a href="#terrazzo">Terrazzo</a>
+    <a href="#monolith">Monolith</a>
+    <a href="#buy">Licence</a>
+  </nav>
+  <span class="topmeta">EST&nbsp;MMXXV · LON</span>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="plate hero" id="hero" aria-label="Foundry">
+    <div class="hero-frame">
+      <p class="kicker">Independent type foundry — <em>cut under pressure</em></p>
+      <h1 class="mega slip" data-slip>FOUNDRY<sup>*</sup></h1>
+      <div class="hero-row">
+        <p class="lede">Three faces. One&nbsp;colour. No decoration, only&nbsp;structure — drawn as vectors, set&nbsp;live, and never once saved as an image.</p>
+        <p class="hero-index"><span>01 — Gravure</span><span>02 — Terrazzo</span><span>03 — Monolith</span></p>
+      </div>
+    </div>
+    <div class="scrollcue" aria-hidden="true">SCROLL · <span>▼</span></div>
+  </section>
+
+  <!-- MARQUEE TICKER -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>ABCDEFGHIJKLMNOPQRSTUVWXYZ&nbsp;·&nbsp;0123456789&nbsp;·&nbsp;&amp;@?!#*—/</span>
+      <span>ABCDEFGHIJKLMNOPQRSTUVWXYZ&nbsp;·&nbsp;0123456789&nbsp;·&nbsp;&amp;@?!#*—/</span>
+    </div>
+  </div>
+
+  <!-- SPECIMEN 01 — GRAVURE -->
+  <section class="plate specimen dark" id="gravure" aria-label="Gravure specimen">
+    <div class="spec-head">
+      <div class="spec-title">
+        <span class="spec-no">Face 01</span>
+        <h2 class="spec-name slip" data-slip>GRAVURE</h2>
+      </div>
+      <dl class="spec-meta">
+        <div><dt>Classification</dt><dd>Display / Grotesque black</dd></div>
+        <div><dt>Cut</dt><dd>One weight, no apology</dd></div>
+        <div><dt>Glyphs</dt><dd>412 · Latin Extended</dd></div>
+      </dl>
+    </div>
+    <div class="waterfall waterfall-black" aria-hidden="true">
+      <p style="font-size:clamp(2.2rem,9vw,7rem)">Struck once, deep.</p>
+      <p style="font-size:clamp(1.6rem,6vw,4.4rem)">Ink pooled in every counter.</p>
+      <p style="font-size:clamp(1.15rem,3.6vw,2.4rem)">A face with weight you can feel through paper.</p>
+      <p style="font-size:clamp(.85rem,2vw,1.3rem)">Set from 8&nbsp;point to a headline the height of a doorway.</p>
+    </div>
+    <div class="glyphs" data-glyphset="black" aria-label="Gravure glyph set"></div>
+    <p class="spec-foot"><span>Gravure Black</span><span>Try the caps → hover to slip</span></p>
+  </section>
+
+  <!-- ACID MANIFESTO -->
+  <section class="plate manifesto acid" id="manifesto" aria-label="Manifesto">
+    <p class="mani-mark">¶</p>
+    <blockquote class="mani-text slip" data-slip>
+      TYPE IS NOT DECORATION. IT IS THE LOAD-BEARING WALL.
+    </blockquote>
+    <p class="mani-attr">— House rule, pinned above the drawing table</p>
+  </section>
+
+  <!-- SPECIMEN 02 — TERRAZZO -->
+  <section class="plate specimen" id="terrazzo" aria-label="Terrazzo specimen">
+    <div class="spec-head">
+      <div class="spec-title">
+        <span class="spec-no">Face 02</span>
+        <h2 class="spec-name slip" data-slip>TERRAZZO</h2>
+      </div>
+      <dl class="spec-meta">
+        <div><dt>Classification</dt><dd>Variable grotesque</dd></div>
+        <div><dt>Axes</dt><dd>Weight 100–900 · Width 62–125</dd></div>
+        <div><dt>Glyphs</dt><dd>689 · 14 languages</dd></div>
+      </dl>
+    </div>
+    <div class="axis-demo" aria-label="Weight and width axis demonstration">
+      <p class="axis-line" style="font-weight:100">Poured and polished</p>
+      <p class="axis-line" style="font-weight:300">Poured and polished</p>
+      <p class="axis-line" style="font-weight:500">Poured and polished</p>
+      <p class="axis-line" style="font-weight:700">Poured and polished</p>
+      <p class="axis-line" style="font-weight:900">Poured and polished</p>
+    </div>
+    <div class="glyphs" data-glyphset="grotesque" aria-label="Terrazzo glyph set"></div>
+    <p class="spec-foot"><span>Terrazzo VF</span><span>Five masters, infinite states</span></p>
+  </section>
+
+  <!-- SPECIMEN 03 — MONOLITH -->
+  <section class="plate specimen dark" id="monolith" aria-label="Monolith specimen">
+    <div class="spec-head">
+      <div class="spec-title">
+        <span class="spec-no">Face 03</span>
+        <h2 class="spec-name slip" data-slip>MONOLITH</h2>
+      </div>
+      <dl class="spec-meta">
+        <div><dt>Classification</dt><dd>Fixed-pitch mono</dd></div>
+        <div><dt>Cut</dt><dd>For code, receipts &amp; ruins</dd></div>
+        <div><dt>Glyphs</dt><dd>388 · Ligature-free</dd></div>
+      </dl>
+    </div>
+    <div class="mono-demo" aria-hidden="true">
+<pre>foundry@press:~$ cut --face monolith --size 96
+  loading masters .................. ok
+  hinting grid ..................... ok
+  set solid, no leading, no mercy .. ok
+&gt; every glyph the same width. that is the whole promise.</pre>
+    </div>
+    <div class="glyphs" data-glyphset="mono" aria-label="Monolith glyph set"></div>
+    <p class="spec-foot"><span>Monolith Mono</span><span>0.6em advance, forever</span></p>
+  </section>
+
+  <!-- BUY / LICENCE -->
+  <section class="plate buy" id="buy" aria-label="Licence">
+    <div class="buy-grid">
+      <div class="buy-copy">
+        <span class="spec-no">The whole drawer</span>
+        <h2 class="buy-head slip" data-slip>TAKE ALL<br>THREE.</h2>
+        <p>One licence. Three faces, every weight and width, all future cuts. Desktop, web, and the right to set something enormous.</p>
+        <ul class="buy-list">
+          <li><span>Desktop + Web + App</span><span>∞ seats</span></li>
+          <li><span>Variable + static masters</span><span>incl.</span></li>
+          <li><span>Lifetime updates</span><span>incl.</span></li>
+        </ul>
+      </div>
+      <div class="buy-price">
+        <p class="price"><span class="cur">£</span>240</p>
+        <p class="price-note">Perpetual · one payment</p>
+        <button type="button" class="btn-buy" id="btnBuy">BUY THE FAMILY</button>
+        <p class="price-sub">or licence a single face from £96</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-mega slip" data-slip>FOUNDRY<sup>*</sup></div>
+  <div class="foot-cols">
+    <p>*&nbsp;A specimen with no product. Every letter on this page is drawn in the browser — vectors, filters, and one green.</p>
+    <p class="foot-links">
+      <a href="/guide/">Read the build →</a>
+      <a href="#top">Back to top ↑</a>
+    </p>
+    <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment. <a href="/guide/">Colophon</a>.</p>
+  </div>
+  <p class="foot-hint" aria-hidden="true">psst — type <b>ACID</b></p>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>

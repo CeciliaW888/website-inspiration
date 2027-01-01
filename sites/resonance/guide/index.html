@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the sound becomes ink | Resonance</title>
+<meta name="description" content="How the sound becomes ink: the thinking and the code behind Resonance.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0e22'/%3E%3Cg fill='none' stroke='%23ff9bb0' stroke-width='1.1'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%236fa8dc'/%3E%3Ccircle cx='16' cy='16' r='12' stroke='%23355a9a'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #faf8f3; color: #14121a; font: 500 1.12rem/1.6 'Syne', sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 46rem; margin: 0 auto; padding: clamp(1.4rem, 5vw, 4rem) 1.2rem 5rem; }
+a { color: inherit; text-underline-offset: 4px; } a:hover { color: #c4145a; }
+.back { display: inline-flex; min-height: 44px; align-items: center; }
+h1 { font: 400 clamp(2.8rem, 8vw, 5.6rem)/1 'Syne', sans-serif; margin: 1.5rem 0 2rem; text-wrap: balance; letter-spacing: -.015em; }
+h2 { font: 400 clamp(1.6rem, 3.4vw, 2.3rem)/1.1 'Syne', sans-serif; margin: 3rem 0 .7rem; }
+p { margin: 0 0 1rem; } .lead { font-size: 1.28em; line-height: 1.45; }
+pre { background: #ffffff; padding: 1.1rem 1.2rem; overflow-x: auto; font: 400 .84rem/1.55 'DM Mono', monospace; margin: 1.3rem 0; }
+footer { margin-top: 4rem; border-top: 2px solid; padding-top: 1rem; font-size: .9em; }
+::selection { background: #c4145a; color: #faf8f3; } :focus-visible { outline: 3px solid #c4145a; outline-offset: 3px; }
+</style>
+</head>
+<body><main>
+<a class="back" href="../">&larr; Back to Resonance</a>
+<h1>How the sound becomes ink</h1>
+
+<p class="lead">Music visualisers glow in the dark. This one is printed: transparent inks on white paper, where every chord is a colour nobody mixed.</p>
+<h2>A note is a disc</h2>
+<p>Each note drops a disc of ink where it was played, pitch from left to right and brightness from bottom to top. Grooves are cut into the disc and travel outward with the sound. As the note dies, the ink thins.</p>
+<pre><code>function inkDisc(c, w, age) {
+  const R = age * SPEED, k = age / LIFE, col = P.rings[w.color % P.rings.length];
+  const a = Math.min(1, age * 5) * Math.pow(1 - k, 0.8) * (0.62 + 0.38 * w.strength);
+  c.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${a.toFixed(3)})`;
+  // grooves: rings alternate ink and bare paper, and the pattern travels outward with the sound
+  const pitch = WAVELEN + w.color * 9; let r = R;
+  c.beginPath();
+  for (let n = 0; n &lt; 9 &amp;&amp; r &gt; 0; n++) {
+    const band = pitch * (0.80 - n * 0.055), inner = Math.max(0, r - band);
+    c.moveTo(w.x + r, w.y); c.arc(w.x, w.y, r, 0, Math.PI * 2); if (inner &gt; 0) { c.moveTo(w.x + inner, w.y); c.arc(w.x, w.y, inner, 0, Math.PI * 2, true); }
+    r -= pitch;
+  }
+  c.fill();
+  return a;
+}
+function renderField(now) {</code></pre>
+<h2>Overprinting</h2>
+<p>The only trick is one setting. Discs are drawn in multiply mode, which is what real inks do: cyan over yellow is green, magenta over yellow is red, and three together are nearly black. Two notes that sound close together also land close together, so a dense chord makes a dense colour.</p>
+<h2>The music</h2>
+<p>Notes come from a wandering walk on a five-note scale, where nothing can clash. Each is two or three detuned oscillators with a slow swell, sent through four delay lines that feed back on themselves to make a room. There are no recordings.</p>
+<pre><code>function stepWalk(mood) {
+  // small steps favoured; occasional leap; gentle pull toward centre
+  const r = Math.random();
+  let step;
+  if (r &lt; 0.34) step = 0;
+  else if (r &lt; 0.7) step = Math.random() &lt; 0.5 ? 1 : -1;
+  else if (r &lt; 0.9) step = Math.random() &lt; 0.5 ? 2 : -2;
+  else step = Math.random() &lt; 0.5 ? 3 : -3;
+  degIdx += step;
+  const centre = ladder.length / 2;
+  degIdx += (centre - degIdx) * 0.05;
+  degIdx = Math.max(0, Math.min(ladder.length - 1, Math.round(degIdx)));
+  return ladder[degIdx];
+}</code></pre>
+<h2>Playing it</h2>
+<p>Tap to add a note. Drag up and down to open and close a filter over everything. The three moods change the scale, the tempo and the inks together, and Static Garden changes the paper too.</p>
+<h2>What it costs</h2>
+<p>At most forty discs are alive at once. Each is one path with up to nine rings, so the whole picture is redrawn from nothing every frame and there is no blur, no buffer and no trail to clean up.</p>
+<footer><p>Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p></footer>
+</main></body>
+</html>

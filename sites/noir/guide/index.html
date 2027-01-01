@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working Notes — The Meridian</title>
+<meta name="description" content="How The Meridian was built: a procedural art-deco ornament generator, stroke-dashoffset choreography, tiled film grain, and a projector beam that dims the whole page.">
+<meta property="og:title" content="Working Notes — The Meridian">
+<meta property="og:description" content="Art direction and technique behind a 1929 picture palace rebuilt entirely from parameters — no photographs, no images.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#3b0a14">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0a08'/%3E%3Cg stroke='%23c9a44a' stroke-width='1.3' fill='none' stroke-linecap='round'%3E%3Cpath d='M16 25V7M16 25L7 11M16 25L25 11M16 25L4 18M16 25L28 18'/%3E%3Cpath d='M5 26h22'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Limelight&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+
+<header class="g-bar">
+  <a class="monogram" href="../" aria-label="The Meridian, home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 30V13l9 12 9-12v17"/><path d="M5 34h30"/><path d="M20 9V5M13.5 10.5 11.8 7.2M26.5 10.5 28.2 7.2"/></g></svg>
+  </a>
+  <a class="back" href="../">← Back to the picture palace</a>
+</header>
+
+<main class="g-wrap">
+
+  <div class="g-head">
+    <p class="label">Working notes · Fable 25</p>
+    <h1>The Meridian</h1>
+    <svg class="g-fan" viewBox="0 0 340 78" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path stroke-width="1.4" d="M170 74V16M170 74L146 22M170 74L194 22M170 74L124 32M170 74L216 32"/>
+        <path stroke-width=".8" d="M170 74L104 44M170 74L236 44M170 74L88 56M170 74L252 56"/>
+        <path stroke-width="1" d="M120 74a50 50 0 0 1 100 0M96 74a74 74 0 0 1 148 0"/>
+        <path stroke-width="1" d="M8 76h324"/>
+      </g>
+    </svg>
+    <p class="standfirst">A 1929 picture palace, rebuilt from parameters rather than photographs.
+      Every fan, chevron, bulb and speck of grain on that page is generated at run time —
+      here is how, and why it was worth the trouble.</p>
+  </div>
+
+  <h2>The concept</h2>
+  <p>Art deco was the first ornamental style designed for the machine. Its motifs — the stepped
+    ziggurat, the sunburst fan, the chevron run, the lozenge lattice — are not drawings so much as
+    <em>instructions</em>: cut a module, repeat it, step it back, mirror it. A 1929 cinema was an
+    ornament factory in plaster, and the plasterers worked from parameters.</p>
+  <p>That makes deco unusually well suited to code. So <strong>The Meridian</strong> contains no
+    images at all. The marquee frame, the poster plates, the proscenium, the seat backs, the ticket
+    and the projector beam are all generated from a small library of geometry functions, and each
+    is measured against its own box at run time so the linework never stretches when the window
+    does. The fiction — a gilded northern picture palace, dark since 1968, reopening tonight — is
+    the reason to be strict about it. The rule of the house is that gold is <em>linework only</em>.
+    It never fills an area larger than a bulb.</p>
+
+  <h2>Art direction</h2>
+  <h3>Palette</h3>
+  <p>Six values, and the discipline to stop there. Red velvet carries the entire page.
+    Bordeaux appears only as an atmospheric bloom — behind the marquee, under the ticket — never as
+    a block. Champagne is the reading colour. Gold exists in three tones so that a stroke can imply
+    a bevel: a dark tone for the recessed pass, a mid tone for the body, a light tone for the
+    highlight and the lit filament of a bulb.</p>
+  <ul class="swatches">
+    <li><i style="background:#3b0a14"></i><span>#3b0a14 velvet</span></li>
+    <li><i style="background:#7a1a2b"></i><span>#7a1a2b bordeaux</span></li>
+    <li><i style="background:#b58d3c"></i><span>#b58d3c gold, dark</span></li>
+    <li><i style="background:#e2bb5b"></i><span>#e2bb5b gold</span></li>
+    <li><i style="background:#f6dd94"></i><span>#f6dd94 gold, light</span></li>
+    <li><i style="background:#efe3c2"></i><span>#efe3c2 champagne</span></li>
+  </ul>
+
+  <h3>Type</h3>
+  <p><strong>Limelight</strong> is a display face and nothing else: the marquee, the film titles,
+    the title card that appears on the screen. It is pure 1920s poster lettering and it becomes
+    unreadable below about 18px, which is a useful constraint — it forces every piece of running
+    text into <strong>Cormorant</strong>, whose light italic behaves like a programme note from the
+    period. Wayfinding — section numbers, ticket small print, the projection-booth label — is set
+    in tracked uppercase Cormorant at 0.22–0.26em, the letter-spacing of a brass plaque. All three
+    registers are locked to a fluid <code>clamp()</code> scale so that a 360px phone and a 1920px
+    display get the same proportions, not the same pixels.</p>
+
+  <h2>How it works</h2>
+
+  <h3>1 · The ornament generator</h3>
+  <p>Everything gilded on the site comes out of <code>deco.js</code>, which exports pure geometry:
+    functions take parameters and return SVG path data. Nothing in it touches the DOM. The most
+    useful primitive is the ziggurat-cornered rectangle, which is the single most deco shape there
+    is — it frames the marquee, the poster plates, the proscenium and the ticket, at four different
+    step sizes.</p>
+<pre><i>// rectangle with k-step ziggurat corners, step size s</i>
+<b>export function</b> steppedRect(w, h, s, k) {
+  <b>const</b> c = k * s;
+  <b>let</b> d = `M${c} 0H${w - c}`;
+  <b>for</b> (<b>let</b> i = 0; i &lt; k; i++) d += `v${s}h${s}`;   <i>// top-right stair</i>
+  d += `V${h - c}`;
+  <b>for</b> (<b>let</b> i = 0; i &lt; k; i++) d += `h${-s}v${s}`;  <i>// bottom-right</i>
+  d += `H${c}`;
+  <b>for</b> (<b>let</b> i = 0; i &lt; k; i++) d += `v${-s}h${-s}`; <i>// bottom-left</i>
+  d += `V${c}`;
+  <b>for</b> (<b>let</b> i = 0; i &lt; k; i++) d += `h${s}v${-s}`;  <i>// top-left</i>
+  <b>return</b> d + 'Z';
+}</pre>
+  <p class="caption">Relative commands mean the stairs are written once and reused at every corner.</p>
+  <p>The four film posters use the same library through <code>posterArt(seed, w, h)</code>, which
+    picks one of four motif families — rising sun, tower city, shell fan, lattice medallion — and
+    then draws ray counts, arc gaps and stroke weights from a seeded xorshift generator. Seeded,
+    not random: <em>The Sleepwalker’s Waltz</em> has the same poster on every visit, but nobody
+    drew it.</p>
+
+  <h3>2 · Draw-on choreography</h3>
+  <p>Deco linework wants to arrive rather than appear. Every generated path is measured with
+    <code>getTotalLength()</code>, its dash array is set to its own length, and CSS animates the
+    offset back to zero on a staggered delay when its section enters the viewport. Because the
+    length lives in a custom property, the whole choreography is two rules of CSS and no JavaScript
+    per frame.</p>
+<pre>el.style.setProperty(<b>'--len'</b>, Math.ceil(el.getTotalLength()) + 1);
+el.style.setProperty(<b>'--d'</b>, base + i * stagger + <b>'ms'</b>);
+
+<i>/* style.css */</i>
+[data-draw] {
+  stroke-dasharray: <b>var</b>(--len) <b>var</b>(--len);
+  stroke-dashoffset: <b>var</b>(--len);
+  transition: stroke-dashoffset 1.5s <b>cubic-bezier</b>(.19, 1, .22, 1);
+  transition-delay: <b>var</b>(--d, 0ms);
+}
+[data-draw].drawn { stroke-dashoffset: 0; }</pre>
+  <p>The one subtlety: ornaments are regenerated at their true pixel size on resize, so a rebuild
+    would silently reset a finished animation. The host element therefore carries a
+    <code>lit</code> class, and a rebuilt path checks for it and starts in the finished state.</p>
+
+  <h3>3 · Grain and projector flicker</h3>
+  <p>Regenerating a full-screen field of noise every frame is the obvious way to do film grain and
+    the wrong one. Instead four 128×128 noise tiles are built once with <code>createImageData</code>
+    and turned into repeating canvas patterns. Each frame picks a tile and a random sub-pixel
+    offset, which is enough to read as moving emulsion; the whole layer is composited over the page
+    with <code>mix-blend-mode: soft-light</code>. A warm wash on a three-frequency sine —
+    the projector’s carbon arc breathing — is drawn on top of it.</p>
+<pre><b>function</b> flicker(t) {
+  <b>return</b> (Math.sin(t * 11.3) * .5 + Math.sin(t * 27.7) * .3
+        + Math.sin(t * 3.9) * .2) * .5 + .5;
+}
+gctx.translate(-ox, -oy);
+gctx.fillStyle = patterns[idx];          <i>// one of four pre-baked tiles</i>
+gctx.fillRect(0, 0, w + TILE, h + TILE);</pre>
+
+  <h3>4 · The house lights</h3>
+  <p>The switch in the top right is the wow moment and also the structural one. It adds a single
+    class to <code>&lt;html&gt;</code>; everything else follows from CSS. A near-opaque veil fades
+    in over the whole document, the marquee bulbs go out, the nav drops to thirty per cent — and
+    the auditorium’s stage is promoted above the veil, so it is the only lit thing left in the
+    building. That is the entire trick: the page does not get darker, it gets <em>occluded</em>,
+    with one hole cut in the occluder.</p>
+  <p>Inside that hole, a canvas draws the beam as a clipped trapezoid from the projection port to
+    the screen, fills it with a length gradient in <code>lighter</code>, and scatters ninety dust
+    motes along the axis. Each mote lives in beam space — a position <code>u</code> along the axis
+    and <code>v</code> across it — so it stays inside the cone for free, regardless of viewport.
+    The same noise tiles are then drawn <em>again</em> inside the clip at higher opacity, which is
+    what makes the grain visible in the beam and nowhere else.</p>
+<pre><b>const</b> cx    = px + (screenCx - px) * u;            <i>// axis</i>
+<b>const</b> halfW = 13 + (screenHalfWidth - 13) * u;    <i>// cone widens from the port</i>
+<b>const</b> x     = cx + (m.v + drift) * halfW;
+bctx.globalAlpha = (.25 + .75 * Math.sin(u * Math.PI)) * beam;</pre>
+  <p>On the screen itself a second canvas runs an academy leader: circle, crosshair, a sweep hand
+    making one revolution per number, the countdown from eight to two, a cue dot in the top right
+    for the last fifth of each second, then the title card. The house dims itself when the stage is
+    more than half in view — you sit down, the lights go — and raises them again when you leave,
+    unless you have touched the switch yourself, at which point the building does as it is told.</p>
+
+  <h3>5 · The ticket</h3>
+  <p>The ticket is one artwork drawn twice into two <code>&lt;g&gt;</code> elements, each clipped by
+    a complementary polygon built from a single jagged polyline. Because both halves share that
+    line, the tear edge fits exactly until you pull it apart. The pull itself is integrated in the
+    main loop: each half gets a velocity, a spin and a gravity term, written out as an SVG
+    <code>transform</code> — cheap, and it lands with the slight over-rotation of paper.</p>
+
+  <h2>Performance</h2>
+  <ul>
+    <li><strong>One <code>requestAnimationFrame</code> loop</strong> for the entire site: grain,
+      beam, leader and ticket physics. It stops on <code>visibilitychange</code> and the beam and
+      leader are skipped entirely unless an IntersectionObserver reports the stage on screen.</li>
+    <li><strong>No per-frame layout reads.</strong> Booth and screen geometry are measured once per
+      resize into plain numbers; the loop only ever writes.</li>
+    <li><strong>Device pixel ratio capped at 2</strong> for the two scene canvases; the grain canvas
+      is deliberately left at 1× — coarse grain is the correct grain.</li>
+    <li><strong>Bulbs are pure CSS.</strong> Forty lamps with staggered negative delays, a few
+      on a jittery step-function flicker and one dead, cost nothing on the main thread.</li>
+    <li><strong>Reduced motion</strong> gets a considered fallback rather than a broken page: the
+      house stays lit, the ornament is drawn in place, grain holds still, the leader shows its title
+      card, and the ticket tears in one static, slightly crooked step.</li>
+  </ul>
+
+  <h2>What I would push further</h2>
+  <p>Three things. First, the beam is a flat gradient; the honest version is volumetric, raymarched
+    in a fragment shader so the cone has depth and the motes cast their own tiny shadows on the
+    beam behind them. Second, the marquee should be legible as a <em>sign</em> — changeable letters
+    on rails, with the current feature spelled out in individual tiles that slide into place, one
+    letter at a time, with the wrong letter occasionally arriving upside down. Third, the auditorium
+    is currently seen from one fixed seat. A very slight parallax between booth, beam, screen and
+    seat rows on scroll would make the room feel like a room instead of an elevation drawing — the
+    hard part being that it must never wobble, because a cinema that wobbles is a fairground.</p>
+  <p>There is also a piece of unfinished fiction: the four films have titles, directors, running
+    times and one line each, but no programme notes. A picture palace lives on its copy.</p>
+
+  <div class="g-foot">
+    <p><a href="../">← Return to The Meridian</a></p>
+    <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site
+      autonomous design experiment.</p>
+  </div>
+</main>
+</body>
+</html>

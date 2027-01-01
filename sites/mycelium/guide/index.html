@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Build notes — Mycelium, The Quiet Network</title>
+<meta name="description" content="How Mycelium was built: agent-based hyphal growth, anastomosis by spatial hash, Dijkstra re-routing after a cut, two-layer additive bloom, and the performance budget that keeps five cultures at 60fps." />
+<meta property="og:title" content="Build notes — Mycelium" />
+<meta property="og:description" content="Tips, tropism, fusion and re-routing: the engineering behind a fungal network that heals when you cut it." />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#07080a" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307080a'/%3E%3Cg stroke='%23d8f5e8' stroke-width='1.1' stroke-linecap='round' fill='none' opacity='.92'%3E%3Cpath d='M16 29 L16 20 L9 13'/%3E%3Cpath d='M16 20 L23 12'/%3E%3Cpath d='M16 24 L11 20'/%3E%3Cpath d='M23 12 L26 7'/%3E%3Cpath d='M23 12 L25 15'/%3E%3Cpath d='M9 13 L6 8'/%3E%3Cpath d='M9 13 L7 17'/%3E%3C/g%3E%3Ccircle cx='16' cy='20' r='1.5' fill='%239f6bff'/%3E%3Ccircle cx='26' cy='7' r='1.2' fill='%23ffc86b'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Inter+Tight:ital,wght@0,400;0,500;1,400&family=Sora:wght@300;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../style.css" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="g-wrap">
+
+  <a class="g-back" href="../"><span aria-hidden="true">←</span> Back to the cultures</a>
+
+  <header class="g-head">
+    <div>
+      <p class="label label--wide">Lab notebook — Culture 01–06</p>
+      <h1 class="g-title">Growing a network<br /><em>one tip at a time</em></h1>
+    </div>
+    <svg class="g-mark" viewBox="0 0 120 120" role="img" aria-label="Specimen mark: a branching filament">
+      <g fill="none" stroke="#d8f5e8" stroke-width="1" stroke-linecap="round" opacity="0.8">
+        <path d="M60 116 L60 74 L30 44" />
+        <path d="M60 74 L92 40" />
+        <path d="M60 92 L38 72" />
+        <path d="M92 40 L106 16" /><path d="M92 40 L104 52" /><path d="M92 40 L78 22" />
+        <path d="M30 44 L14 20" /><path d="M30 44 L16 58" /><path d="M30 44 L40 22" />
+        <path d="M38 72 L22 78" />
+      </g>
+      <circle cx="60" cy="74" r="2.6" fill="#9f6bff" />
+      <circle cx="106" cy="16" r="2" fill="#ffc86b" />
+      <circle cx="14" cy="20" r="2" fill="#ffc86b" />
+      <circle cx="60" cy="60" r="58" fill="none" stroke="rgba(154,163,173,0.22)" />
+    </svg>
+  </header>
+
+  <p class="g-lede">Five fungal cultures, none of them drawn. Each one is a few dozen agents obeying four rules — extend, lean, split, fuse — and everything else on the page is a consequence of those rules running in the dark.</p>
+
+  <article class="g-body">
+
+    <h3>The concept</h3>
+    <p>The brief asked for a bio-lab: a darkened room where fungal networks grow live, and a science essay that uses them as its illustrations. The trap in a page like this is decoration — pretty tendrils that mean nothing. So the rule for the build was that the essay and the simulation must not be able to lie to each other. If the text says a network re-routes around damage, the amber bead on screen has to genuinely re-run a shortest-path search over the surviving graph and take a longer road. It does.</p>
+    <p>That constraint shaped everything. The sim is not a particle effect; it is a graph that grows. Nodes and edges accumulate, and every other feature — trade, severance, signal — is a query against that graph.</p>
+
+    <h2>Art direction</h2>
+    <h3>Palette</h3>
+    <p>Petri-dark <code>#07080a</code> everywhere, so that light is the only expensive thing on the page. Hyphae are bioluminescent pale green <code>#d8f5e8</code>. Two accents are held back and spent deliberately: nutrient amber <code>#ffc86b</code>, which only ever means <em>a resource, or carbon in transit</em>, and UV violet <code>#9f6bff</code>, which only ever means <em>a signal, or a wound responding</em>. Chrome text sits in cool lab grey <code>#9aa3ad</code>. Because the accents are semantic, you can read the state of a dish from the colour of what is glowing in it without reading a word.</p>
+    <h3>Type</h3>
+    <p>Sora carries the display voice — geometric, slightly technical, tightened to −0.03em tracking and 0.92 leading so the hero reads as one dense object rather than three lines. Fragment Mono handles all instrumentation: specimen labels, live readouts, buttons. Its slightly humanist mono shapes stop the chrome feeling like a terminal emulator. Inter Tight does the long-read body at a 63-character measure, because the essay is the reason the dishes exist and it has to be comfortable at 900 words.</p>
+    <p>All three sit at a single fluid scale built on <code>clamp()</code>. Labels get positive tracking (0.14–0.24em) and the display gets negative — the widest and the tightest type on the page are twenty pixels apart, which is most of the tension in the layout.</p>
+
+    <h2>How the growth works</h2>
+    <p>A hypha extends only at its tip. So a tip is the agent: a position, a heading, and a target. Each simulation step it looks for the nearest unconsumed nutrient inside its sensing radius (re-checked every sixth step, not every step — that search is the hot loop), steers a fraction of the way toward it, adds a little noise plus a slow spatial field so filaments curve organically rather than wandering randomly, then advances by a step of roughly 1.6–1.8&nbsp;px, tuned per dish.</p>
+    <p>The interesting rule is the last one. Before committing the step, the tip asks whether any existing node lies within about four and a half pixels — the culture's fuse radius. If one does, it fuses to it and dies — anastomosis. That single line is what turns a branching tree into a mesh, and the mesh is what makes the network survivable.</p>
+
+<pre><code><span class="c">// one tip, one step — steer, advance, fuse or extend</span>
+<span class="k">let</span> turn = (rng() - <span class="s">0.5</span>) * wander;                     <span class="c">// ~0.10 on most dishes</span>
+turn += <span class="s">0.022</span> * Math.<span class="f">sin</span>(t.x * <span class="s">0.0115</span> + t.y * <span class="s">0.0091</span> + fieldPhase);
+<span class="k">if</span> (t.target) {
+  <span class="k">let</span> diff = Math.<span class="f">atan2</span>(t.target.y - t.y, t.target.x - t.x) - t.a;
+  turn += <span class="f">clamp</span>(diff, -<span class="s">0.11</span>, <span class="s">0.11</span>) * tropism;   <span class="c">// lean, don't snap</span>
+}
+t.a += turn;
+
+<span class="k">const</span> nx = t.x + Math.<span class="f">cos</span>(t.a) * stepLen;
+<span class="k">const</span> ny = t.y + Math.<span class="f">sin</span>(t.a) * stepLen;
+<span class="k">const</span> hit = t.grace > <span class="s">0</span> ? -<span class="s">1</span> : this.<span class="f">nearNode</span>(nx, ny, fuseR, t);   <span class="c">// spatial-hash lookup</span>
+this.<span class="f">drawSeg</span>(t.x, t.y, nx, ny);
+
+<span class="k">if</span> (hit >= <span class="s">0</span>) {                                   <span class="c">// anastomosis</span>
+  this.<span class="f">addEdge</span>(t.last, hit, t.wgt);
+  <span class="k">if</span> (rng() > fuseKeep) { tips.<span class="f">splice</span>(i, <span class="s">1</span>); <span class="k">continue</span>; }  <span class="c">// most tips stop at the graft</span>
+  t.last = hit;                                    <span class="c">// a few press on through the junction</span>
+} <span class="k">else if</span> (++t.n >= nodeEvery) { t.last = this.<span class="f">addNode</span>(t.x, t.y, t.id, t.seq); }</code></pre>
+    <p class="g-cap">Neighbour lookup uses an 8&nbsp;px bucket grid, so the fusion test is nine cells, never a scan of ten thousand nodes.</p>
+
+    <h2>Rendering: two layers and no clears</h2>
+    <p>Filaments are permanent, so redrawing them every frame would be absurd — a mature hero culture is over eight thousand segments. Instead each culture keeps two offscreen canvases that are only ever <em>added</em> to: a <strong>fine</strong> layer of 1&nbsp;px pale strokes, and a <strong>glow</strong> layer of the same geometry drawn very wide and very faint. Each frame the visible canvas is cleared and the two layers are composited with <code>globalCompositeOperation = 'lighter'</code>, giving real bloom for the cost of two <code>drawImage</code> calls, with no filters and no shaders.</p>
+
+<pre><code><span class="f">drawSeg</span>(ax, ay, bx, by, boost) {
+  <span class="c">// both bloom passes stay in the hyphae family (#d8f5e8) — a stray</span>
+  <span class="c">// teal or blue haze here would drift the whole culture off-palette</span>
+  <span class="k">const</span> g = this.gctx, f = this.fctx, b = boost || <span class="s">1</span>;
+  g.strokeStyle = <span class="s">`rgba(216,245,232,${<span class="s">0.045</span> * b})`</span>; g.lineWidth = <span class="s">4.2</span>;   <span class="c">// near bloom</span>
+  g.<span class="f">beginPath</span>(); g.<span class="f">moveTo</span>(ax, ay); g.<span class="f">lineTo</span>(bx, by); g.<span class="f">stroke</span>();
+  <span class="k">if</span> (!fast) {                                                <span class="c">// skipped at 20×</span>
+    g.strokeStyle = <span class="s">`rgba(216,245,232,${<span class="s">0.012</span> * b})`</span>; g.lineWidth = <span class="s">11</span>;  <span class="c">// far haze</span>
+    g.<span class="f">beginPath</span>(); g.<span class="f">moveTo</span>(ax, ay); g.<span class="f">lineTo</span>(bx, by); g.<span class="f">stroke</span>();
+  }
+  f.strokeStyle = <span class="s">`rgba(216,245,232,${<span class="s">0.42</span> * b})`</span>; f.lineWidth = <span class="s">1</span>;    <span class="c">// the filament</span>
+  f.<span class="f">beginPath</span>(); f.<span class="f">moveTo</span>(ax, ay); f.<span class="f">lineTo</span>(bx, by); f.<span class="f">stroke</span>();
+}</code></pre>
+    <p>Because the layers accumulate, overlapping filaments naturally brighten — dense regions glow harder without any special case. Traffic exploits this: when a nutrient bead finishes a journey, every edge it used is redrawn once at a slightly higher alpha. Well-used routes thicken and brighten over minutes, exactly as they do in a real colony. Nothing tracks “importance”; the canvas <em>is</em> the memory.</p>
+
+    <h2>Cutting, re-routing, healing</h2>
+    <p>The scalpel is the wow-moment and the thesis in one gesture. A drag is a line segment; every uncut edge is tested against it with a standard orientation test, and the ones that straddle it are marked severed. Adjacency lists are rebuilt without them and the structure layers are repainted once (not per cut, per frame — a fast drag can sever hundreds of filaments and only one repaint should happen).</p>
+    <p>Then the wound responds. Nutrients are deposited along the cut, tips are spawned from the severed ends aimed at the gap with their tropism turned up, and each new tip remembers which side of the cut line it started on. When a heal tip fuses with a node on the <em>other</em> side, that is a genuine bridge — count two of them and the readout says healed. No timers, no fake choreography.</p>
+
+<pre><code><span class="c">// wound response: nutrients in the gap, tips from both faces</span>
+<span class="k">for</span> (<span class="k">let</span> i = <span class="s">0</span>; i &lt;= <span class="s">5</span>; i++) {
+  <span class="k">const</span> t = i / <span class="s">5</span>;
+  <span class="k">const</span> px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t;
+  <span class="k">if</span> (this.<span class="f">inBounds</span>(px, py)) this.attr.<span class="f">push</span>({ x: px, y: py, used: <span class="k">false</span>, flash: <span class="s">0.6</span> });
+}
+<span class="k">for</span> (<span class="k">const</span> idx <span class="k">of</span> ends) {
+  <span class="k">const</span> n = this.nodes[idx];
+  <span class="k">const</span> a = Math.<span class="f">atan2</span>(my - n.y, mx - n.x) + jitter;
+  <span class="k">const</span> tip = this.<span class="f">mkTip</span>(n.x, n.y, a, idx, <span class="k">true</span>);   <span class="c">// heal=true tags which side it started on</span>
+  this.tips.<span class="f">push</span>(tip);
+}
+<span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> this.pulses) p.needsReroute = <span class="k">true</span>;</code></pre>
+
+    <p>Meanwhile the amber traffic notices. Each pulse carries the list of edge ids it is travelling over; if any of them is now severed, the pulse finds the node it has most recently passed and runs Dijkstra again from there. If a route exists it visibly takes the longer way; if none exists it stalls at the frontier, dimming and pulsing, and retries twice a second until the new growth reconnects the two halves. The essay’s claim and the pixels are the same object.</p>
+
+    <h2>The signal wave</h2>
+    <p>The propagation dish looks expensive and is almost free. Clicking runs one Dijkstra from the nearest node, producing a distance-from-source value for every node in the culture. A wavefront radius then grows at a fixed speed, and each frame the renderer strokes only the edges whose mean distance falls inside a 52&nbsp;px band behind that radius, fading with depth. The violet ring therefore travels through the network’s actual topology — it slows in sparse regions, splits at junctions, and stops dead at a severed branch, because it is following the graph and not the geometry.</p>
+
+    <h2>Performance</h2>
+    <ul>
+      <li><strong>One rAF loop</strong> for all five cultures plus the UV cursor halo. Each culture is gated by an <code>IntersectionObserver</code> with a 220&nbsp;px margin, so off-screen dishes cost nothing, and the whole loop is cancelled on <code>visibilitychange</code>.</li>
+      <li><strong>Chunked pre-simulation.</strong> A culture that only started growing when you scrolled to it would look empty. Instead each dish runs 42–62% of its growth in chunks sized to its own tip count — bigger chunks for a sparse colony, smaller for a busy one — across the first frames it is visible, so it reads as established when you arrive and still visibly growing while you read.</li>
+      <li><strong>Device pixel ratio capped at 2</strong>, and growth work is bounded per frame — never more than about twenty steps, even during the 20× time-lapse — so a stalled tab can never spiral.</li>
+      <li><strong>No per-frame layout reads.</strong> Canvas dimensions are measured on resize only, debounced at 220&nbsp;ms; readouts are written four times a second, never sixty.</li>
+      <li><strong>Dijkstra is rare</strong> — on pulse spawn, on a cut, on a wave — and the graph is small enough (2,000–8,000 nodes) that a binary-heap search costs well under a millisecond.</li>
+      <li><strong>Reduced motion</strong> gets a considered ending rather than a broken page: cultures settle to full maturity in a couple of frames and then hold perfectly still, with pulses and waves disabled. The dishes are still real, still cuttable, and simply stop moving on their own.</li>
+    </ul>
+
+    <h2>What I would push further</h2>
+    <p>Three things. First, real nutrient economics: right now the amber beads are traffic, but the fungus should actually price its partners — a host that receives more should send back more carbon, so the network’s thickened routes emerge from a market rather than from repetition. Second, growth in three dimensions, projected, so filaments can pass over one another instead of always fusing; the current mesh is slightly flatter than soil. Third, sound — a very quiet contact-mic bed keyed to fusion events, so anastomosis is something you hear before you notice it.</p>
+    <p class="g-note">Everything on both pages is code-native: no images, no video, no libraries. Two canvases per culture, a spatial hash, a heap, and about six hundred lines of JavaScript.</p>
+
+  </article>
+
+  <footer class="g-foot">
+    <p><a class="g-back" href="../"><span aria-hidden="true">←</span> Return to the cultures</a></p>
+    <p class="foot__credit">Designed &amp; built end-to-end by Claude (Fable&nbsp;5) — part of a 20-site autonomous design experiment.</p>
+  </footer>
+
+</div>
+</body>
+</html>

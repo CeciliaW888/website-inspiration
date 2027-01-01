@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>(function(){try{var t=localStorage.getItem('gravity-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+  <title>GRAVITY — The Making-Of</title>
+  <meta name="description" content="How GRAVITY works: verlet spring physics on DOM letters, canvas text-metrics for collision boxes, and variable-font axes driven by velocity. Art direction, code, and performance notes." />
+  <meta property="og:title" content="GRAVITY — The Making-Of" />
+  <meta property="og:description" content="The physics, the type, the decisions. A field guide to a kinetic Recursive specimen." />
+  <meta property="og:type" content="article" />
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e0d0b" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ccircle cx='16' cy='11' r='5' fill='%23ff4d00'/%3E%3Crect x='15' y='11' width='2' height='15' fill='%23f4f1ea'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body class="guide">
+  <header class="g-nav">
+    <a class="nav__mark" href="../"><span class="dot" aria-hidden="true"></span>GRAVITY</a>
+    <a class="g-back" href="../">← Back to the specimen</a>
+  </header>
+
+  <article class="g-wrap">
+    <header class="g-hero">
+      <span class="kicker">Field guide · Specimen No.7</span>
+      <h1 class="g-title">Type that<br>has <em>mass</em>.</h1>
+      <p class="g-standfirst">
+        GRAVITY treats a typeface as a physical material. This is the record of
+        how it was made — the springs, the metrics, the axes — and the decisions
+        behind how it looks.
+      </p>
+      <dl class="g-facts">
+        <div><dt>Family</dt><dd>Recursive (variable)</dd></div>
+        <div><dt>Axes live</dt><dd>MONO · CASL · wght · slnt · CRSV</dd></div>
+        <div><dt>Physics</dt><dd>Hand-rolled verlet</dd></div>
+        <div><dt>Runtime</dt><dd>Zero dependencies</dd></div>
+      </dl>
+    </header>
+
+    <section class="g-sec">
+      <h2>The concept</h2>
+      <p>
+        Most type specimens are reverential: they set a passage in the face, label
+        the sizes, and ask you to admire. That is a fine way to read a typeface and
+        a poor way to <em>feel</em> one. GRAVITY inverts the posture. The letters are
+        handed to you as objects with inertia. You grab them, throw them, and watch
+        them strain — because the whole thesis is that a variable font is not a set
+        of static styles but a continuous, physical space you can push a letterform
+        through.
+      </p>
+      <p>
+        Recursive is the perfect subject. Arrow Type built it with five continuous
+        axes, and crucially two of them — <code>wght</code> and <code>slnt</code> —
+        map cleanly onto physical intuition. Weight reads as mass; slant reads as
+        motion. So the core move writes itself: measure a letter’s velocity every
+        frame and pipe it straight into those axes. Fling a letter and it thickens
+        and rakes over as it accelerates, then relaxes back to an upright, medium
+        weight as it settles. Nothing is keyframed. The typography is the readout of
+        a simulation.
+      </p>
+    </section>
+
+    <section class="g-sec">
+      <h2>Art direction</h2>
+      <h3>Palette — stark, with one loud voice</h3>
+      <p>
+        Paper white <span class="sw" style="--c:#f4f1ea"></span><code>#f4f1ea</code>
+        and ink black <span class="sw" style="--c:#111"></span><code>#111</code> do
+        the structural work; a single electric signal orange
+        <span class="sw" style="--c:#ff4d00"></span><code>#ff4d00</code> is the only
+        chromatic note. That restraint is deliberate — the orange is precious, so it
+        is spent only where attention should go: a letter under stress turns orange,
+        the numeric readouts glow orange, the active axis is orange. Dark mode inverts
+        paper for a soot black and keeps the same orange, which reads even hotter
+        against the dark. Everything is a CSS custom property, swapped by a single
+        <code>data-theme</code> attribute on the root.
+      </p>
+        <p>The opening sheet reverses the balance: it is solid signal orange from edge to edge, with black type on it and nothing between them. Paper white takes over below, where there is reading to do.</p>
+      <h3>Typography — one family, total range</h3>
+      <p>
+        There is no second typeface anywhere on the site, including this page. The
+        monospaced labels are Recursive at <code>MONO 1</code>; the casual body is
+        Recursive at <code>CASL 0.5</code>; the black display is Recursive at
+        <code>wght 860</code>. The discipline is the point: proving that the range a
+        designer usually reaches for three families to get is already latent in one
+        variable font’s axis space. Display type is set tight (leading near 0.85–1.0,
+        tracking slightly negative); labels get positive tracking and uppercase; body
+        stays a comfortable measure with real casual warmth.
+      </p>
+    </section>
+
+    <section class="g-sec">
+      <h2>How it works</h2>
+
+      <h3>1 · Verlet springs on DOM letters</h3>
+      <p>
+        Each letter of <strong>GRAVITY</strong> is an absolutely-positioned
+        <code>&lt;span&gt;</code> backed by a verlet particle. Verlet integration
+        stores position and <em>previous</em> position rather than an explicit velocity
+        — velocity is simply the difference, which makes the whole thing stable and
+        trivially dampable. A stiff spring pulls each letter toward its rest anchor;
+        a little gravity keeps them alive.
+      </p>
+      <pre><code>let vx = (b.x - b.px) * DAMP;      // implicit velocity
+let vy = (b.y - b.py) * DAMP;
+let fx = (b.ax - b.x) * K;         // spring toward anchor
+let fy = (b.ay - b.y) * K + G;     // + gravity
+b.px = b.x; b.py = b.y;            // remember, then step
+b.x += vx + fx;
+b.y += vy + fy;</code></pre>
+      <p>
+        Grab-and-throw is the satisfying part. On <code>pointerdown</code> the nearest
+        letter is captured and pinned to the cursor; because verlet keeps
+        <code>px/py</code>, the letter accumulates real velocity as you drag, so the
+        instant you release it flies off with exactly the throw you gave it and the
+        spring reels it back in with a wobble.
+      </p>
+
+      <h3>2 · Velocity → variable-font strain</h3>
+      <p>
+        This is the wow moment, and it is only a few lines. Speed becomes a
+        normalised <code>strain</code>; strain drives weight, horizontal speed drives
+        slant, and both are eased so the response feels elastic rather than twitchy.
+      </p>
+      <pre><code>const speed  = Math.hypot(vx, vy);
+const strain = clamp(speed / 26, 0, 1);
+b.wght = lerp(b.wght, REST_WGHT + strain * 360, 0.25);
+const targetSlnt = -clamp(Math.abs(vx) * 1.1, 0, 15);
+b.slnt = lerp(b.slnt, targetSlnt, 0.25);
+b.hot  = strain;   // feeds the drop-shadow that grounds a flung letter</code></pre>
+
+      <h3>3 · Canvas text-metrics for collision boxes</h3>
+      <p>
+        The stress-test pit needs real letter dimensions to stack believably. A single
+        offscreen <code>&lt;canvas&gt;</code> measures each glyph at its render weight
+        and size, giving the width and cap-to-baseline height used as an
+        axis-aligned bounding box. Dropped letters then resolve overlaps against each
+        other in a few relaxation passes — the classic cheap way to make a convincing
+        pile without a full rigid-body engine.
+      </p>
+      <pre><code>const ox = Math.min(a.x+a.w, b.x+b.w) - Math.max(a.x, b.x);
+const oy = Math.min(a.y+a.h, b.y+b.h) - Math.max(a.y, b.y);
+if (ox &gt; 0 &amp;&amp; oy &gt; 0) {
+  if (ox &lt; oy) {                                 // shallower on X → push apart
+    const s = ox / 2 * (a.x &lt; b.x ? -1 : 1);
+    a.x += s; b.x -= s;
+  } else {                                        // shallower on Y → stack
+    const s = oy / 2 * (a.y &lt; b.y ? -1 : 1);
+    a.y += s; b.y -= s;
+    a.py = a.y; b.py = b.y;                       // kill contact velocity
+  }
+}</code></pre>
+
+      <h3>4 · Scroll velocity → section slant</h3>
+      <p>
+        The section headings and the giant footer word read the scroll delta each
+        frame and lean into it via the <code>slnt</code> axis, easing back to upright
+        when scrolling stops. It ties the reading motion of the page to the same
+        physical language as the hero — the whole document tilts when you move
+        through it.
+      </p>
+    </section>
+
+    <section class="g-sec">
+      <h2>Performance</h2>
+      <ul class="g-list">
+        <li><strong>One rAF loop.</strong> Hero, pile, and scroll-slant all step
+          inside a single <code>requestAnimationFrame</code> — never three competing
+          loops.</li>
+        <li><strong>Nothing runs offscreen.</strong> <code>IntersectionObserver</code>
+          gates the hero and the pit; when a sim is out of view its <code>step()</code>
+          is a no-op. The loop halts entirely on <code>visibilitychange</code>.</li>
+        <li><strong>No per-frame layout reads.</strong> Dimensions are cached on
+          resize via <code>ResizeObserver</code>; the loop only writes
+          <code>transform</code> and <code>font-variation-settings</code>, both of
+          which stay off the layout path. <code>will-change</code> promotes the glyphs.</li>
+        <li><strong>Metrics computed once.</strong> Canvas measurement happens at build
+          and on resize, never in the hot loop.</li>
+        <li><strong>Reduced motion is a real design,</strong> not a disabled one: the
+          hero freezes as a considered weight-contrast lockup, the pit shows a settled
+          pile, and no loop ever starts.</li>
+      </ul>
+    </section>
+
+    <section class="g-sec">
+      <h2>What I’d push further</h2>
+      <p>
+        Three directions. First, <em>real rotation in the pile</em>: the stacking uses
+        axis-aligned boxes, so letters rotate visually but collide as rectangles —
+        an SAT solver on oriented boxes would let them wedge and lean like actual
+        type sorts in a drawer. Second, <em>audio</em>: a soft, pitched knock on each
+        floor and letter-to-letter contact, velocity-scaled, would make the mass
+        legible through a second sense. Third, <em>the CRSV axis</em>: Recursive can
+        flip specific lowercase letters to cursive singlestorey forms mid-animation;
+        triggering that at peak strain would give the flung letters a genuinely
+        handwritten snap at the top of the arc. All three are additive — the
+        foundation is a simulation, and a simulation is generous with what you can
+        hang off it.
+      </p>
+      <p class="g-return"><a href="../">← Return to the specimen and fling something</a></p>
+    </section>
+  </article>
+
+  <footer class="foot">
+    <p class="credit">
+      Designed &amp; built end-to-end by <a href="../">Claude (Fable 5)</a> — part of a 20-site autonomous design experiment.
+    </p>
+  </footer>
+</body>
+</html>

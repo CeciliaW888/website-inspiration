@@ -1,0 +1,473 @@
+/* KINETIK — Plakatserie 01
+   Swiss trinity: paper, black, red. One cobalt, licensed to poster 02.
+   No gradients. No shadows. Flat colour and motion only. */
+
+:root{
+  --paper:#f2f0eb;
+  --ink:#1a1a1a;
+  --red:#e63329;
+  --cobalt:#2b4bd7;
+  /* --red is a swatch, correct for beams, rings, squares and edition
+     numerals — but at small text sizes on paper it reads at ~3.8:1,
+     under AA. Screen-print production runs a slightly denser text
+     plate for exactly this reason; --red-text is that plate. */
+  --red-text:#c42b23;
+
+  --pbg:var(--paper);
+  --pfg:var(--ink);
+  --rule:rgba(26,26,26,.30);
+
+  --chrome-bg:var(--paper);
+  --chrome-fg:var(--ink);
+  --chrome-rule:rgba(26,26,26,.30);
+
+  --mar:max(clamp(14px, 2.4vw, 44px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --bar:clamp(30px, 3.4vh, 42px);
+  --vhpx:100vh;
+
+  --fs-lbl:clamp(9px, .22vw + 8.1px, 11.5px);
+  --fs-sub:clamp(12px, .3vw + 10.6px, 15px);
+  --fs-title:clamp(42px, 8.4vmin, 104px);
+
+  /* easings — the entire aesthetic */
+  --e-cut:cubic-bezier(.86,0,.07,1);      /* decisive, guillotine */
+  --e-out:cubic-bezier(.19,1,.22,1);      /* long tail */
+  --e-ui:cubic-bezier(.4,.02,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{
+  background:var(--paper);
+  -webkit-text-size-adjust:100%;
+  scroll-behavior:auto;
+}
+
+body{
+  margin:0;
+  font-family:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-optical-sizing:auto;
+  color:var(--ink);
+  background:var(--paper);
+  overflow-x:clip;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+
+::selection{background:var(--red);color:var(--paper)}
+
+a{color:inherit}
+:focus-visible{
+  outline:2px solid var(--red);
+  outline-offset:3px;
+}
+
+.skip{
+  position:fixed;left:-999px;top:0;z-index:99;
+  background:var(--ink);color:var(--paper);
+  padding:.7em 1em;font-size:var(--fs-lbl);letter-spacing:.16em;text-transform:uppercase;
+}
+.skip:focus{left:0}
+
+/* the document needs exactly one real h1 for a sane heading outline, but
+   the exhibition's visual title lives in the colophon wall as a giant
+   wordmark — so the semantic heading is spoken, never seen */
+.sr-only{
+  position:absolute;width:1px;height:1px;
+  padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* body[data-tone] tracks whichever wall is centred (main.js → syncChrome);
+   letting the native UI (scrollbars, form controls) follow it is a free
+   consequence of state that was already being computed */
+body[data-tone="dark"]{color-scheme:dark}
+body[data-tone="light"]{color-scheme:light}
+
+.lbl{
+  font-size:var(--fs-lbl);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  font-weight:500;
+  line-height:1;
+  white-space:nowrap;
+}
+
+/* ── fixed chrome ───────────────────────────────────────────── */
+
+.bar{
+  position:fixed;left:0;right:0;z-index:20;
+  height:var(--bar);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1.2em;
+  padding:0 var(--mar);
+  background:var(--chrome-bg);
+  color:var(--chrome-fg);
+  transition:background-color .42s var(--e-ui), color .42s var(--e-ui);
+}
+.bar--top{
+  top:0;border-bottom:1px solid var(--chrome-rule);
+  height:calc(var(--bar) + env(safe-area-inset-top, 0px));
+  padding-top:env(safe-area-inset-top, 0px);
+}
+.bar--bot{
+  bottom:0;border-top:1px solid var(--chrome-rule);
+  height:calc(var(--bar) + env(safe-area-inset-bottom, 0px));
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+.bar__mid{opacity:.62}
+.bar__num b{font-weight:600}
+.bar__num .sep{opacity:.4;padding:0 .25em}
+.bar__now{font-weight:600}
+
+.idx{
+  list-style:none;display:flex;gap:0;margin:0;padding:0;
+}
+.idx button{
+  appearance:none;background:none;border:0;cursor:pointer;
+  color:inherit;font:inherit;
+  padding:.55em .5em;
+  display:block;position:relative;
+  opacity:.42;
+  transition:opacity .3s var(--e-ui);
+}
+/* the visible label stays an 11px exhibition numeral — the bar's height is
+   part of the design — but touch input still needs a real 44px target, so
+   the hit area is expanded invisibly past the label's own box. */
+.idx button::before{
+  content:"";
+  position:absolute;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:max(100%,44px);
+  height:44px;
+}
+.idx button::after{
+  content:"";position:absolute;left:.5em;right:.5em;bottom:.3em;
+  height:2px;background:var(--red);
+  transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .42s var(--e-out);
+}
+.idx button:hover{opacity:.8}
+.idx button[aria-current="true"]{opacity:1}
+.idx button[aria-current="true"]::after{transform:scaleX(1)}
+
+.bar__hint{opacity:.62;transition:opacity .6s var(--e-ui)}
+.bar__hint b{color:var(--red);font-weight:600}
+body.moved .bar__hint{opacity:0}
+
+/* ── gallery mechanics ──────────────────────────────────────── */
+
+#gallery{position:relative;height:calc(var(--vhpx) * 6)}
+#stage{
+  position:sticky;top:0;
+  height:var(--vhpx);
+  overflow:hidden;
+}
+#rail{
+  display:flex;
+  width:600%;
+  height:100%;
+  will-change:transform;
+}
+
+.poster{
+  flex:0 0 calc(100% / 6);
+  height:100%;
+  position:relative;
+  background:var(--pbg);
+  color:var(--pfg);
+  padding:calc(var(--bar) + var(--mar) * .7) var(--mar) calc(var(--bar) + var(--mar) * .7);
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:clamp(8px,1.4vh,18px);
+}
+.poster[data-tone="dark"]{
+  --pbg:var(--ink);
+  --pfg:var(--paper);
+  --rule:rgba(242,240,235,.34);
+}
+
+.pmar{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1.2em;
+  padding-bottom:.7em;
+  border-bottom:1px solid var(--rule);
+}
+.pmar--foot{
+  padding-bottom:0;padding-top:.7em;
+  border-bottom:0;border-top:1px solid var(--rule);
+}
+.pmar .lbl:nth-child(2){font-weight:600}
+.pmar--foot .lbl{opacity:.62}
+
+.field{position:relative;overflow:hidden}
+.field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.plate{background:var(--pbg)}
+
+.ptitle-block{
+  position:absolute;left:0;bottom:0;z-index:5;
+  max-width:min(48ch,58%);
+  padding:.85em 1.6em .1em 0;
+}
+.ptitle-block--right{left:auto;right:0;text-align:right;padding:.85em 0 .1em 1.6em}
+.ptitle-block--top{top:0;bottom:auto;padding:0 0 .95em 1.6em}
+.ptitle{
+  margin:0 0 .34em;
+  font-size:var(--fs-title);
+  font-weight:800;
+  letter-spacing:-.038em;
+  line-height:.92;
+  text-transform:uppercase;
+}
+.psub{
+  margin:0;
+  font-size:var(--fs-sub);
+  line-height:1.5;
+  max-width:44ch;
+  color:var(--pfg);
+  opacity:.78;
+}
+.ptitle-block--right .psub{margin-left:auto}
+.cue{
+  color:var(--red-text);
+  text-transform:uppercase;
+  letter-spacing:.13em;
+  font-size:.82em;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+/* ── 01 · TAKT ──────────────────────────────────────────────── */
+
+.field--takt{cursor:pointer;transition:box-shadow .3s var(--e-ui);touch-action:pan-y}
+.field--takt:hover,.field--takt:focus-visible{box-shadow:inset 0 0 0 1px var(--rule)}
+.takt-window{
+  position:absolute;left:0;top:2%;
+  font-size:min(59vh, 36vw);
+  width:.60em;height:.78em;
+  overflow:hidden;
+}
+/* the column the digit stands on — a plumb line down to the title,
+   making the poster's left-edge alignment a visible constructional
+   fact rather than an accident of whitespace */
+.takt-guide{
+  position:absolute;left:0;top:0;bottom:0;
+  width:1px;background:var(--rule);
+}
+.takt-strip{position:absolute;inset:0;will-change:transform}
+.takt-digit{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1em;font-weight:800;letter-spacing:-.05em;line-height:.72;
+}
+.takt-track{
+  position:absolute;right:0;top:5%;
+  width:min(46%, 44vw);height:clamp(9px,1.7vh,17px);
+  border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+}
+.takt-beam{
+  position:absolute;left:0;top:0;bottom:0;
+  width:26%;
+  background:var(--red);
+  will-change:transform;
+}
+.takt-beats{
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  display:flex;gap:clamp(8px,1vw,16px);
+}
+.takt-beats i{
+  width:clamp(16px,3.1vw,52px);height:clamp(16px,3.1vw,52px);
+  background:var(--pfg);opacity:.14;
+}
+.takt-beats i.on{background:var(--red);opacity:1}
+.takt-read{
+  position:absolute;right:0;bottom:0;
+  display:flex;flex-direction:column;align-items:flex-end;gap:.5em;
+  text-align:right;
+}
+.takt-read .lbl:first-child{opacity:.62}
+.takt-total{font-size:clamp(16px,2.6vw,30px);letter-spacing:.06em;font-weight:600}
+
+/* ── 02 · RASTER ────────────────────────────────────────────── */
+
+.field--raster{touch-action:pan-y}
+.raster-note{
+  position:absolute;right:0;top:0;z-index:5;
+  color:var(--cobalt);
+  background:var(--pbg);
+  padding:.55em 0 .7em 1.2em;
+}
+
+/* ── 03 · SCHNITT ───────────────────────────────────────────── */
+
+.sch-plate{position:absolute;inset:0;padding:0;overflow:hidden}
+.sch-plate--a{background:var(--paper);color:var(--ink)}
+.sch-plate--b{background:var(--ink);color:var(--paper);z-index:2}
+.sch-stack{
+  position:absolute;left:0;right:0;top:-.07em;
+  font-size:var(--sch-fs, 90px);
+  font-weight:800;letter-spacing:-.045em;line-height:.84;
+  text-transform:uppercase;
+}
+.sch-line{white-space:nowrap}
+.sch-stack em{font-style:normal;color:var(--red)}
+.sch-foot{position:absolute;right:0;top:.6em;opacity:.62}
+.sch-edge{
+  position:absolute;top:-12%;left:0;
+  width:clamp(3px,.42vw,6px);height:124%;
+  background:var(--red);z-index:3;
+  will-change:transform;
+}
+
+/* ── 04 · PULS ──────────────────────────────────────────────── */
+
+.puls-count{position:absolute;right:0;top:0;display:flex;gap:8px;z-index:4}
+.puls-count i{
+  width:clamp(10px,1.5vw,18px);height:clamp(10px,1.5vw,18px);
+  border:1px solid var(--paper);opacity:.4;
+  transition:opacity .16s linear;
+}
+.puls-count i.on{background:var(--paper);opacity:1}
+.puls-count i.down.on{background:var(--red);border-color:var(--red)}
+
+/* ── 05 · FALL ──────────────────────────────────────────────── */
+
+.field--fall{overflow:hidden}
+.fall-block{
+  position:absolute;left:0;bottom:0;
+  font-size:var(--fall-fs, 76px);
+  font-weight:800;letter-spacing:-.045em;
+  text-transform:uppercase;
+  line-height:.94;
+}
+.fall-line{display:flex;overflow:visible}
+.fall-ch{display:block;will-change:transform}
+.fall-ch.hot{color:var(--red)}
+.fall-floor{
+  position:absolute;left:0;right:0;bottom:0;
+  height:1px;background:var(--rule);
+}
+
+/* ── 06 · DRIFT ─────────────────────────────────────────────── */
+
+.field--drift{pointer-events:none;user-select:none}
+.drift-clock{
+  position:absolute;left:0;top:0;z-index:4;opacity:.62;
+  background:var(--pbg);padding:.5em 1.2em .6em 0;
+}
+.drift-warn{
+  position:absolute;right:0;top:0;z-index:4;
+  color:var(--red-text);
+  background:var(--pbg);
+  font-size:clamp(11px,1.05vw,15px);
+  letter-spacing:.22em;text-transform:uppercase;font-weight:600;
+  padding:.5em 0 .55em 1.2em;
+  border-bottom:2px solid var(--red);
+}
+
+/* ── colophon wall ──────────────────────────────────────────── */
+
+#colophon{
+  position:relative;z-index:10;
+  min-height:var(--vhpx);
+  background:var(--paper);
+  padding:calc(var(--bar) + var(--mar)) var(--mar) calc(var(--bar) + var(--mar));
+  display:flex;align-items:stretch;
+}
+.col-grid{
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  column-gap:clamp(12px,1.6vw,28px);
+  row-gap:clamp(16px,2.4vh,34px);
+  align-content:space-between;
+}
+.wordmark{
+  grid-column:1 / span 7;
+  margin:0;
+  font-size:clamp(52px,11.4vw,190px);
+  font-weight:800;letter-spacing:-.05em;line-height:.84;
+  text-transform:uppercase;
+}
+.col-lead{
+  grid-column:9 / span 4;
+  align-self:end;
+  margin:0;
+  font-size:var(--fs-sub);line-height:1.5;max-width:38ch;
+  opacity:.8;
+}
+.col-block{
+  grid-column:span 4;
+  border-top:1px solid var(--rule);
+  padding-top:.9em;
+}
+.col-block h3{margin:0 0 1.1em;opacity:.62;font-weight:500}
+.col-dl{margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:1.4em;row-gap:.55em;font-size:var(--fs-sub)}
+.col-dl dt{opacity:.62}
+.col-dl dd{margin:0}
+.col-works{list-style:none;margin:0;padding:0;font-size:var(--fs-sub)}
+.col-works li{
+  display:grid;grid-template-columns:2.4em 6.4em 1fr;align-items:baseline;
+  padding:.34em 0;border-bottom:1px solid rgba(26,26,26,.12);
+}
+.col-works li:last-child{border-bottom:0}
+.col-works b{font-weight:600;color:var(--red-text)}
+.col-works i{font-style:normal;opacity:.62;font-size:.92em}
+.col-note{margin:0 0 .9em;font-size:var(--fs-sub);line-height:1.5;max-width:44ch;opacity:.8}
+.col-note b{font-weight:600;opacity:1}
+.link{
+  color:var(--ink);text-decoration:none;
+  border-bottom:2px solid var(--red);
+  padding-bottom:1px;
+  transition:color .3s var(--e-ui);
+}
+.link:hover{color:var(--red-text)}
+.credit{
+  grid-column:1 / -1;
+  margin:0;align-self:end;
+  padding-top:1em;border-top:1px solid var(--rule);
+  font-size:var(--fs-lbl);letter-spacing:.13em;text-transform:uppercase;
+  opacity:.62;
+  display:flex;flex-wrap:wrap;gap:.8em;justify-content:space-between;
+}
+
+/* ── responsive ─────────────────────────────────────────────── */
+
+@media (max-width:1000px){
+  .col-block{grid-column:span 6}
+  .wordmark{grid-column:1 / span 12}
+  .col-lead{grid-column:1 / span 8}
+}
+@media (max-width:680px){
+  .sm-hide{display:none}
+  .bar__mid{display:none}
+  .ptitle-block,.ptitle-block--right{max-width:100%;padding-right:0;padding-left:0}
+  .ptitle-block--right{text-align:left;right:auto;left:0}
+  .ptitle-block--right .psub{margin-left:0}
+  .ptitle-block--top{padding-bottom:.8em}
+  .psub{font-size:12.5px;max-width:34ch}
+  .takt-window{font-size:min(34vh,66vw);top:8%}
+  .takt-track{width:52%}
+  .takt-beats{top:auto;bottom:32%;transform:none}
+  .takt-read{bottom:auto;top:calc(5% + 42px)}
+  .col-block{grid-column:1 / -1}
+  .col-lead{grid-column:1 / -1}
+  .col-works li{grid-template-columns:2.2em 5.6em 1fr}
+  .credit{justify-content:flex-start}
+  .idx button{padding:.55em .34em}
+  .drift-warn{font-size:10px;letter-spacing:.16em}
+}
+@media (max-width:460px){
+  .bar__hint{display:none}
+  .idx button{padding:.55em .26em}
+  .psub{max-width:32ch}
+}
+
+/* ── reduced motion ─────────────────────────────────────────── */
+
+@media (prefers-reduced-motion:reduce){
+  .bar,.idx button,.idx button::after,.takt-beats i,.puls-count i,.link{transition:none}
+  #rail{transition:none}
+}

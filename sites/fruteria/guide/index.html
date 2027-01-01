@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the shop works | Frutería</title>
+<meta name="description" content="How the shop works: the thinking and the code behind Frutería.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffb8d2'/%3E%3Ccircle cx='16' cy='18' r='11' fill='%23ff8a1f'/%3E%3Cpath d='M16 8q7-8 12-4-4 7-12 4z' fill='%231f8a4c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #ffb8d2; color: #2a1230; font: 500 1.12rem/1.6 'Figtree', sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 46rem; margin: 0 auto; padding: clamp(1.4rem, 5vw, 4rem) 1.2rem 5rem; }
+a { color: inherit; text-underline-offset: 4px; } a:hover { color: #b81f14; }
+.back { display: inline-flex; min-height: 44px; align-items: center; }
+h1 { font: 400 clamp(2.8rem, 8vw, 5.6rem)/1 'Bagel Fat One', sans-serif; margin: 1.5rem 0 2rem; text-wrap: balance; letter-spacing: -.015em; }
+h2 { font: 400 clamp(1.6rem, 3.4vw, 2.3rem)/1.1 'Bagel Fat One', sans-serif; margin: 3rem 0 .7rem; }
+p { margin: 0 0 1rem; } .lead { font-size: 1.28em; line-height: 1.45; }
+pre { background: #fff6e4; padding: 1.1rem 1.2rem; overflow-x: auto; font: 400 .84rem/1.55 'DM Mono', monospace; margin: 1.3rem 0; }
+footer { margin-top: 4rem; border-top: 2px solid; padding-top: 1rem; font-size: .9em; }
+::selection { background: #b81f14; color: #ffb8d2; } :focus-visible { outline: 3px solid #b81f14; outline-offset: 3px; }
+</style>
+</head>
+<body><main>
+<a class="back" href="../">&larr; Back to Frutería</a>
+<h1>How the shop works</h1>
+
+<p class="lead">Online shops are grids of photographs with a counter in the corner. A fruit shop is a pile of things you can pick up, and a needle that moves when you do.</p>
+<h2>The basket is the scale</h2>
+<p>There is no cart page. What is on the pan is what you are buying. Lift a pear off and it leaves the receipt. That one decision replaced quantity steppers, a remove button and an undo.</p>
+<h2>A very small physics engine</h2>
+<p>Every fruit is a circle with a weight. The engine moves them, pushes apart any two that overlap, and lets them trade a little spin when they rub. It runs 120 times a second however fast your screen is, which is what stops a pile from trembling.</p>
+<pre><code>const nx = dx / d, ny = dy / d, wa = a.held ? 0 : 1 / a.r ** 2, wb = b.held ? 0 : 1 / b.r ** 2, w = wa + wb; if (!w) continue; const p = (m - d) * .8;
+a.x -= nx * p * wa / w; a.y -= ny * p * wa / w; b.x += nx * p * wb / w; b.y += ny * p * wb / w;
+const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv &lt; 0) { const J = -rv * 1.12 / w; a.vx -= J * nx * wa; a.vy -= J * ny * wa; b.vx += J * nx * wb; b.vy += J * ny * wb; }</code></pre>
+<p>A fruit counts toward the total only when it is resting on the pan, or on something that is. Fruit in the air is free.</p>
+<h2>The needle</h2>
+<p>The dial is a spring. It overshoots, comes back and settles, because that is how you know a scale is real. The number beside it does not wobble, because that is how you know what you owe.</p>
+<pre><code>const goal = grams / MAX * 360; vneedle += ((goal - needle) * 130 - vneedle * 9) * dt; needle += vneedle * dt; hand.setAttribute(&#x27;transform&#x27;, `rotate(${(reduced ? goal : needle).toFixed(2)} 130 130)`);</code></pre>
+<h2>Drawing fruit</h2>
+<p>Each one is a few dozen numbers: a flat body, a darker shade cut by a circle, one highlight, a leaf. They are drawn by the same function on the tiles and on the scale, at any size. No two fruits weigh quite the same, because they never do.</p>
+<pre><code>function body(c, path, fill, shade, dx = -.22, dy = -.2) { c.fillStyle = fill; c.fill(path); c.save(); c.clip(path); c.fillStyle = shade; c.beginPath(); c.rect(-3, -3, 6, 6); c.arc(dx, dy, 1.02, 0, TAU, true); c.fill(&#x27;evenodd&#x27;); c.restore(); }</code></pre>
+<h2>Colour</h2>
+<p>Every tile is the colour that makes its fruit look best, not a colour from a palette. Lemons sit on blue, limes would sit on pink. The prices are on cream so they can always be read.</p>
+<footer><p>Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p></footer>
+</main></body>
+</html>

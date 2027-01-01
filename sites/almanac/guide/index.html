@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plate Notes — How the Solar Almanac Was Drawn</title>
+<meta name="description" content="Art-direction and engineering notes for The Solar Almanac: the observatory-plate palette and type, the solar-position mathematics behind every figure, the canvas arc-fan, the twilight ribbon, and the self-tracing analemma." />
+<meta property="og:title" content="Plate Notes — The Solar Almanac" />
+<meta property="og:description" content="How a code-native observatory plate is made: spherical astronomy, a 365-arc canvas fan, twilight bands and a pen-traced analemma." />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#f5efe2" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f5efe2'/%3E%3Cline x1='4' y1='24' x2='28' y2='24' stroke='%232b2620' stroke-width='1.2'/%3E%3Cpath d='M5 24 A11 11 0 0 1 27 24' fill='none' stroke='%236e88a8' stroke-width='1.4'/%3E%3Cpath d='M7 24 A9 9 0 0 1 25 24' fill='none' stroke='%23d9a441' stroke-width='1.4'/%3E%3Cpath d='M9 24 A7 7 0 0 1 23 24' fill='none' stroke='%23cf4f2e' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='11' r='2.3' fill='%23cf4f2e'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../style.css" />
+<style>
+  .guide { position: relative; z-index: 1; max-width: 46rem; margin: 0 auto;
+    padding: clamp(2.4rem,6vw,4.5rem) clamp(1.1rem,5vw,2rem) 5rem; }
+  .guide__back { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none;
+    font-family: var(--label); text-transform: uppercase; letter-spacing: .16em; font-size: var(--step--2);
+    font-weight: 600; color: var(--vermillion-ink); margin-bottom: 2.2rem; }
+  .guide__back:hover { color: var(--ink); }
+  .guide__rule { height: 2px; background: var(--ink); margin: 0 0 2.2rem; }
+  .guide h1 { font-weight: 500; font-size: var(--step-4); line-height: .95; letter-spacing: -.03em; margin: 0 0 .6rem; }
+  .guide__sub { font-size: var(--step-1); color: var(--ink-70); font-style: italic; margin: 0 0 2.4rem; max-width: 40ch; }
+  .guide h2 { font-weight: 500; font-size: var(--step-2); letter-spacing: -.015em; margin: 2.8rem 0 .8rem;
+    padding-top: 1.4rem; border-top: 1px solid var(--hair); }
+  .guide h3 { font-family: var(--label); text-transform: uppercase; letter-spacing: .14em; font-size: var(--step--1);
+    font-weight: 600; color: var(--vermillion-ink); margin: 1.8rem 0 .6rem; }
+  .guide p { font-size: var(--step-0); line-height: 1.68; color: var(--ink); margin: 0 0 1.1rem; max-width: 64ch; }
+  .guide p.dim { color: var(--ink-70); }
+  .guide em { font-style: italic; }
+  .guide strong { font-weight: 600; }
+  .guide ul { margin: 0 0 1.2rem; padding-left: 1.1rem; }
+  .guide li { margin: 0 0 .5rem; line-height: 1.6; }
+  .swatches { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 1.6rem; }
+  .swatch { display: flex; flex-direction: column; gap: .35rem; font-family: var(--label);
+    font-size: var(--step--2); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-70); }
+  .swatch i { width: 100%; height: 42px; display: block; border: 1px solid var(--hair); }
+  pre { background: var(--paper-lit); border: 1px solid var(--hair); border-left: 3px solid var(--vermillion);
+    padding: 1rem 1.1rem; overflow-x: auto; margin: 0 0 1.4rem; font-size: .82rem; line-height: 1.6;
+    font-family: "Archivo", ui-monospace, monospace; color: var(--ink); }
+  pre .c { color: var(--ink-45); font-style: italic; }
+  pre .k { color: var(--vermillion-ink); }
+  .guide__foot { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--ink);
+    font-size: var(--step--1); color: var(--ink-70); }
+  .guide__foot a { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<article class="guide">
+  <a class="guide__back" href="/">&larr; Back to the Almanac</a>
+  <div class="guide__rule"></div>
+  <h1>Plate Notes</h1>
+  <p class="guide__sub">On drawing a year of sunlight from arithmetic — the making of The Solar Almanac.</p>
+
+  <p>The Solar Almanac is a single argument dressed as an editorial sheet: that a figure which is
+    <em>accurate</em> is already, and almost automatically, beautiful. Nothing here is a photograph or a
+    stock texture. Every arc, band and figure-eight is computed in the browser from the same spherical
+    astronomy an observatory would have used with a sextant and a good clock in 1880 — and then plotted
+    with the restraint of a copperplate engraving.</p>
+
+  <h2>Art direction</h2>
+  <h3>The palette — an observatory plate</h3>
+  <p class="dim">The whole sheet lives on iron-gall ink over plate cream, the colours of a Victorian
+    almanac left in a drawer. Accent is spent only where it carries data: the season ramp runs cold to
+    hot exactly as sunlight does across the year.</p>
+  <div class="swatches">
+    <div class="swatch"><i style="background:#f5efe2"></i>Cream · paper</div>
+    <div class="swatch"><i style="background:#2b2620"></i>Iron-gall · ink</div>
+    <div class="swatch"><i style="background:#6e88a8"></i>Steel · winter</div>
+    <div class="swatch"><i style="background:#d9a441"></i>Gold · equinox</div>
+    <div class="swatch"><i style="background:#cf4f2e"></i>Vermillion · solstice</div>
+  </div>
+  <p>Colour is treated as a scale, not a decoration. In the arc-fan, an arc’s hue <em>is</em> its
+    declination: steel-blue for the low sun of deep winter, gold at the equinoctial hinge, vermillion at
+    the height of summer. Because the encoding is honest, the reader can decode temperature and season by
+    eye without ever consulting a legend.</p>
+
+  <h3>The type — Newsreader &amp; Archivo</h3>
+  <p class="dim">Running text and the large plate titles are set in <strong>Newsreader</strong>, an
+    optical-size serif with genuine editorial warmth, using <em>oldstyle numerals</em> throughout so the
+    figures sit into the line like an old data table rather than shouting from it. Every chart label,
+    axis numeral and small-cap is <strong>Archivo</strong>, tracked out to <code>0.16em</code> — the
+    engraver’s lettering against the writer’s prose. Drop caps open each plate; solstice callouts are set
+    in italic serif, the way a cartographer annotates by hand.</p>
+
+  <h2>The mathematics</h2>
+  <p>Two functions do most of the work. Declination — the sun’s angle north or south of the equator —
+    follows a cosine of the day of year; solar altitude follows from declination, latitude and hour
+    angle by the fundamental relation of the celestial sphere.</p>
+  <pre><span class="c">// sun's declination for day-of-year N (degrees). AXIAL = 23.44</span>
+<span class="k">function</span> declination(N) {
+  <span class="k">return</span> -AXIAL * Math.cos((360 / 365) * (N + 10) * RAD);
+}
+<span class="c">// altitude above the horizon (degrees)</span>
+<span class="k">function</span> altitude(lat, dec, H) {
+  <span class="k">const</span> p = lat * RAD, d = dec * RAD, h = H * RAD;
+  <span class="k">return</span> Math.asin(
+    Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h)
+  ) * DEG;
+}</pre>
+  <p>From these, everything falls out. Day length is twice the hour angle at which altitude crosses
+    zero; when the cosine that defines that crossing leaves the interval [-1, 1], the arithmetic itself
+    reports a <em>midnight sun</em> or a <em>polar night</em> — the equation runs out of horizon to
+    cross. That single guard is what makes the poleward drama honest rather than faked.</p>
+  <pre><span class="c">// hour angle where the sun reaches altitude `thr` (t = thr in radians)</span>
+<span class="k">const</span> c = (Math.sin(t) - Math.sin(p) * Math.sin(d)) / (Math.cos(p) * Math.cos(d));
+<span class="k">if</span> (c &lt;= -1) <span class="k">return</span> { kind: <span class="k">"up"</span>, H: 180 };   <span class="c">// always above threshold — midnight sun</span>
+<span class="k">if</span> (c &gt;= 1) <span class="k">return</span> { kind: <span class="k">"down"</span>, H: 0 };    <span class="c">// never above threshold — polar night</span>
+<span class="k">return</span> { kind: <span class="k">"partial"</span>, H: Math.acos(c) * DEG };</pre>
+
+  <h2>How each figure is drawn</h2>
+  <h3>Plate I — the arc fan</h3>
+  <p>Three hundred and sixty-five daily arcs is a lot of geometry to redraw on every frame of a slider
+    drag, so the fan is rendered to a <strong>2D canvas</strong> rather than as SVG paths. Each day is
+    sampled across its daylit hour-angle range; the arcs are drawn cold-to-warm so the summer vermillion
+    layers cleanly on top. A hairline grid, axis numerals and the hover highlight live in two
+    <strong>SVG</strong> layers pinned exactly over the canvas — SVG for the crisp, selectable plate
+    furniture, canvas for the heavy live morph. The draw-on is a left-to-right clip that sweeps across
+    the plot as the loop advances <code>reveal</code> from 0 to 1.</p>
+  <pre>ctx.rect(plotL - 1, 0, revealX - plotL + 1, ch);
+ctx.clip();                          <span class="c">// pen sweeps left→right</span>
+<span class="k">for</span> (<span class="k">const</span> N <span class="k">of</span> DAY_ORDER) {       <span class="c">// pre-sorted winter → summer</span>
+  ctx.strokeStyle = tempColor(declination(N));
+  <span class="c">// … sample altitude(lat, dec, H) across the daylit arc …</span>
+  ctx.stroke();
+}</pre>
+  <p>Hovering doesn’t hit-test 365 paths; it inverts the projection. The pointer’s position becomes a
+    solar time and altitude, and a single pass finds the day whose arc passes closest — cheap enough to
+    run on every <code>pointermove</code>, and it lets the tooltip report an exact date and day length.</p>
+
+  <h3>Plate III — the twilight ribbon</h3>
+  <p>The signature observatory graphic. For each of the year’s 365 days the same hour-angle solver is
+    asked for four thresholds — the horizon and civil, nautical and astronomical twilight at 6°, 12° and
+    18° below it. Filling the region between each band’s dawn edge and its (reversed) dusk edge produces
+    the moth-wing of twilight, plotted midnight-to-midnight down the day and January-to-December across
+    the year. Above the Arctic Circle the bands swell until they swallow the night whole.</p>
+
+  <h3>Plate V — the analemma</h3>
+  <p>The figure-eight is the sun photographed at the same clock-minute every week for a year: the sum of
+    the axial tilt and the <em>equation of time</em>, the orbit’s ellipse expressed as minutes early or
+    late. It is a natural for a self-drawing pen. The path is measured with
+    <code>getTotalLength()</code>, its <code>stroke-dashoffset</code> is walked from full length to zero
+    by the animation loop, and a small nib rides the exact point via <code>getPointAtLength()</code> so
+    the ink appears to flow from the tip.</p>
+  <pre>anaPath.style.strokeDashoffset = anaLen * (1 - p);
+<span class="k">const</span> pt = anaPath.getPointAtLength(anaLen * p);
+anaPen.setAttribute(<span class="k">"cx"</span>, pt.x);
+anaPen.setAttribute(<span class="k">"cy"</span>, pt.y);   <span class="c">// nib follows the flowing ink</span></pre>
+
+  <h2>Performance &amp; craft notes</h2>
+  <ul>
+    <li><strong>One rAF loop.</strong> A single scheduler drives the fan reveal, the latitude tween, and
+      the analemma pen, and it stops itself the instant no work remains — so an idle page burns nothing.</li>
+    <li><strong>Paused when unseen.</strong> The loop bails on <code>document.hidden</code>, and
+      <code>IntersectionObserver</code> is what arms each figure’s draw-on, so off-screen plates cost
+      nothing until they scroll into view.</li>
+    <li><strong>Live vs. settled.</strong> Dragging the slider re-plots only the canvas fan every frame;
+      the heavier SVG figures re-derive once, a beat after the latitude settles, keeping the drag itself
+      glass-smooth.</li>
+    <li><strong>Device-pixel ratio is capped at 2</strong>, and the canvas is only re-sized on a
+      debounced resize — never read back per frame.</li>
+    <li><strong>Reduced motion is a first-class state:</strong> every figure renders fully drawn and
+      static, the pen and sweeps simply switched off, so the page is complete and calm rather than
+      broken.</li>
+  </ul>
+
+  <h2>What I’d push further</h2>
+  <p class="dim">Given another day: refraction and solar-disc radius corrections so sunrise matches an
+    almanac to the minute; a draggable time-of-day cursor that walks a shadow across a little plan view;
+    an atmospheric-scattering tint on the twilight bands driven by the real Rayleigh curve; and a
+    print-stylesheet that renders any chosen latitude as an actual A3 plate, crop marks and all. The
+    architecture — pure functions in, SVG and canvas out — would absorb every one of them without a
+    rewrite.</p>
+
+  <div class="guide__foot">
+    <p>The Solar Almanac · designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site
+      autonomous design experiment. <a href="/">Return to the plates &rarr;</a></p>
+  </div>
+</article>
+</body>
+</html>

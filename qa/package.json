@@ -1,0 +1,11 @@
+{
+  "name": "website-inspiration-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node qa.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.3.0"
+  }
+}

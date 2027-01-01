@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kami: fold it by scrolling</title>
+<meta name="description" content="A square of paper that really folds. Scroll to make a dog, a cup and a samurai helmet, crease by crease, then take a sheet and fold anything you like." />
+<meta property="og:title" content="Kami: fold it by scrolling" />
+<meta property="og:description" content="One square, no cuts. Scroll to fold a dog, a cup and a samurai helmet, then fold your own." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#ffc933" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffc933'/%3E%3Cpath d='M4 12L16 4l12 8-12 15z' fill='%23263c8f'/%3E%3Cpath d='M4 12l12 4 12-4-12 15z' fill='%23fffaf0'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<a class="skip" href="#yours">Skip to folding your own</a>
+<canvas id="paper" aria-hidden="true"></canvas>
+
+<header><a href="#top">Kami</a><nav aria-label="Models"><a href="#dog">Dog</a><a href="#cup">Cup</a><a href="#kabuto">Helmet</a><a href="#yours">Your own</a></nav></header>
+
+<main id="top">
+  <section class="hero" data-bg="#ffc933" data-ink="#1c2455">
+    <h1><span lang="ja">折る</span>Fold it by scrolling</h1>
+    <div class="slot" data-model="hero"></div>
+    <p>One square of paper. No scissors, no glue, and nothing faked: every crease on this page turns a real sheet.</p>
+  </section>
+
+  <section class="make" id="dog" data-bg="#9fd8c3" data-ink="#123c34">
+    <div class="pin"><div class="words"><h2><span lang="ja">犬</span>Dog</h2><p class="lead">Five folds. The one every child in Japan learns first.</p><ol class="steps"></ol></div><div class="slot" data-model="dog"></div></div>
+  </section>
+
+  <section class="make flip" id="cup" data-bg="#ff9d8f" data-ink="#5a1020">
+    <div class="pin"><div class="words"><h2><span lang="ja">杯</span>Cup</h2><p class="lead">Also five. Use clean paper and it holds water for about ten minutes, which is long enough.</p><ol class="steps"></ol></div><div class="slot" data-model="cup"></div></div>
+  </section>
+
+  <section class="make" id="kabuto" data-bg="#f3ead8" data-ink="#1c2455">
+    <div class="pin"><div class="words"><h2><span lang="ja">兜</span>Samurai helmet</h2><p class="lead">Made from newspaper on the fifth of May, and worn until bedtime.</p><ol class="steps"></ol></div><div class="slot" data-model="kabuto"></div></div>
+  </section>
+
+  <section class="yours" id="yours" data-bg="#2f55d4" data-ink="#ffffff">
+    <div class="words">
+      <h2>Now you</h2>
+      <p class="lead">Take hold of the paper anywhere and drag. It creases halfway between where you picked it up and where you put it down, exactly as paper does.</p>
+      <div class="tools"><button id="undo" type="button">Unfold one</button><button id="flip" type="button">Turn over</button><button id="fresh" type="button">New sheet</button></div>
+      <p id="count" role="status">A fresh sheet.</p>
+    </div>
+    <div class="slot" data-model="yours" id="pad" tabindex="0" aria-label="A sheet of paper. Drag to fold it, or press F to fold it in half."></div>
+  </section>
+</main>
+
+<footer data-bg="#2f55d4"><p>Designed &amp; built end-to-end by Claude (Fable&nbsp;5) — part of a 20-site autonomous design experiment. <a href="/guide/">How the folding works</a></p></footer>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

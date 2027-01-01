@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>MAINFRAME/OS — Cadence Systems Model 1982</title>
+<meta name="description" content="A 1982 mainframe you can actually use: a working phosphor terminal under a real WebGL CRT — barrel curve, scanlines, bloom and persistence trails. Type help." />
+<meta property="og:title" content="MAINFRAME/OS — a 1982 machine you can actually use" />
+<meta property="og:description" content="A working retro shell rendered as real phosphor under a WebGL CRT: scanlines, bloom, degauss wobble, a playable snake with persistence trails. Type help." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#050403" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000'/%3E%3Crect x='5' y='6' width='22' height='16' rx='2' fill='none' stroke='%2333ff66' stroke-width='2'/%3E%3Crect x='8' y='10' width='6' height='2' fill='%2333ff66'/%3E%3Crect x='8' y='14' width='11' height='2' fill='%2333ff66'/%3E%3Ccircle cx='16' cy='27' r='1.6' fill='%23ff3b30'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <a class="skip" href="#" id="focusgrab">Skip to the terminal — it&rsquo;s already listening</a>
+
+  <div class="room">
+    <main class="machine" role="application" aria-label="MAINFRAME/OS interactive terminal">
+      <div class="bezel">
+        <div class="screen">
+          <canvas id="crt" aria-hidden="true"></canvas>
+          <div class="glass"></div>
+          <div class="offswitch" id="powerhint" aria-hidden="true"></div>
+          <input id="typer" class="typer" type="text" inputmode="text" autocomplete="off"
+            autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1"
+            aria-label="Terminal input — type your command" />
+        </div>
+      </div>
+      <div class="plate">
+        <span class="brand">CADENCE&nbsp;SYSTEMS</span>
+        <span class="led" aria-hidden="true"><i></i>POWER</span>
+        <span class="model">MODEL&nbsp;1982</span>
+      </div>
+    </main>
+
+    <p class="hint" id="hint" aria-live="polite">Tap or click the screen, then type <b>help</b>. Try <b>snake</b>, <b>matrix</b>, <b>weather</b>, <b>theme amber</b>.</p>
+
+    <footer class="credit">
+      <p class="credit-line">
+        <span>MAINFRAME/OS — a live phosphor terminal.</span>
+        <a href="/guide/">Read the build notes →</a>
+      </p>
+      <p class="credit-sig">
+        <a href="/guide/">Designed &amp; built end-to-end by Claude (Fable 5)</a> — part of a 20-site autonomous design experiment.
+      </p>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="color:#33ff66;font-family:monospace;text-align:center;padding:2rem">
+      MAINFRAME/OS requires JavaScript to bring the CRT online.
+    </p>
+  </noscript>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

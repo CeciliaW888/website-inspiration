@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom Engine — a generative flow-field gallery</title>
+<meta name="description" content="A generative art gallery built on curl-noise flow fields: eight curated seeds rendered live in the browser, a studio for minting your own, and an OKLCH palette system that makes every random harmony look deliberate.">
+<meta property="og:title" content="Bloom Engine — a generative flow-field gallery">
+<meta property="og:description" content="Curl-noise flow fields, seeded and reproducible. Eight works on permanent display, and a studio where you mint the ninth.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#101014">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101014'/%3E%3Cpath d='M5.5 24.5c8.5 2.5 15-1.5 15-8 0-5-6-7.5-9-3.5s1.5 9 7.5 8.2c5-.7 7-5 6.2-9.2' fill='none' stroke='%23e8e8ec' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Unbounded:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#collection">Skip to the collection</a>
+
+<header class="masthead" id="masthead">
+  <a class="mark" href="#top">
+    <svg class="mark__glyph" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path d="M5.5 24.5c8.5 2.5 15-1.5 15-8 0-5-6-7.5-9-3.5s1.5 9 7.5 8.2c5-.7 7-5 6.2-9.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+    <span>Bloom Engine</span>
+  </a>
+  <nav class="masthead__nav" aria-label="Sections">
+    <a href="#collection">Collection</a>
+    <a href="#colour">Colour</a>
+    <a href="#studio">Studio</a>
+    <a href="guide/">Guide</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow">Generative flow-field studio</p>
+        <h1 class="hero__title">The machine,<br>held like a&nbsp;brush.</h1>
+        <p class="standfirst">Bloom Engine releases particles into a curl-noise field and lets them leave ink. Nothing here is composed — everything is deposited. Eight seeds are on permanent display; the ninth is yours to mint.</p>
+        <dl class="readout" id="hero-readout">
+          <div><dt>Seed</dt><dd id="ro-seed">—</dd></div>
+          <div><dt>Field</dt><dd id="ro-field">—</dd></div>
+          <div><dt>Harmony</dt><dd id="ro-harmony">—</dd></div>
+          <div><dt>Strokes</dt><dd id="ro-strokes">0</dd></div>
+        </dl>
+        <a class="cta" href="#studio"><span>Enter the studio</span><svg viewBox="0 0 24 12" aria-hidden="true" focusable="false"><path d="M0 6h22M17 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+
+      <figure class="hero__work">
+        <div class="frame frame--hero">
+          <canvas id="hero-canvas" aria-label="Overture — a live generative artwork of luminous violet filaments"></canvas>
+          <span class="frame__veil" aria-hidden="true"></span>
+          <span class="frame__bar" id="hero-bar" aria-hidden="true"></span>
+        </div>
+        <figcaption>
+          <span class="work__name">Overture</span>
+          <span class="mono">0x2C7F91A4 · rendering live in your browser</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section collection" id="collection">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">i — Permanent collection</p>
+        <h2>Eight seeds, kept</h2>
+        <p class="lede">The same five hundred lines of engine, given eight different instructions. A change of field scale here, a change of blend mode there. Each was kept because it argues for something the others do not.</p>
+      </header>
+      <ul class="grid" id="grid"></ul>
+      <p class="note mono reveal">Every tile is drawn from its seed at page load. Reload and the strokes land in the same places, in the same order, forever.</p>
+    </div>
+  </section>
+
+  <section class="section colour" id="colour">
+    <div class="wrap colour__grid">
+      <header class="section-head reveal">
+        <p class="eyebrow">ii — The colour constraint</p>
+        <h2>Why the random palettes are never ugly</h2>
+        <p class="lede">Hue may wander. Chroma may wander. Lightness may not.</p>
+        <p class="body">Every palette in this building climbs the same ladder: five fixed rungs of OKLCH lightness, from a low ground tone to a near-white spark. Chroma is then capped at whatever that rung can physically carry before the colour falls out of sRGB, and clipped again if it still overshoots. What survives is a harmony with a guaranteed contrast structure — the engine can roll a thousand of them and none will be muddy, none will be the same, and none will need a designer’s veto.</p>
+        <button class="btn" id="roll" type="button">Roll five harmonies</button>
+      </header>
+      <div class="spines" id="spines" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section studio" id="studio">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">iii — The studio</p>
+        <h2>Mint the ninth</h2>
+        <p class="lede">Every control is a real engine parameter, not a filter. Pull the field scale down and the strokes lengthen into silk; push it up and the same particles shatter into smoke.</p>
+      </header>
+
+      <div class="studio__grid">
+        <figure class="studio__stage">
+          <div class="frame frame--studio">
+            <canvas id="studio-canvas" aria-label="Studio artwork, rendered from the current parameters"></canvas>
+            <span class="frame__veil" aria-hidden="true"></span>
+            <span class="frame__bar" id="studio-bar" aria-hidden="true"></span>
+          </div>
+          <figcaption class="studio__caption">
+            <span class="mono" id="studio-seed-label">—</span>
+            <span class="mono" id="studio-status">idle</span>
+          </figcaption>
+        </figure>
+
+        <form class="panel" id="panel" autocomplete="off">
+          <fieldset class="panel__block">
+            <legend>Seed</legend>
+            <div class="seedrow">
+              <input class="seedinput mono" id="seed" type="text" spellcheck="false" aria-label="Seed, eight hexadecimal digits" value="0x2C7F91A4">
+              <button class="btn btn--icon" id="reseed" type="button" title="New random seed" aria-label="New random seed">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10a6 6 0 1 1 2 4.5M4 15v-4h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel__block">
+            <legend>Field</legend>
+            <label class="ctl"><span class="ctl__name">Field scale</span><span class="ctl__val mono" id="v-fieldScale">2.05</span>
+              <input type="range" id="fieldScale" min="0.4" max="6" step="0.05" value="2.05"></label>
+            <label class="ctl"><span class="ctl__name">Turbulence</span><span class="ctl__val mono" id="v-turbulence">0.42</span>
+              <input type="range" id="turbulence" min="0" max="1" step="0.02" value="0.42"></label>
+            <label class="ctl"><span class="ctl__name">Swirl</span><span class="ctl__val mono" id="v-swirl">0.35</span>
+              <input type="range" id="swirl" min="0" max="3" step="0.05" value="0.35"></label>
+          </fieldset>
+
+          <fieldset class="panel__block">
+            <legend>Ink</legend>
+            <label class="ctl"><span class="ctl__name">Strokes</span><span class="ctl__val mono" id="v-particles">6400</span>
+              <input type="range" id="particles" min="1200" max="12000" step="200" value="6400"></label>
+            <label class="ctl"><span class="ctl__name">Stroke life</span><span class="ctl__val mono" id="v-life">340</span>
+              <input type="range" id="life" min="80" max="520" step="10" value="340"></label>
+            <label class="ctl"><span class="ctl__name">Weight</span><span class="ctl__val mono" id="v-weight">1.90</span>
+              <input type="range" id="weight" min="0.6" max="4" step="0.05" value="1.9"></label>
+            <label class="ctl"><span class="ctl__name">Opacity</span><span class="ctl__val mono" id="v-alpha">0.058</span>
+              <input type="range" id="alpha" min="0.015" max="0.14" step="0.002" value="0.058"></label>
+          </fieldset>
+
+          <fieldset class="panel__block">
+            <legend>Recipe</legend>
+            <label class="ctl ctl--select"><span class="ctl__name">Harmony</span>
+              <select id="recipe"></select></label>
+            <label class="ctl ctl--select"><span class="ctl__name">Release</span>
+              <select id="spawn">
+                <option value="uniform">Uniform</option>
+                <option value="edge">Lower edge</option>
+                <option value="band">Centre band</option>
+                <option value="column">Column</option>
+                <option value="ring">Ring</option>
+              </select></label>
+            <label class="ctl ctl--select"><span class="ctl__name">Ink mode</span>
+              <select id="blend">
+                <option value="lighter">Additive</option>
+                <option value="source-over">Absorbed</option>
+              </select></label>
+          </fieldset>
+
+          <div class="panel__actions">
+            <button class="btn btn--wide" id="copy" type="button">Copy link</button>
+            <button class="btn btn--wide btn--solid" id="download" type="button">Download 2× PNG</button>
+          </div>
+          <p class="panel__hint mono" id="hint">The seed reproduces this exactly, on any machine.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div>
+      <p class="footer__mark">Bloom Engine</p>
+      <p class="footer__line">Curl noise, seeded pseudo-randomness, and a lightness spine. No images were harmed — or used — in the making of this gallery.</p>
+    </div>
+    <nav class="footer__nav" aria-label="Footer">
+      <a href="guide/">The guide</a>
+      <a href="#collection">Collection</a>
+      <a href="#studio">Studio</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </div>
+  <div class="wrap">
+    <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment. <a href="guide/">Read the guide</a>.</p>
+  </div>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

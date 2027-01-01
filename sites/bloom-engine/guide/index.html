@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes on the Bloom Engine — how it was made</title>
+<meta name="description" content="How Bloom Engine works: curl-noise flow fields baked to a grid, resolution-independent stroke counts, seeded reproducibility, and the OKLCH lightness spine that keeps every random palette deliberate.">
+<meta property="og:title" content="Notes on the Bloom Engine">
+<meta property="og:description" content="Curl fields, a lightness spine, and one animation frame budget shared between ten artworks.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#101014">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101014'/%3E%3Cpath d='M5.5 24.5c8.5 2.5 15-1.5 15-8 0-5-6-7.5-9-3.5s1.5 9 7.5 8.2c5-.7 7-5 6.2-9.2' fill='none' stroke='%23e8e8ec' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Unbounded:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#read">Skip to the notes</a>
+
+<header class="masthead is-stuck">
+  <a class="mark" href="../">
+    <svg class="mark__glyph" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path d="M5.5 24.5c8.5 2.5 15-1.5 15-8 0-5-6-7.5-9-3.5s1.5 9 7.5 8.2c5-.7 7-5 6.2-9.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+    <span>Bloom Engine</span>
+  </a>
+  <nav class="masthead__nav" aria-label="Sections">
+    <a href="../">← The gallery</a>
+    <a href="../#studio">Studio</a>
+  </nav>
+</header>
+
+<main>
+  <section class="guide-head">
+    <div class="wrap">
+      <p class="eyebrow">Notes from the workshop</p>
+      <h1>How the engine draws without ever drawing.</h1>
+      <p class="standfirst">A working account of Bloom Engine: what it is made of, which decisions were taken deliberately, and where the interesting difficulty actually sat. A long read — four techniques, three code excerpts, no diagrams — the site is the diagram.</p>
+
+      <figure class="guide-strip">
+        <div class="frame">
+          <canvas id="plate" aria-label="Kelp Cathedral, rendering live"></canvas>
+          <span class="frame__veil" aria-hidden="true"></span>
+          <span class="frame__bar" id="plate-bar" aria-hidden="true"></span>
+        </div>
+        <figcaption>
+          <span class="ladder" id="ladder" aria-hidden="true"></span>
+          Plate: <em>Kelp Cathedral</em>, seed 0x11B3E4D2, rendering at half stroke count.
+          Below it, the five-rung lightness spine used by the <em>Overture</em> palette —
+          ground tone first, spark last.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="prose" id="read">
+    <div class="wrap prose__inner">
+
+      <h2>The premise</h2>
+      <p>Bloom Engine is a gallery with a working machine inside it. The machine has one idea: release a great many particles into a vector field, advect them, and deposit translucent ink at every step. There is no compositional layer, no drawing routine that knows what a flower looks like. The only instrument is <strong>density</strong> — where paths happen to agree, the image thickens; where they disagree, it stays open. Everything the collection contains, from the vertical nave of <em>Kelp Cathedral</em> to the shattered scatter of <em>Moth Garden</em>, is the same forty lines of advection under different instructions.</p>
+      <p>The gallery framing was not decoration. Generative work is usually presented as a wall of thumbnails, which flattens it: eight images that look like variations of one image. Giving each seed a name, a wall label and a fixed place forces the pieces to justify themselves individually, and forced me to tune each until it argued for something the others did not.</p>
+
+      <h2>Art direction</h2>
+      <p>The chrome is deliberately colourless — <code>#101014</code> walls, <code>#e8e8ec</code> text, a single hairline at 13% opacity. Every hue on the page belongs to an artwork. The one exception is the studio, where the slider thumbs and the status line borrow the current palette’s spark colour: the interface is tinted by whatever you are making, and by nothing else.</p>
+      <p>Type is two families doing two jobs. <strong>Unbounded</strong> — a wide geometric display face with a contemporary art-world accent — carries the headlines at weight 300 with −0.045em tracking, tight enough that the counters close up into a mass. <strong>Azeret Mono</strong> takes every number: seed codes, field scales, OKLCH readouts, wall-label metadata. The split is semantic, not aesthetic. If a value is machine-produced, it is set in mono; if it is written by a human, it is not. Once that rule was in place the layout largely arranged itself.</p>
+
+      <h2>Technique I — the curl field</h2>
+      <p>Curl noise gives flow that is divergence-free: particles never pile into a sink, which is exactly why the strokes read as fibre rather than spray. The velocity is the perpendicular gradient of a scalar potential — but sampling four noise values per particle per step would be ruinous at this stroke count. So the potential is evaluated <em>once</em> onto a grid, the curl is taken by finite differences on that grid, and advection becomes a bilinear lookup.</p>
+<pre><code><span class="tok-c">// psi has already been filled with fBm; now take its perpendicular gradient</span>
+for (let j = 0; j &lt; res; j++) {
+  for (let i = 0; i &lt; res; i++) {
+    const dx = psi[j * res + i1] - psi[j * res + i0];
+    const dy = psi[j1 * res + i] - psi[j0 * res + i];
+    let ux =  dy, uy = -dx;              <span class="tok-c">// curl of a 2-D potential</span>
+    ux += -cy * swirl * 0.06;  uy += cx * swirl * 0.06;
+    ux += drift[0] * 0.045;    uy += drift[1] * 0.045;
+    const m = Math.hypot(ux, uy) || 1;
+    vx[j * res + i] = ux / m;  vy[j * res + i] = uy / m;
+  }
+}</code></pre>
+      <p>A grid between 96 and 256 cells on a side — sized to the canvas, capped for speed — costs a few milliseconds to bake and then supports millions of advection steps at almost no cost. It also makes the studio sliders feel instantaneous: changing field scale rebuilds the grid and restarts the deposit, and the whole restart lands inside a frame or two. Drift and swirl are folded into the field before normalisation, so buoyancy (embers rising) and rotation (the ring in <em>Iron Lily</em>) cost nothing at runtime.</p>
+
+      <h2>Technique II — stroke count is not a pixel count</h2>
+      <p>The subtle bug in most flow-field code is scaling particle count with canvas area. Do that and a thumbnail is not a smaller version of the artwork; it is a much sparser one, because ink coverage grows with the square of the canvas while particle count grows linearly. The fix is to treat the stroke count as the definition of the work and the resolution as merely how finely it is resolved.</p>
+<pre><code><span class="tok-c">// preview tiles trade stroke count for weight, so density reads identically</span>
+this.total    = Math.round(p.particles * fidelity);
+this.inkAlpha = p.alpha  * Math.pow(1 / fidelity, 0.75);
+this.lw       = p.weight * Math.pow(1 / fidelity, 0.25) * min / 1000;
+this.step     = p.stepLen * min;</code></pre>
+      <p>Gallery tiles run at <code>fidelity 0.34</code>: a third of the strokes, each proportionally bolder and more opaque, which is also simply the right decision typographically — a reduction print wants fewer, heavier marks. The hero, the studio and the 2× export all run at fidelity 1, so what you download is the same artwork at twice the resolution, not a different one.</p>
+
+      <h2>Technique III — the lightness spine</h2>
+      <p>This is the part I would defend hardest. Random palettes are usually bad because all three colour dimensions are allowed to move at once, and lightness is the dimension that carries structure. So in Bloom Engine hue may wander and chroma may wander, but lightness is nailed to a fixed ladder: five rungs from a low ground tone to a near-white spark, jittered by no more than ±0.0175. Chroma is then capped by how much that particular lightness can physically carry in sRGB, and clipped a second time if it still overshoots.</p>
+<pre><code><span class="tok-c">// peak chroma sRGB can hold at a given lightness</span>
+export function chromaCap(L) {
+  return 0.32 * Math.pow(Math.sin(Math.PI * L), 1.05);
+}
+
+<span class="tok-c">// …and the gamut clip that guarantees a representable colour</span>
+let c = C, rgb = oklchToRgb(L, c, H);
+for (let i = 0; i &lt; 28 &amp;&amp; !inGamut(rgb); i++) {
+  c *= 0.93;
+  rgb = oklchToRgb(L, c, H);
+}</code></pre>
+      <p>Because OKLCH lightness is perceptually uniform, a fixed spine means a fixed <em>perceived</em> contrast ladder regardless of hue — which is not remotely true in HSL, where a fully saturated yellow and a fully saturated blue at the same nominal lightness differ by a factor of five in luminance. The five recipes (analogous with a spark, muted complementary, monochrome ember, ashen triad, duotone vellum) then only choose hue offsets and chroma weights. Roll the harmonies on the home page as many times as you like: the results differ, but the structure never collapses. That constraint is the whole trick, and it is about thirty lines of code.</p>
+
+      <h2>Technique IV — seeds, links and the 2× export</h2>
+      <p>Every artwork is driven by a single <code>mulberry32</code> stream seeded from a 32-bit integer. That stream shuffles the noise permutation table, chooses the palette hue and jitter, places every particle and picks every colour — in that fixed order. Consequently a seed is a complete description: <code>0x11B3E4D2</code> is <em>Kelp Cathedral</em> on any machine, in any browser, forever. The studio serialises its parameters into the query string, so a link is a reproducible artwork rather than a screenshot of one. Export renders the same seed into an offscreen canvas at twice the CSS size and pumps it in 60 ms slices through <code>setTimeout</code>, so the page stays responsive while a two-megapixel plate is laid down.</p>
+
+      <h2>Performance notes</h2>
+      <ul>
+        <li>Ten canvases share <strong>one</strong> <code>requestAnimationFrame</code> loop with a 13 ms budget per frame. Jobs are sorted by visibility first, then by document order, and each takes as much of the remaining budget as it needs.</li>
+        <li>The loop idles out entirely: when no artwork has ink left to lay and the page is not scrolling, no frame is requested at all. Scroll events (passive) and an <code>IntersectionObserver</code> wake it again.</li>
+        <li>Device pixel ratio is capped at 2. Canvas boxes are measured once per resize, never per frame, so the render loop performs no layout reads.</li>
+        <li>Path building is chunked: each particle strokes roughly a twelfth of its life at a time, which gives the taper envelope somewhere to live and keeps <code>stroke()</code> call counts an order of magnitude below the step count.</li>
+        <li>Under <code>prefers-reduced-motion</code> the parallax and reveal transitions are dropped and the frame budget is raised to 34 ms, so the artworks resolve quickly and then sit still. The page is calm, not broken.</li>
+      </ul>
+
+      <h2>What I would push further</h2>
+      <p>Three things. First, the deposit is currently uniform in time; giving each particle a slight velocity-dependent width would produce genuine calligraphic pressure, and thin the strokes exactly where the field accelerates. Second, the colour field and the flow field are independent, which is a missed opportunity — advecting the colour field <em>through</em> the flow would smear hue along the fibres and get closer to real dye-in-water behaviour. Third, a WebGL2 path with transform feedback would raise the ceiling from tens of thousands of strokes to millions, though it would cost the thing I like most about the current build: it is a few hundred lines of plain 2D canvas, and every part of it can be read.</p>
+
+      <nav class="guide-nav">
+        <a href="../">← Back to the gallery</a>
+        <a href="../#collection">The collection</a>
+        <a href="../#colour">The colour constraint</a>
+        <a href="../#studio">Mint a seed</a>
+      </nav>
+      <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment. <a href="../">Return to Bloom Engine</a>.</p>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="guide.js"></script>
+</body>
+</html>

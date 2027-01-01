@@ -1,0 +1,324 @@
+/* =========================================================================
+   ABYSS — Descent Log of the DSV Erebus
+   Palette: a single vertical gradient from sunlit teal to the void,
+   with two lights below 1000m — bioluminescent cyan and anglerfish warm.
+   ========================================================================= */
+
+:root {
+  --teal:  #7fd4d0;
+  --blue:  #1a5f7a;
+  --deep:  #0b2740;
+  --void:  #020408;
+  --bio:   #58f6e4;   /* bioluminescent cyan — the deep's own light */
+  --lure:  #ffd489;   /* anglerfish warm — the only warmth below */
+
+  --paper: #dff1f0;
+  --paper-dim: #9db8bd;
+  --paper-fade: #5f7d84;
+  --line: rgba(127,212,208,.16);
+
+  --display: "Krona One", ui-sans-serif, system-ui, sans-serif;
+  --ui: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+
+  /* fluid type scale */
+  --step--2: clamp(0.66rem, 0.62rem + 0.2vw, 0.76rem);
+  --step--1: clamp(0.78rem, 0.73rem + 0.26vw, 0.92rem);
+  --step-0:  clamp(0.98rem, 0.92rem + 0.3vw, 1.12rem);
+  --step-1:  clamp(1.18rem, 1.05rem + 0.6vw, 1.5rem);
+  --step-2:  clamp(1.5rem, 1.28rem + 1.05vw, 2.3rem);
+  --step-3:  clamp(2.1rem, 1.6rem + 2.4vw, 3.6rem);
+  --step-4:  clamp(2.9rem, 1.9rem + 4.6vw, 6rem);
+
+  --ease-slow: cubic-bezier(.16,.72,.24,1);
+  --ease-out: cubic-bezier(.2,.9,.3,1);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--paper);
+  font-family: var(--ui);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: rgba(88,246,228,.28); color: #eafdfb; }
+
+a { color: var(--bio); text-decoration: none; }
+
+.skip {
+  position: fixed; top: -60px; left: 12px; z-index: 100;
+  background: var(--deep); color: var(--paper);
+  padding: .6rem 1rem; border-radius: 8px; font-size: var(--step--1);
+  transition: top .2s var(--ease-out);
+}
+.skip:focus { top: 12px; outline: 2px solid var(--bio); }
+
+:focus-visible { outline: 2px solid var(--bio); outline-offset: 3px; border-radius: 3px; }
+
+/* ---- the ocean canvas -------------------------------------------------- */
+#ocean {
+  position: fixed; inset: 0;
+  width: 100vw; height: 100vh;
+  z-index: 0;
+  display: block;
+}
+
+/* ---- HUD --------------------------------------------------------------- */
+.hud {
+  position: fixed; top: clamp(1rem, 2.4vw, 2rem); left: clamp(1rem, 2.4vw, 2rem);
+  z-index: 20;
+  color: var(--paper);
+  pointer-events: none;
+  -webkit-user-select: none; user-select: none;
+  text-shadow: 0 1px 18px rgba(0,0,0,.7);
+}
+/* Shade behind the instruments: needed against sunlit water only, so
+   --shade (set per frame from the daylight level) fades it out with depth. */
+.hud::before, .rail::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  opacity: var(--shade, 1);
+}
+.hud::before {
+  inset: -5rem -9rem -5rem -6rem;
+  background: radial-gradient(closest-side, rgba(7,30,48,.62) 40%, rgba(7,30,48,0));
+}
+.rail::before {
+  inset: -12vh -2rem -12vh -9rem;
+  background: linear-gradient(270deg, rgba(7,30,48,.66) 30%, rgba(7,30,48,0));
+}
+.hud__brand {
+  display: flex; align-items: center; gap: .5rem;
+  font-family: var(--display); font-size: var(--step--2);
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--paper-dim); margin-bottom: .9rem;
+}
+.hud__mark { color: var(--bio); display: inline-flex; }
+.hud__depth {
+  display: flex; align-items: baseline; gap: .3rem;
+  font-family: var(--display); line-height: .9;
+}
+.hud__value {
+  font-size: clamp(2.6rem, 1.6rem + 4.4vw, 4.6rem);
+  letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+.hud__unit { font-size: var(--step-1); color: var(--bio); letter-spacing: .05em; }
+.hud__grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: .1rem 1.1rem; margin: .9rem 0 0; max-width: 20rem;
+}
+.hud__grid div { border-top: 1px solid var(--line); padding-top: .35rem; }
+.hud__grid dt {
+  font-size: var(--step--2); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--paper-dim); margin: 0;
+}
+.hud__grid dd {
+  margin: .12rem 0 0; font-size: var(--step-0);
+  font-variant-numeric: tabular-nums; color: var(--paper);
+}
+.hud__zone {
+  display: flex; align-items: center; gap: .5rem;
+  margin-top: 1rem; font-size: var(--step--1);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--paper-dim);
+}
+.hud__zonedot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--teal); box-shadow: 0 0 12px currentColor;
+  transition: background .8s linear;
+}
+
+/* ---- depth-gauge rail -------------------------------------------------- */
+.rail {
+  position: fixed; top: 12vh; bottom: 12vh; right: clamp(.9rem, 2vw, 1.8rem);
+  width: 46px; z-index: 20; pointer-events: none;
+}
+.rail__line {
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, var(--teal), var(--blue) 26%, var(--deep) 52%, #071a2b);
+  transform: translateX(-50%);
+}
+.rail__ticks span {
+  position: absolute; right: 50%; margin-right: 10px; transform: translateY(-50%);
+  font-family: var(--display); font-size: 8.5px; letter-spacing: .08em;
+  color: var(--paper-dim); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.rail__ticks span::after {
+  content: ""; position: absolute; right: -10px; top: 50%; width: 7px; height: 1px;
+  background: var(--paper-fade); transform: translateY(-50%);
+}
+.rail__bug {
+  position: absolute; left: 50%; top: 0; width: 18px; height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%; border: 1.5px solid var(--bio);
+  box-shadow: 0 0 14px rgba(88,246,228,.7), inset 0 0 6px rgba(88,246,228,.5);
+  will-change: transform;
+}
+.rail__bug::before {
+  content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--bio);
+}
+
+/* ---- descent / log ----------------------------------------------------- */
+main#descent {
+  position: relative; z-index: 5;
+  height: 16000px;          /* the four-kilometre column, at 4px per metre */
+  max-width: 100%;
+}
+
+.hero {
+  position: absolute; top: 0; left: 0; right: 0;
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 clamp(1.2rem, 7vw, 8rem) clamp(3rem, 9vh, 6.5rem);
+  max-width: 54rem;
+  isolation: isolate;
+}
+/* The surface is the one bright place in the dive. This shade scrolls away
+   with the title, so the sunlit water opens up as the descent begins. */
+.hero::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: 0; left: 0; width: 100vw; height: 125vh;
+  background: linear-gradient(90deg, rgba(7,30,48,.86) 30%, rgba(7,30,48,.5) 52%, rgba(7,30,48,0) 78%);
+  -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent);
+  mask-image: linear-gradient(180deg, #000 75%, transparent);
+}
+.eyebrow {
+  font-family: var(--display); font-size: var(--step--2);
+  letter-spacing: .26em; text-transform: uppercase; color: var(--paper-dim);
+  text-shadow: 0 1px 16px rgba(0,0,0,.6);
+  margin: 0 0 1.4rem;
+}
+.hero__title {
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(2.2rem, 1.4rem + 3.3vw, 4.3rem);
+  line-height: 1.04; letter-spacing: -.02em;
+  margin: 0; color: var(--paper); text-wrap: balance;
+}
+.hero__title span { display: block; white-space: nowrap; }
+@media (max-width: 460px) {
+  /* Below ~460px "Everything below" no longer fits one line at the desktop
+     scale; rather than let it wrap into a lone orphaned "below", the whole
+     title steps down to a size both lines actually fit at. */
+  .hero__title { font-size: clamp(1.3rem, 0.95rem + 3vw, 1.85rem); }
+  .hero__title span { white-space: normal; }
+}
+.glow-teal { color: var(--teal); text-shadow: 0 0 40px rgba(127,212,208,.35); }
+.hero__sub {
+  margin: 1.6rem 0 0; max-width: 42ch; font-size: var(--step-1);
+  color: var(--paper); line-height: 1.55; font-weight: 300;
+}
+.hero__cue {
+  display: inline-flex; align-items: center; gap: .7rem;
+  margin: 2.6rem 0 0; color: var(--teal);
+  font-size: var(--step--1); letter-spacing: .18em; text-transform: uppercase;
+}
+.hero__cue svg { animation: sink 2.4s var(--ease-slow) infinite; }
+@keyframes sink { 0%,100%{ transform: translateY(0); opacity:.55 } 50%{ transform: translateY(7px); opacity:1 } }
+
+.entry {
+  position: absolute; left: clamp(1.2rem, 7vw, 8rem);
+  width: min(38rem, 78vw);
+  transform: translateY(-50%);
+  padding: 1.7rem 1.9rem 1.9rem;
+  border-radius: 3px;
+  border-left: 2px solid var(--line);
+  opacity: 0;                       /* opacity driven per-frame by the read-zone */
+  will-change: opacity;
+}
+/* The reading pane sits in front of live canvas artwork (the whale, jellies,
+   the vent) — a hard-edged blurred box would slice across it. A feathered
+   radial mask on a separate layer lets the pane dissolve into the water
+   instead of reading as a UI widget parked over the scene. */
+.entry::before {
+  content: "";
+  position: absolute; inset: -1rem -1.2rem;
+  background: linear-gradient(100deg, rgba(2,10,16,.42), rgba(2,10,16,.08));
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 64%, transparent 100%);
+  mask-image: radial-gradient(50% 50% at 50% 50%, #000 64%, transparent 100%);
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+}
+.entry--right { left: auto; right: clamp(3.4rem, 8vw, 9rem); text-align: right; border-left: 0; border-right: 2px solid var(--line); }
+.entry--center { left: 50%; right: auto; transform: translate(-50%, -50%); text-align: center; border: 0; max-width: 40rem; }
+
+.entry__depth {
+  display: block; font-family: var(--display); font-size: var(--step-1);
+  letter-spacing: .06em; color: var(--teal); font-variant-numeric: tabular-nums;
+  margin: 0 0 .5rem; opacity: .85;
+}
+.entry__depth i { font-style: normal; font-size: .6em; color: var(--paper-fade); margin-left: .15em; }
+.entry__title {
+  font-family: var(--display); font-weight: 400;
+  font-size: var(--step-2); line-height: 1.08; letter-spacing: -.01em;
+  margin: 0 0 .8rem; color: var(--paper); text-wrap: balance;
+}
+.entry__body {
+  margin: 0; max-width: 46ch; color: var(--paper-dim);
+  font-size: var(--step-0); line-height: 1.62; font-weight: 300;
+}
+.entry--right .entry__body { margin-left: auto; }
+.entry--center .entry__body { margin-inline: auto; }
+.entry__body--lead { font-size: var(--step-1); color: var(--paper); }
+.entry__aside {
+  margin: 1.1rem 0 0; font-size: var(--step--1); font-style: italic;
+  letter-spacing: .01em; color: var(--teal); opacity: .78;
+}
+
+/* Below 2000m, the log text is a light source. Body toggles this. */
+body.deep .entry__title { text-shadow: 0 0 24px rgba(88,246,228,.5); }
+body.deep .entry__body { color: #bfe9e6; }
+body.deep .entry__depth { color: var(--bio); text-shadow: 0 0 20px rgba(88,246,228,.55); }
+body.deep .entry__aside { color: var(--bio); text-shadow: 0 0 16px rgba(88,246,228,.5); }
+.entry--final .entry__title { color: var(--lure); text-shadow: 0 0 30px rgba(255,212,137,.4); }
+
+/* ---- footer ------------------------------------------------------------ */
+.foot {
+  position: relative; z-index: 5;
+  padding: clamp(3rem, 8vw, 6rem) clamp(1.2rem, 7vw, 8rem) clamp(2rem,5vw,3.5rem);
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(2,4,8,0), #010204 60%);
+}
+.foot__inner { max-width: 60rem; }
+.foot__coord {
+  font-family: var(--display); font-size: var(--step--2);
+  letter-spacing: .18em; text-transform: uppercase; color: var(--paper-fade);
+  margin: 0 0 1.6rem;
+}
+.foot__credit { margin: 0 0 .6rem; font-size: var(--step--1); color: var(--paper-dim); max-width: 60ch; }
+.foot__credit a { color: var(--bio); }
+.foot__credit a:hover { text-decoration: underline; }
+.foot__meta { margin: 0; }
+.foot__meta a {
+  font-family: var(--display); font-size: var(--step--1); letter-spacing: .1em;
+  color: var(--teal); text-transform: uppercase;
+}
+.foot__meta a:hover { color: var(--bio); }
+
+/* ---- reveal ------------------------------------------------------------ */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .9s var(--ease-slow) var(--d,0s), transform .9s var(--ease-slow) var(--d,0s); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ---- responsive -------------------------------------------------------- */
+@media (max-width: 760px) {
+  .rail { display: none; }
+  .hud__grid { grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 16rem; gap:.1rem .7rem; }
+  .entry, .entry--right { left: 5vw; right: 5vw; width: auto; max-width: none; text-align: left; border-right: 0; border-left: 2px solid var(--line); transform: translateY(-50%); }
+  .entry--right .entry__body, .entry--right .entry__depth { margin-left: 0; }
+  .entry--center { left: 5vw; right: 5vw; transform: translateY(-50%); }
+  .hero { padding: 0 6vw; }
+  .hero::before { background: rgba(7,30,48,.74); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__cue svg { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .entry { opacity: 1; }
+}

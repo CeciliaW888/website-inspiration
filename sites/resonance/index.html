@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Resonance — a playable field of sound</title>
+  <meta name="description" content="A generative ambient instrument. Every note is a ring on water; rings interfere, brighten at their crossings, and decay. Tap the field to play. Built entirely from WebAudio synthesis and canvas light." />
+  <meta property="og:title" content="Resonance — a playable field of sound" />
+  <meta property="og:description" content="Tap the field. Each touch becomes a note and an expanding ring of light. The visuals are the sound, not decoration." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" id="themeColor" content="#faf8f3" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0e22'/%3E%3Cg fill='none' stroke='%23ff9bb0' stroke-width='1.1'%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%236fa8dc'/%3E%3Ccircle cx='16' cy='16' r='12' stroke='%23355a9a'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="stage">
+    <header class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.1">
+          <circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="6.5" opacity="0.7" /><circle cx="12" cy="12" r="10" opacity="0.4" />
+        </svg>
+      </span>
+      <span class="brand__name">Resonance</span>
+    </header>
+
+    <!-- Play veil: the giant mute-state -->
+    <section class="veil" id="veil" aria-label="Begin listening">
+      <p class="veil__eyebrow">Generative ambient instrument · no samples, only synthesis</p>
+      <h1 class="veil__title">A field that<br />answers touch.</h1>
+      <p class="veil__lede">Every note is a stone thrown on still water. Rings expand, cross, and brighten where they meet — then fade. What you see is exactly what you hear.</p>
+      <button class="play" id="play" type="button" aria-label="Start the instrument">
+        <span class="play__label">Play</span>
+        <span class="play__sub">tap anywhere to sound a note</span>
+      </button>
+    </section>
+
+    <!-- HUD, revealed after play -->
+    <div class="hud" id="hud" aria-hidden="true" inert>
+      <div class="hud__moods" role="group" aria-label="Mood">
+        <button class="mood is-active" data-mood="dawn" type="button" aria-pressed="true"><span class="mood__dot" style="background:#ec1c6a"></span>Dawn</button>
+        <button class="mood" data-mood="undertow" type="button" aria-pressed="false"><span class="mood__dot" style="background:#005cbe"></span>Undertow</button>
+        <button class="mood" data-mood="garden" type="button" aria-pressed="false"><span class="mood__dot" style="background:#189654"></span>Static&nbsp;Garden</button>
+      </div>
+      <div class="hud__meta">
+        <span class="hud__hint" id="hint">tap to seed · drag to sweep the filter</span>
+        <span class="hud__read" id="cutoffRead">cutoff 6.0k</span>
+      </div>
+    </div>
+
+    <footer class="credit">
+      <span id="stateTag" class="credit__state">silent</span>
+      <a class="credit__link" href="/guide/">Designed &amp; built end-to-end by Claude (Fable&nbsp;5) — part of a 20-site autonomous design experiment.</a>
+    </footer>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

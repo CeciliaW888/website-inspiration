@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the road is drawn | Outrun</title>
+<meta name="description" content="How the road is drawn: the thinking and the code behind Outrun.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f7fa8'/%3E%3Cpath d='M0 20h32v12H0z' fill='%23f7b733'/%3E%3Ccircle cx='16' cy='17' r='9' fill='%23e03a26'/%3E%3Cpath d='M12 12h8l-5 10' fill='none' stroke='%23fff8e6' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #f7b733; color: #14213a; font: 500 1.35rem/1.6 'Barlow Condensed', sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 46rem; margin: 0 auto; padding: clamp(1.4rem, 5vw, 4rem) 1.2rem 5rem; }
+a { color: inherit; text-underline-offset: 4px; } a:hover { color: #d93521; }
+.back { display: inline-flex; min-height: 44px; align-items: center; }
+h1 { font: italic 800 clamp(2.8rem, 8vw, 5.6rem)/1 'Barlow Condensed', sans-serif; margin: 1.5rem 0 2rem; text-wrap: balance; letter-spacing: -.015em; }
+h2 { font: italic 800 clamp(1.6rem, 3.4vw, 2.3rem)/1.1 'Barlow Condensed', sans-serif; margin: 3rem 0 .7rem; }
+p { margin: 0 0 1rem; } .lead { font-size: 1.28em; line-height: 1.45; }
+pre { background: #fff3d2; padding: 1.1rem 1.2rem; overflow-x: auto; font: 400 .84rem/1.55 'DM Mono', monospace; margin: 1.3rem 0; }
+footer { margin-top: 4rem; border-top: 2px solid; padding-top: 1rem; font-size: .9em; }
+::selection { background: #d93521; color: #f7b733; } :focus-visible { outline: 3px solid #d93521; outline-offset: 3px; }
+</style>
+</head>
+<body><main>
+<a class="back" href="../">&larr; Back to Outrun</a>
+<h1>How the road is drawn</h1>
+
+<p class="lead">Racing games about sunsets are usually purple. This one is lunchtime in 1961, and everything is the colour of a poster in a ticket office.</p>
+<h2>Flat colour only</h2>
+<p>The opening picture is a single SVG with no gradients. The sky is five stripes. The town is twelve boxes with roofs. The car is one red shape, one lighter red shape on top of it, and a number. Depth comes from overlap and from the whole road being tilted seven degrees.</p>
+<h2>There is no 3D</h2>
+<p>The road is a list of thin strips, each with a distance, a height and a bend. Every frame, each strip is projected with one division: things twice as far away are half as big. Bends are faked by sliding every strip a little farther sideways than the one before it.</p>
+<pre><code>function project(p, camX, camY, camZ) {
+  p.camera.x = (p.world.x || 0) - camX;
+  p.camera.y = (p.world.y || 0) - camY;
+  p.camera.z = (p.world.z || 0) - camZ;
+  p.screen.scale = CAM_DEPTH / p.camera.z;
+  p.screen.x = Math.round((W / 2) + (p.screen.scale * p.camera.x * W / 2));
+  p.screen.y = Math.round((H / 2) - (p.screen.scale * p.camera.y * H / 2));
+  p.screen.w = Math.round(p.screen.scale * ROAD_W * W / 2);
+}</code></pre>
+<h2>Keeping the sea on your left</h2>
+<p>Each strip is painted in order: sand, then sea from the edge of the road outward, then a whitewashed wall between them. Because the strips already curve and climb, the coastline follows for free.</p>
+<pre><code>// the coast: sea on the left, held back by a whitewashed wall
+poly(-W, y1 + 1, x1 - w1 * 1.35, y1 + 1, x2 - w2 * 1.35, y2, -W, y2, color.sea);
+poly(x1 - w1 * 1.48, y1 + 1, x1 - w1 * 1.34, y1 + 1, x2 - w2 * 1.34, y2, x2 - w2 * 1.48, y2, &#x27;#fff8e6&#x27;);</code></pre>
+<h2>Why it feels fast</h2>
+<p>The camera follows the car late. When you turn, the car slides across the frame before the view catches up, and that lag is what your stomach reads as a corner. The picture also rolls slightly, and bends push you outward in proportion to the square of your speed.</p>
+<h2>The radio</h2>
+<p>Three stations, all synthesised as you listen. The bass opens up as you accelerate, so the soundtrack tells you how fast you are going without your looking at the number.</p>
+<footer><p>Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p></footer>
+</main></body>
+</html>

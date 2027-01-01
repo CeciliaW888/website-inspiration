@@ -1,0 +1,366 @@
+/* =========================================================================
+   Paper Garden — style.css
+   A cut-paper botanical world. Colour with discipline; shadows are plum.
+   ========================================================================= */
+
+:root {
+  /* palette */
+  --blush:      #f6d8ce;
+  --sage:       #b7c9a8;
+  --butter:     #f4e3b2;
+  --sky:        #cfe4ef;
+  --cream:      #faf6ee;
+  --moss:       #3e4f3a;
+  --terracotta: #c4664a;
+
+  --ink:        #4a3a3f;     /* warm near-black for body text (AA on cream) */
+  --ink-soft:   #6f5d62;
+  --plum:       #8a5b6a;     /* the one shadow hue */
+  /* Terracotta at full saturation (#c4664a) reads beautifully as a large-scale
+     accent but only clears 3.6:1 on cream — short of AA's 4.5:1 for small text.
+     This deepened twin keeps the same hue for every label, link and eyebrow. */
+  --terracotta-text: #ad5338;
+
+  /* paper tints for scenery */
+  --sage-deep:  #9fb58e;
+  --sage-pale:  #cad9bd;
+  --blush-deep: #eec2b4;
+  --sky-deep:   #b6d6e6;
+
+  --edge: 22px;              /* clearing gutter */
+  --maxw: 66ch;
+
+  --e-soft: cubic-bezier(.22,.61,.36,1);      /* gentle settle */
+  --e-rise: cubic-bezier(.16,.84,.34,1);      /* petal / text rise */
+  --e-inout: cubic-bezier(.65,.02,.24,1);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: "Karla", system-ui, sans-serif;
+  font-size: clamp(1rem, 0.92rem + 0.4vw, 1.18rem);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+.defs-only { position: absolute; }
+
+.skip-link {
+  position: fixed; left: 12px; top: -60px; z-index: 200;
+  background: var(--moss); color: var(--cream);
+  padding: .55rem .9rem; border-radius: 8px; font-weight: 700;
+  text-decoration: none; transition: top .25s var(--e-soft);
+}
+.skip-link:focus { top: 12px; }
+
+a { color: var(--terracotta-text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--moss); }
+
+:focus-visible {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection { background: var(--blush-deep); color: var(--moss); }
+::-moz-selection { background: var(--blush-deep); color: var(--moss); }
+
+/* ---------- Typography ---------------------------------------------------- */
+.display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.0;
+  letter-spacing: -0.01em;
+  color: var(--moss);
+  margin: 0;
+}
+.display.xl { font-size: clamp(3.4rem, 2.2rem + 9vw, 9rem); line-height: 0.94; }
+.display.lg { font-size: clamp(2.6rem, 1.8rem + 5.2vw, 5.2rem); }
+.display.md { font-size: clamp(2.1rem, 1.6rem + 3vw, 3.6rem); line-height: 1.02; }
+
+.eyebrow {
+  font-family: "Karla", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--terracotta-text);
+  margin: 0 0 1.1rem;
+}
+.lede {
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.4rem);
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 48ch;
+  margin: 1.4rem 0 0;
+}
+.lede.center { margin-inline: auto; text-align: center; }
+.prose { max-width: var(--maxw); }
+.prose p { margin: 1.1rem 0; color: var(--ink); }
+
+/* ---------- Fixed chrome -------------------------------------------------- */
+.masthead {
+  position: fixed; inset: 0 0 auto 0; z-index: 60;
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 1rem; padding: 1.1rem clamp(1rem, 3vw, 2.4rem);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.wordmark {
+  font-family: "Cormorant Garamond", serif; font-style: italic;
+  font-weight: 600; font-size: 1.5rem; color: var(--moss);
+  letter-spacing: -0.01em;
+}
+.season-tag {
+  font-size: .7rem; text-transform: uppercase; letter-spacing: 0.18em;
+  font-weight: 700; color: var(--terracotta-text);
+}
+
+/* ---------- Backdrop (fixed parallax scene) ------------------------------ */
+.backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sky {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #d8ebf1 0%, transparent 55%),
+    linear-gradient(#cfe4ef 0%, #e6ece4 52%, var(--cream) 100%);
+}
+.ground {
+  position: absolute; left: -5%; right: -5%; bottom: 0; height: 30vh; min-height: 190px;
+  background:
+    linear-gradient(#c8d3b4 0%, #b7c9a8 38%, #a9bd98 100%);
+  border-top-left-radius: 60% 42px; border-top-right-radius: 55% 60px;
+  box-shadow: 0 -10px 30px rgba(138,91,106,.16), inset 0 6px 0 rgba(255,255,255,.28);
+  transform: translateZ(0);
+  filter: url(#paper-grain);
+}
+.ground::before { /* soil lip */
+  content:""; position:absolute; left:0; right:0; bottom:0; height:34%;
+  background: linear-gradient(#a1683f 0%, #8c5836 100%);
+  clip-path: polygon(0 34%, 6% 26%, 14% 33%, 22% 24%, 32% 31%, 42% 23%, 52% 30%, 62% 22%, 72% 30%, 82% 23%, 91% 31%, 100% 25%, 100% 100%, 0 100%);
+  opacity: .92;
+}
+
+.sun-svg {
+  position: absolute; width: clamp(120px, 15vw, 220px); height: clamp(120px, 15vw, 220px);
+  left: 0; top: 0; will-change: transform; overflow: visible;
+}
+.sun-svg .sun-core { animation: sun-breathe 9s var(--e-inout) infinite; transform-origin: 120px 120px; }
+@keyframes sun-breathe { 0%,100% { transform: scale(1);} 50% { transform: scale(1.03);} }
+
+.clouds { position: absolute; inset: 0 -20% auto -20%; top: 6%; height: 40%; will-change: transform; }
+.clouds .cloud { position: absolute; filter: url(#paper-lift); }
+
+.hills { position: absolute; left: -4%; width: 210%; bottom: clamp(150px, 24vh, 260px); height: clamp(200px, 34vh, 380px); will-change: transform; overflow: visible; }
+.hills-far  { bottom: clamp(180px, 27vh, 300px); opacity: .96; }
+.hills-mid  { bottom: clamp(150px, 22vh, 250px); }
+.hills-near { bottom: clamp(120px, 18vh, 210px); }
+
+.butterflies { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- Scroll / track ------------------------------------------------ */
+.garden-scroll { position: relative; z-index: 10; }
+
+.track {
+  display: flex;
+  flex-direction: column;   /* mobile default: vertical */
+}
+
+.panel {
+  position: relative;
+  min-height: 100svh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(5rem, 12vh, 9rem) clamp(1.4rem, 6vw, 6rem) clamp(9rem, 26vh, 15rem);
+}
+.clearing { position: relative; z-index: 3; width: 100%; }
+.clearing.narrow { max-width: 40rem; }
+.clearing.wide   { max-width: 68rem; margin-inline: auto; text-align: center; }
+.panel-hero .clearing { max-width: 34rem; }
+
+/* frosted-paper card behind text so it stays legible over scenery */
+.clearing::before {
+  content:""; position: absolute; inset: -1.6rem -1.9rem; z-index: -1;
+  background: linear-gradient(160deg, rgba(250,246,238,.86), rgba(250,246,238,.62));
+  border-radius: 26px;
+  box-shadow: 0 18px 44px rgba(138,91,106,.16);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  transition: opacity .6s var(--e-soft);
+}
+/* Hidden-until-scrolled-into-view only once JS confirms it can reveal it again —
+   without JS (blocked script, offline cache miss) the frosted card and body
+   copy below default to fully visible rather than vanishing forever. */
+.js-anim .clearing::before { opacity: 0; }
+.panel.in-view .clearing::before { opacity: 1; }
+.clearing.wide::before { inset: -1.4rem -2.4rem; }
+
+.eyebrow, .lede, .prose, .facts, .scroll-cue, .plant-count, .credit { position: relative; }
+
+/* ---------- Reveal animations -------------------------------------------- */
+.reveal { transition: opacity .7s var(--e-soft), transform .8s var(--e-rise); }
+.js-anim .reveal { opacity: 0; transform: translateY(14px); }
+.reveal.seen { opacity: 1; transform: none; }
+[data-reveal]:nth-child(2) { transition-delay: .05s; }
+
+/* letter-by-letter rise on headings */
+.rise .word { white-space: nowrap; }
+.rise .ltr {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.7em) rotate(2deg);
+  transition: opacity .5s var(--e-rise), transform .7s var(--e-rise);
+}
+.rise.seen .ltr { opacity: 1; transform: none; }
+
+/* ---------- Hero cue ------------------------------------------------------ */
+.scroll-cue {
+  display: inline-flex; align-items: center; gap: .7rem;
+  margin-top: 2.2rem; padding: .8rem 1.4rem;
+  background: var(--moss); color: var(--cream);
+  border-radius: 999px; text-decoration: none; font-weight: 700;
+  letter-spacing: .02em; box-shadow: 0 10px 26px rgba(62,79,58,.28);
+  transition: transform .3s var(--e-rise), box-shadow .3s var(--e-soft);
+}
+.scroll-cue svg { transition: transform .4s var(--e-rise); }
+.scroll-cue:hover { color: var(--cream); transform: translateY(-2px); box-shadow: 0 16px 34px rgba(62,79,58,.34); }
+.scroll-cue:hover svg { transform: translateX(4px); }
+
+/* ---------- About facts --------------------------------------------------- */
+.facts { list-style: none; margin: 2.4rem 0 0; padding: 0; display: grid; gap: .1rem; }
+.facts li {
+  display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
+  padding: .8rem 0; border-top: 1px solid rgba(138,91,106,.24);
+}
+.facts b { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 1.28rem; color: var(--moss); }
+.facts span { color: var(--ink-soft); font-size: .95rem; text-align: right; }
+
+/* ---------- Seasonal beds ------------------------------------------------- */
+.season-row {
+  position: relative; z-index: 3;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1rem, 2.4vw, 2.2rem);
+  max-width: 78rem; margin: clamp(2rem, 5vh, 3.4rem) auto 0; width: 100%;
+}
+.bloom-card {
+  margin: 0; text-align: center;
+  transition: transform .5s var(--e-rise);
+}
+/* Hand-set the row rather than letting four cards sit in a perfect grid —
+   a small alternating lift/tilt sells "arranged by hand", not templated. */
+.bloom-card:nth-child(1) { transform: translateY(-4px) rotate(-0.8deg); }
+.bloom-card:nth-child(2) { transform: translateY(6px) rotate(0.6deg); }
+.bloom-card:nth-child(3) { transform: translateY(-6px) rotate(-0.5deg); }
+.bloom-card:nth-child(4) { transform: translateY(3px) rotate(0.9deg); }
+.bloom-card .bloom {
+  width: 100%; height: auto; overflow: visible;
+  transition: transform .5s var(--e-rise);
+  transform-origin: 50% 88%;
+}
+.bloom-card:hover .bloom { transform: rotate(var(--sway, -2deg)); }
+.bloom-card figcaption { display: flex; flex-direction: column; gap: .15rem; margin-top: .4rem; }
+.s-name { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 1.3rem; color: var(--moss); }
+.s-note { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-soft); }
+
+/* ---------- Local plant beds --------------------------------------------- */
+.bed { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(180px, 30vh, 340px); z-index: 2; overflow: visible; pointer-events: none; }
+
+/* ---------- Seed bed ------------------------------------------------------ */
+.seedbed {
+  /* not a box on the page: the field itself, in front of the hills */
+  position: absolute; inset: 0; z-index: 1;
+  cursor: crosshair; touch-action: pan-x pan-y;
+}
+.seedbed:focus-visible { outline: 3px dashed var(--moss); outline-offset: -14px; }
+.panel-plant .clearing { pointer-events: none; }
+.panel-plant .clearing button { pointer-events: auto; }
+.grow-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.seedbed-hint {
+  position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%);
+  z-index: 3; font-size: .8rem; text-transform: uppercase; letter-spacing: .18em;
+  font-weight: 700; color: #fff2e0; text-shadow: 0 1px 3px rgba(90,50,30,.5);
+  pointer-events: none; transition: opacity .5s var(--e-soft);
+}
+.seedbed.touched .seedbed-hint { opacity: 0; }
+
+.plant-count { margin-top: 1.6rem; color: var(--ink-soft); font-size: .95rem; }
+.plant-count #grown-n {
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+  font-size: 1.5rem; color: var(--terracotta);
+  font-variant-numeric: tabular-nums; /* the digit ticks up with every planted seed — keep it from jittering in width */
+}
+.ghost-btn {
+  font: inherit; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  margin-left: .6rem; padding: .3rem .9rem; cursor: pointer;
+  min-height: 44px; min-width: 44px;   /* real tap target, not just the visible pill */
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--moss); background: transparent;
+  border: 1px solid rgba(62,79,58,.4); border-radius: 999px;
+  transition: background .25s var(--e-soft), color .25s var(--e-soft);
+}
+.ghost-btn:hover { background: var(--moss); color: var(--cream); }
+
+/* ---------- Colophon ------------------------------------------------------ */
+.credit { margin-top: 1.6rem; font-size: .9rem; color: var(--ink-soft); }
+
+/* =========================================================================
+   DESKTOP: pinned horizontal scroll
+   ========================================================================= */
+@media (min-width: 861px) and (pointer: fine) {
+  /* .garden-scroll height is set inline by JS to (panels * 100vh) */
+  html.h-scroll .track {
+    position: sticky; top: 0;
+    flex-direction: row;
+    height: 100svh;
+    overflow: hidden;
+    will-change: transform;
+  }
+  html.h-scroll .panel {
+    flex: 0 0 100vw; width: 100vw; min-height: 100svh; height: 100svh;
+  }
+  /* the seasonal row can breathe wider in horizontal mode */
+  html.h-scroll .panel-seasons { flex-basis: 120vw; width: 120vw; }
+  html.h-scroll .season-row { max-width: 90rem; }
+}
+
+/* Fallback for wide screens without a JS-driven horizontal scroll: vertical is fine. */
+
+/* =========================================================================
+   Responsive tuning
+   ========================================================================= */
+@media (max-width: 860px) {
+  .season-row { grid-template-columns: repeat(2, 1fr); gap: 1.4rem 1rem; }
+  .masthead .season-tag { display: none; }
+}
+@media (max-width: 460px) {
+  .panel { padding: 6.5rem 1.2rem 11rem; }
+  .facts li { flex-direction: column; gap: .1rem; }
+  .facts span { text-align: left; }
+  .season-row { grid-template-columns: 1fr 1fr; }
+  /* Decorative bleeds (clearing glow, bed art) sit wider than the gutter and push the
+     document past the viewport at phone widths. clip — not hidden — so it does not
+     become a scroll container and break the sticky/fixed backdrop layers. */
+  .clearing.wide::before { inset: -1.4rem -.6rem; }
+  .panel { overflow-x: clip; }
+}
+
+/* =========================================================================
+   Reduced motion: calm, still garden — everything already in bloom.
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .rise .ltr { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .sun-svg .sun-core { animation: none; }
+  .clouds { transform: none !important; }
+  * { scroll-behavior: auto !important; }
+}
+html { scroll-behavior: smooth; }
+
+@media (max-width: 860px) { .masthead { background: #d3e6ee; mix-blend-mode: normal; box-shadow: 0 6px 14px rgba(138,91,106,.14); } }

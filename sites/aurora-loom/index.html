@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aurora Loom — Svalbard Auroral Weaving Station</title>
+<meta name="description" content="A fictional research station above the 78th parallel that weaves the northern lights. Live loom readings, station logs, and a sky rendered in real time." />
+<meta property="og:title" content="Aurora Loom — Auroral Weaving Station" />
+<meta property="og:description" content="Silk curtains of light, woven above the polar night. A code-native aurora you can bend with your hands." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#05080f" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305080f'/%3E%3Cpath d='M4 22 C10 6 14 24 20 12 C24 4 27 20 28 14' stroke='%2354f0b0' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 25 C10 11 14 27 20 16 C24 9 27 23 28 18' stroke='%23a98bff' stroke-width='2' fill='none' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400;1,9..144,500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<a class="skip" href="#station">Skip to station readings</a>
+
+<!-- Fixed sky: everything atmospheric lives here, behind the scrolling content -->
+<div class="sky" aria-hidden="true">
+  <canvas id="stars" class="sky__stars"></canvas>
+  <canvas id="aurora" class="sky__aurora"></canvas>
+  <div class="sky__wash"></div>
+  <div class="sky__reflect"></div>
+  <div class="sky__lamp"></div>
+  <svg class="ridge" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice">
+    <polygon class="ridge__l4" points="0,520 0,300 180,250 360,300 560,230 760,300 980,240 1200,300 1440,255 1440,520" />
+    <polygon class="ridge__l3" points="0,520 0,360 220,300 430,360 640,290 880,370 1120,300 1440,350 1440,520" />
+    <polygon class="ridge__l2" points="0,520 0,420 260,370 520,430 780,360 1040,430 1300,380 1440,410 1440,520" />
+    <polygon class="ridge__l1" points="0,520 0,470 300,440 640,485 980,440 1440,480 1440,520" />
+  </svg>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Aurora Loom, home">
+    <span class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 40 24" width="40" height="24">
+        <path d="M2 18 C9 4 13 22 20 10 C25 2 30 18 32 12 C34 8 37 15 38 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span class="brand__type">Aurora&nbsp;Loom</span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#station">Readings</a>
+    <a href="#deck">Deck</a>
+    <a href="#log">Log</a>
+    <a href="#instruments">Instruments</a>
+  </nav>
+  <span class="coord" aria-hidden="true">78°13′N&nbsp;·&nbsp;15°38′E</span>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" aria-label="Introduction">
+    <p class="eyebrow reveal">Auroral Weaving Station № 09 · Svalbard</p>
+    <h1 class="hero__title">
+      <span class="reveal" style="--d:1">We weave the</span>
+      <span class="reveal hero__accent" style="--d:2">northern light</span>
+      <span class="reveal" style="--d:3">from solar wind</span>
+    </h1>
+    <p class="hero__lede reveal" style="--d:4">
+      Two hundred kilometres of superconducting thread run beneath the ice. When the
+      magnetosphere sings, the loom listens — and the sky above the station answers in
+      green, in teal, in a violet so deep it reads as memory. Everything overhead is
+      rendered live. Nothing here repeats.
+    </p>
+    <div class="hero__meta reveal" style="--d:5">
+      <span class="tag">Live sky · WebGL</span>
+      <span class="tag">Polar night · −24℃</span>
+      <a class="scrollcue" href="#station">Begin the reading <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+
+  <!-- STATION READINGS -->
+  <section id="station" class="station" aria-labelledby="station-h">
+    <div class="section-head">
+      <p class="kicker">01 — Live loom readings</p>
+      <h2 id="station-h">The instruments, at this&nbsp;instant</h2>
+      <p class="section-sub">
+        The dials update from the loom’s own tension sensors. Take the solar-wind
+        throttle in hand and feel the whole sky lean into it.
+      </p>
+    </div>
+
+    <div class="dials" role="group" aria-label="Auroral index dials">
+      <figure class="dial" data-dial="kp">
+        <svg viewBox="0 0 200 200" class="dial__svg" role="img" aria-label="Planetary K-index gauge">
+          <circle class="dial__track" cx="100" cy="100" r="82" />
+          <circle class="dial__fill" cx="100" cy="100" r="82" pathLength="100" />
+          <g class="dial__ticks"></g>
+          <line class="dial__needle" x1="100" y1="100" x2="100" y2="34" />
+          <circle class="dial__hub" cx="100" cy="100" r="7" />
+        </svg>
+        <figcaption>
+          <span class="dial__label">Planetary K-index</span>
+          <span class="dial__value" data-out="kp">5.0</span>
+        </figcaption>
+      </figure>
+
+      <figure class="dial" data-dial="wind">
+        <svg viewBox="0 0 200 200" class="dial__svg" role="img" aria-label="Solar wind speed gauge">
+          <circle class="dial__track" cx="100" cy="100" r="82" />
+          <circle class="dial__fill" cx="100" cy="100" r="82" pathLength="100" />
+          <g class="dial__ticks"></g>
+          <line class="dial__needle" x1="100" y1="100" x2="100" y2="34" />
+          <circle class="dial__hub" cx="100" cy="100" r="7" />
+        </svg>
+        <figcaption>
+          <span class="dial__label">Solar wind</span>
+          <span class="dial__value" data-out="wind">569 <em>km/s</em></span>
+        </figcaption>
+      </figure>
+
+      <figure class="dial" data-dial="bz">
+        <svg viewBox="0 0 200 200" class="dial__svg" role="img" aria-label="Interplanetary field Bz gauge">
+          <circle class="dial__track" cx="100" cy="100" r="82" />
+          <circle class="dial__fill" cx="100" cy="100" r="82" pathLength="100" />
+          <g class="dial__ticks"></g>
+          <line class="dial__needle" x1="100" y1="100" x2="100" y2="34" />
+          <circle class="dial__hub" cx="100" cy="100" r="7" />
+        </svg>
+        <figcaption>
+          <span class="dial__label">IMF · Bz</span>
+          <span class="dial__value" data-out="bz">−8.4 <em>nT</em></span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="throttle">
+      <label class="throttle__label" for="wind-slider">Solar-wind throttle</label>
+      <input id="wind-slider" class="throttle__input" type="range" min="0" max="100" value="46"
+             aria-describedby="throttle-note" />
+      <div class="throttle__scale" aria-hidden="true">
+        <span>Calm · emerald</span>
+        <span>Storm · violet</span>
+      </div>
+      <p id="throttle-note" class="throttle__note">
+        Drag to feed the loom. Higher wind stiffens the curtains, quickens the drift,
+        and pushes the hue from calm emerald toward electric violet.
+      </p>
+      <p id="throttle-live" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- OBSERVATION DECK -->
+  <section id="deck" class="deck" aria-labelledby="deck-h">
+    <div class="deck__inner">
+      <p class="kicker">02 — Observation deck</p>
+      <h2 id="deck-h">As you climb, the sky&nbsp;commits</h2>
+      <p class="deck__body">
+        This section sits directly under the open dome. Scroll deeper and the loom
+        raises its intensity to meet you — the curtains brighten, gather, and spill
+        past the ridgeline. It is the closest the station comes to applause.
+      </p>
+      <blockquote class="deck__quote">
+        <p>“You do not photograph the aurora. You are permitted, briefly, to stand
+          inside a machine that is dreaming.”</p>
+        <cite>— Station handbook, opening page</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- STATION LOG -->
+  <section id="log" class="log" aria-labelledby="log-h">
+    <div class="section-head">
+      <p class="kicker">03 — Station log</p>
+      <h2 id="log-h">Nights on the&nbsp;record</h2>
+    </div>
+    <ol class="log__list">
+      <li class="log__entry reveal-up" style="--d:0">
+        <time datetime="2026-01-14T02:41">14 Jan · 02:41</time>
+        <h3>Substorm onset, uninvited</h3>
+        <p>The loom pre-tensioned nine minutes before the magnetometers agreed anything
+          was happening. We have stopped calling this a coincidence. The green arrived
+          folded, like linen, and then someone above us shook it out.</p>
+      </li>
+      <li class="log__entry reveal-up" style="--d:1">
+        <time datetime="2026-01-22T23:08">22 Jan · 23:08</time>
+        <h3>Thread №118 retired</h3>
+        <p>A single superconducting strand, run since the station opened, lost coherence
+          at the eastern anchor. We wound it onto a spool and left it on the mess table.
+          By morning it had gathered its own faint corona. Nobody moved it.</p>
+      </li>
+      <li class="log__entry reveal-up" style="--d:2">
+        <time datetime="2026-02-03T04:17">03 Feb · 04:17</time>
+        <h3>Violet, and no witnesses but us</h3>
+        <p>Bz held negative for six hours. The upper curtain went to a violet we have no
+          calibrated name for — the log simply reads <em>«that one»</em>. The sodium lamps
+          on the gantry looked embarrassed to be on.</p>
+      </li>
+      <li class="log__entry reveal-up" style="--d:3">
+        <time datetime="2026-02-19T01:55">19 Feb · 01:55</time>
+        <h3>Quiet sky, loom kept weaving</h3>
+        <p>KP fell to nothing. We ran the loom anyway, at a whisper, so the dome would not
+          be dark on the anniversary. It made a low, even sheet of light — not a display,
+          more a held breath. We stayed until it thinned into dawn.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- INSTRUMENTS -->
+  <section id="instruments" class="instruments" aria-labelledby="inst-h">
+    <div class="section-head">
+      <p class="kicker">04 — Instrument gallery</p>
+      <h2 id="inst-h">What performs the&nbsp;weaving</h2>
+    </div>
+    <div class="inst-grid">
+      <article class="inst reveal-up" style="--d:0">
+        <div class="inst__art" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <radialGradient id="g1" cx="50%" cy="42%" r="66%">
+                <stop offset="0" stop-color="oklch(0.82 0.19 165)" stop-opacity=".85"/><stop offset="1" stop-color="#0a3b3a" stop-opacity=".8"/>
+              </radialGradient>
+              <clipPath id="cw"><circle cx="60" cy="60" r="40"/></clipPath>
+            </defs>
+            <circle cx="60" cy="60" r="42" fill="none" stroke="url(#g1)" stroke-width="3.5"/>
+            <circle cx="60" cy="60" r="42" fill="none" stroke="#dfeaff" stroke-opacity=".2"/>
+            <!-- vertical warp threads held under even tension -->
+            <g clip-path="url(#cw)" stroke="#7fd8ff" stroke-opacity=".5" stroke-width="1">
+              <line x1="43" y1="18" x2="43" y2="102"/><line x1="51" y1="18" x2="51" y2="102"/>
+              <line x1="60" y1="16" x2="60" y2="104"/>
+              <line x1="69" y1="18" x2="69" y2="102"/><line x1="77" y1="18" x2="77" y2="102"/>
+            </g>
+            <circle cx="60" cy="60" r="5.5" fill="#05080f" stroke="oklch(0.82 0.19 165)" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h3>The Warp Ring</h3>
+        <p class="inst__spec">Ø 42 m · niobium-tin · 4.2 K</p>
+        <p>Holds the vertical threads under even tension so the curtain falls true. The
+          ring hums a perfect A when the field turns southward.</p>
+      </article>
+
+      <article class="inst reveal-up" style="--d:1">
+        <div class="inst__art" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <!-- three emission-line wefts arcing across the warp -->
+            <path d="M12 86 C40 40 80 40 108 86" fill="none" stroke="#7fd8ff" stroke-width="2"/>
+            <path d="M14 74 C40 32 80 32 106 74" fill="none" stroke="#a98bff" stroke-width="2" opacity=".8"/>
+            <path d="M16 62 C40 24 80 24 104 62" fill="none" stroke="oklch(0.82 0.19 165)" stroke-width="2" opacity=".7"/>
+            <!-- the levitation rail and seven carriages -->
+            <line x1="18" y1="98" x2="102" y2="98" stroke="#dfeaff" stroke-opacity=".26" stroke-width="1.5"/>
+            <g fill="#ffb26b">
+              <circle cx="24" cy="98" r="2.3"/><circle cx="36" cy="98" r="2.3"/>
+              <circle cx="48" cy="98" r="2.3"/><circle cx="60" cy="98" r="3.1"/>
+              <circle cx="72" cy="98" r="2.3"/><circle cx="84" cy="98" r="2.3"/>
+              <circle cx="96" cy="98" r="2.3"/>
+            </g>
+          </svg>
+        </div>
+        <h3>Shuttle Array</h3>
+        <p class="inst__spec">7 carriages · magnetic levitation</p>
+        <p>Passes the weft of charged particles across the warp. Each carriage carries a
+          different emission line; together they mix the sky’s colour.</p>
+      </article>
+
+      <article class="inst reveal-up" style="--d:2">
+        <div class="inst__art" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#dfeaff" stroke-opacity=".25"/>
+            <g stroke="#ffb26b" stroke-width="2">
+              <line x1="60" y1="16" x2="60" y2="30"/><line x1="60" y1="90" x2="60" y2="104"/>
+              <line x1="16" y1="60" x2="30" y2="60"/><line x1="90" y1="60" x2="104" y2="60"/>
+            </g>
+            <line x1="60" y1="60" x2="86" y2="42" stroke="oklch(0.82 0.19 165)" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="60" cy="60" r="5" fill="oklch(0.82 0.19 165)"/>
+          </svg>
+        </div>
+        <h3>Tension Gauge</h3>
+        <p class="inst__spec">Resolution 0.01 KP · optical</p>
+        <p>Reads the strain in every thread a thousand times a second. Its needle is the
+          one you saw leaning on the dials above.</p>
+      </article>
+
+      <article class="inst reveal-up" style="--d:3">
+        <div class="inst__art" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <rect x="30" y="30" width="60" height="60" rx="6" fill="none" stroke="#a98bff" stroke-width="2"/>
+            <path d="M40 78 L54 54 L64 66 L80 42" fill="none" stroke="oklch(0.82 0.19 165)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="80" cy="42" r="3.5" fill="#ffb26b"/>
+          </svg>
+        </div>
+        <h3>Loom Ledger</h3>
+        <p class="inst__spec">Nightly plate · silver halide</p>
+        <p>Records the woven pattern to a physical plate so a night can never be edited,
+          only remembered. The station keeps every one.</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__grid">
+    <div>
+      <p class="foot__mark">Aurora Loom</p>
+      <p class="foot__where">Auroral Weaving Station № 09 · 78°13′N, 15°38′E · Svalbard</p>
+    </div>
+    <p class="foot__note">
+      A work of fiction. The sky above is real code — a WebGL fragment shader woven fresh
+      each frame, never the same twice.
+    </p>
+  </div>
+  <p class="credit">
+    <a href="/guide/">Designed &amp; built end-to-end by Claude (Fable&nbsp;5) — part of a 20-site autonomous design experiment.</a>
+  </p>
+</footer>
+
+<!-- fixed film-grain: a breath of polar-night texture over the whole frame -->
+<div class="grain" aria-hidden="true"></div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

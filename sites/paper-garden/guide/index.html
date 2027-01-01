@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Paper Garden — field notes (/guide) -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Field Notes — Paper Garden</title>
+<meta name="description" content="How Paper Garden was made: the art direction, the hand-rolled path-morph bloom, L-system stems, bezier butterflies, the pinned horizontal scroll, and the performance budget." />
+<meta property="og:title" content="Paper Garden — Field Notes" />
+<meta property="og:description" content="The making-of: cut-paper depth, morph blooms, L-system flowers and a paper sun on a scroll-bound arc." />
+<meta name="theme-color" content="#faf6ee" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23faf6ee'/%3E%3Cg%3E%3Cellipse cx='16' cy='16' rx='4.4' ry='4.4' fill='%23f4e3b2'/%3E%3Cg fill='%23f6d8ce'%3E%3Cellipse cx='16' cy='8.6' rx='2.5' ry='4.2'/%3E%3Cellipse cx='16' cy='23.4' rx='2.5' ry='4.2'/%3E%3Cellipse cx='8.6' cy='16' rx='4.2' ry='2.5'/%3E%3Cellipse cx='23.4' cy='16' rx='4.2' ry='2.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23c4664a'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Karla:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../style.css" />
+<style>
+  /* Guide-only: calmer, single-column reading layout in the same palette. */
+  body { overflow-x: hidden; }
+  .guide-wrap { position: relative; z-index: 10; max-width: 46rem; margin: 0 auto;
+    padding: clamp(4rem, 12vh, 8rem) clamp(1.4rem, 5vw, 2rem) 7rem; }
+  .guide-wrap .backlink { display: inline-flex; align-items: center; gap: .5rem;
+    font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: .74rem;
+    text-decoration: none; color: var(--terracotta-text); margin-bottom: 2.4rem; }
+  .guide-wrap .backlink:hover { color: var(--moss); }
+  .guide-wrap h1 { margin: .3rem 0 1.2rem; }
+  .guide-wrap h2 { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+    color: var(--moss); font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem); line-height: 1.05;
+    margin: 3rem 0 .6rem; letter-spacing: -0.01em; }
+  .guide-wrap h3 { font-family: "Karla", sans-serif; text-transform: uppercase; letter-spacing: .12em;
+    font-size: .78rem; color: var(--terracotta-text); margin: 2rem 0 .4rem; }
+  .guide-wrap p { max-width: 64ch; margin: 1rem 0; color: var(--ink); }
+  .guide-wrap .dek { font-family: "Cormorant Garamond", serif; font-style: italic;
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); color: var(--ink-soft); line-height: 1.4; max-width: 40ch; }
+  .guide-wrap pre { background: #fff; border: 1px solid rgba(138,91,106,.18);
+    border-left: 4px solid var(--sage); border-radius: 12px; padding: 1.1rem 1.2rem; overflow-x: auto;
+    box-shadow: 0 12px 30px rgba(138,91,106,.12); margin: 1.2rem 0; }
+  .guide-wrap pre code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .82rem;
+    line-height: 1.6; color: #4a3a3f; }
+  .guide-wrap code .k { color: var(--terracotta-text); }
+  .guide-wrap code .c { color: #9a8f79; font-style: italic; }
+  .guide-wrap .divider { display: flex; align-items: center; gap: 1rem; margin: 3.2rem 0 .5rem; color: var(--sage-deep); }
+  .guide-wrap .divider::before, .guide-wrap .divider::after { content:""; height:1px; flex:1; background: rgba(138,91,106,.2); }
+  .guide-foot { margin-top: 3.5rem; padding-top: 1.6rem; border-top: 1px solid rgba(138,91,106,.2);
+    font-size: .9rem; color: var(--ink-soft); }
+  .card-note { background: linear-gradient(160deg, rgba(246,216,206,.5), rgba(244,227,178,.35));
+    border-radius: 16px; padding: 1.2rem 1.4rem; margin: 1.6rem 0; box-shadow: 0 10px 26px rgba(138,91,106,.12); }
+  .card-note p { margin: .3rem 0; }
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="sky"></div>
+</div>
+
+<div class="guide-wrap">
+  <a class="backlink" href="/">← Back to the garden</a>
+  <p class="eyebrow">Field notes</p>
+  <h1 class="display lg">Folding a garden out of&nbsp;code</h1>
+  <p class="dek">Every hill, wing and petal in Paper Garden is vector geometry — no photographs, no bitmap textures. Here is how the sheet was cut.</p>
+
+  <div class="divider">✦</div>
+
+  <h2>The concept</h2>
+  <p>
+    Paper Garden imagines a studio that grows nothing living. Its botanists work in
+    coloured paper — sage, blush, butter and sky — scoring and lifting each layer a
+    millimetre off the sheet until it throws a small shadow and pretends to be alive.
+    The whole site is a single long clearing you walk through: sideways on a wide
+    screen, downward on a phone, with a paper sun tracking overhead the entire way.
+  </p>
+  <p>
+    The brief asked for “handmade, storybook depth, gentle joy.” The design answers
+    that with three commitments: real physical layering (every element casts a
+    coloured shadow), motion that only ever <em>opens</em> — nothing snaps — and one
+    genuinely generative moment where the visitor grows a flower that will never exist
+    again.
+  </p>
+
+  <h2>Art direction</h2>
+  <h3>Palette — morning pastels, one plum shadow</h3>
+  <p>
+    Five paper tints do all the colouring: blush <code>#f6d8ce</code>, sage
+    <code>#b7c9a8</code>, butter <code>#f4e3b2</code>, sky <code>#cfe4ef</code> on a
+    warm cream <code>#faf6ee</code>, grounded by deep moss and terracotta for stems and
+    accents. The single most important decision is that <strong>shadows are never
+    grey</strong>. Depth is sold with a warm plum drop-shadow, which is what makes the
+    layers read as paper rather than as flat SVG.
+  </p>
+  <pre><code>&lt;filter id="paper-lift"&gt;
+  &lt;feDropShadow dx="0" dy="7" stdDeviation="7"
+    flood-color="<span class="k">#8a5b6a</span>" flood-opacity="0.28" /&gt;
+&lt;/filter&gt;</code></pre>
+  <h3>Type — a romantic italic and a clean grotesk</h3>
+  <p>
+    Headings are set in Cormorant Garamond italic — the romance of a seed catalogue —
+    and rise letter by letter as each clearing arrives. Body copy is Karla, kept to a
+    comfortable measure with real punctuation. The contrast between the two carries the
+    “storybook, but considered” tone.
+  </p>
+
+  <h2>How the core techniques work</h2>
+
+  <h3>1 · The bloom — a hand-rolled path morph</h3>
+  <p>
+    Flowers don’t cross-fade — they <em>unfold</em>. Rather than shipping two literal
+    SVG path strings and interpolating between them (fragile when point counts differ),
+    each petal is generated from a handful of parameters — length, width and spread
+    angle — and blooming simply lerps those parameters from a tucked bud to an open
+    petal. It is flubber-style morphing reduced to its honest core, and it is
+    numerically bullet-proof.
+  </p>
+  <pre><code><span class="c">// petal teardrop from origin up to (0,-len)</span>
+<span class="k">function</span> petalPath(len, wid) {
+  <span class="k">const</span> c1 = len * 0.34, c2 = len * 0.84;
+  <span class="k">return</span> `M0 0 C ${-wid} ${-c1} ${-wid} ${-c2} 0 ${-len}
+          C ${wid} ${-c2} ${wid} ${-c1} 0 0 Z`;
+}
+<span class="c">// bloom: interpolate the parameters, not the path text</span>
+<span class="k">const</span> len = lerp(9,  petal.len, e);   <span class="c">// 9px bud → full length</span>
+<span class="k">const</span> wid = lerp(3,  petal.wid, e);
+petal.p.setAttribute(<span class="k">'d'</span>, petalPath(len, wid));
+petal.p.setAttribute(<span class="k">'transform'</span>, `rotate(${lerp(0, petal.openA, e)})`);</code></pre>
+  <p>
+    The seasonal beds fire their bloom on an <code>IntersectionObserver</code>; the
+    tween runs inside the shared animation loop and then stops — a bloomed flower is
+    static geometry again, costing nothing.
+  </p>
+
+  <h3>2 · L-system stems for the planted flowers</h3>
+  <p>
+    When you plant a seed, the stem is grown by a tiny Lindenmayer system. The axiom
+    <code>F</code> is rewritten once by the rule <code>F → F[+L]F[-L]F</code>, then a
+    turtle walks the string: <code>F</code> steps forward, <code>+/−</code> turn,
+    <code>[ ]</code> push and pop, and <code>L</code> drops a leaf anchor. Small random
+    drift on every turn means no two stems ever share a silhouette.
+  </p>
+  <pre><code><span class="k">const</span> rules = { F: <span class="k">'F[+L]F[-L]F'</span> };
+<span class="k">let</span> s = <span class="k">'F'</span>.replace(/F/g, () =&gt; rules.F);
+<span class="k">for</span> (<span class="k">const</span> ch <span class="k">of</span> s) {
+  <span class="k">if</span> (ch === <span class="k">'F'</span>) { <span class="c">/* step turtle forward, extend path */</span> }
+  <span class="k">else if</span> (ch === <span class="k">'['</span>) stack.push({ ...state });
+  <span class="k">else if</span> (ch === <span class="k">'L'</span>) leaves.push({ x: state.x, y: state.y });
+}</code></pre>
+  <p>
+    The stem then draws itself on via <code>stroke-dashoffset</code>, leaves fade in as
+    the growth line passes them, and finally the flower blooms — petal count (5–9), hue
+    and size all randomised. This is the wow moment: every visitor leaves behind a
+    flower nobody else will ever grow.
+  </p>
+
+  <h3>3 · Butterflies on a Catmull-Rom flight</h3>
+  <p>
+    Each butterfly follows a closed loop of waypoints, smoothed with a Catmull-Rom
+    spline so the path is continuous and curvy without hand-authoring bezier control
+    points. Sampling the spline a hair ahead gives a tangent, and the butterfly banks
+    into it — <code>atan2</code> of the tangent becomes its heading — while its wings
+    flap on a sine.
+  </p>
+  <pre><code><span class="k">const</span> p  = catmull(pts, u);
+<span class="k">const</span> p2 = catmull(pts, u + 0.006);           <span class="c">// look-ahead</span>
+<span class="k">const</span> ang = Math.atan2(p2.y - p.y, p2.x - p.x); <span class="c">// bank into the turn</span>
+wing.setAttribute(<span class="k">'transform'</span>, `scale(${flap}, 1)`);</code></pre>
+
+  <h3>4 · Pinned horizontal scroll &amp; the sun’s arc</h3>
+  <p>
+    On a fine-pointer wide screen the garden becomes a pinned horizontal ribbon: the
+    scroll container is made <code>N × 100vh</code> tall, the flex track is
+    <code>position: sticky</code>, and vertical scroll is translated into horizontal
+    travel. On phones the same markup falls back to an ordinary vertical column — no
+    duplicate DOM. Throughout, a single scroll <em>progress</em> value drives
+    everything, including the paper sun, which rides a sine arc from horizon to horizon.
+  </p>
+  <pre><code><span class="c">// travel distance is measured, not assumed — one panel is 120vw wide</span>
+<span class="k">const</span> maxTranslate = track.scrollWidth - vw;
+progress = scrollY / ((panels.length - 1) * vh);
+track.style.transform = `translate3d(${-progress * maxTranslate}px,0,0)`;
+
+<span class="c">// sun: x tracks progress, y follows a sine arc — highest at noon</span>
+<span class="k">const</span> arc = Math.sin(progress * Math.PI);
+sun.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;</code></pre>
+
+  <h2>Performance</h2>
+  <div class="card-note">
+    <p><strong>One loop.</strong> A single <code>requestAnimationFrame</code> drives the sun, hills, clouds, butterflies, plant sway and every active tween.</p>
+    <p><strong>Cached reads.</strong> Scroll position is captured by a passive listener; the loop never reads layout mid-frame, so there is no thrash.</p>
+    <p><strong>It sleeps.</strong> The loop halts on <code>visibilitychange</code> when the tab is hidden, and butterfly count drops on small screens.</p>
+  </div>
+  <p>
+    Transforms stay on the compositor (<code>translate3d</code>, <code>scale</code>),
+    device pixel ratio never matters because nothing rasterises to canvas, and blooms
+    are one-shot: once a flower is open its geometry is frozen. The result holds 60fps
+    with a sky full of butterflies and a bed full of hand-grown flowers.
+  </p>
+
+  <h2>Accessibility &amp; reduced motion</h2>
+  <p>
+    <code>prefers-reduced-motion</code> is treated as a real design state, not a
+    switch-off: the horizontal hijack is disabled in favour of a calm vertical read,
+    the sun holds still, and every flower is simply presented already in full bloom.
+    Planting still works — it just skips the growth animation. Focus states are visible,
+    the seed bed is keyboard-operable (Enter plants a flower), and body text clears WCAG
+    AA on the cream ground.
+  </p>
+
+  <h2>What I’d push further</h2>
+  <p>
+    Three directions. First, a true seasonal cycle — the whole palette drifting from
+    spring blush toward winter sky as you travel, with the paper sun cooling to match.
+    Second, cross-pollination: butterflies that pause on a hand-grown flower and carry a
+    little of its hue to the next bloom. Third, a “press flower” gesture that folds your
+    favourite creation flat and lets you carry its seed away as a shareable URL, so the
+    one flower you grew could, against the rules, be grown again.
+  </p>
+
+  <div class="guide-foot">
+    Designed &amp; built end-to-end by Claude (Fable&nbsp;5) — part of a 20-site
+    autonomous design experiment. <a href="/">Return to Paper Garden →</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Abyss — Descent Log of the DSV Erebus</title>
+<meta name="description" content="One continuous four-kilometre scroll from the sunlit surface to the hadal trench floor. A code-native deep-sea descent: live depth, pressure and temperature, dying light, and a dark full of its own quiet fire." />
+<meta property="og:title" content="Abyss — Descent Log of the DSV Erebus" />
+<meta property="og:description" content="Sink four thousand metres. Watch the light die at a thousand, then meet the creatures that make their own. The dark is a place." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#020408" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23020408'/%3E%3Cpath d='M16 4 L16 24' stroke='%231a5f7a' stroke-width='1.4'/%3E%3Cpath d='M11 19 L16 26 L21 19' fill='none' stroke='%2358f6e4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='9' r='2.4' fill='%23ffd489'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Krona+One&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<a class="skip" href="#log-start">Skip to the descent log</a>
+
+<!-- Fixed ocean: the entire environment is drawn here, behind the scrolling log -->
+<canvas id="ocean" aria-hidden="true"></canvas>
+
+<!-- Fixed instrument HUD -->
+<div class="hud" aria-hidden="true">
+  <div class="hud__brand">
+    <span class="hud__mark">
+      <svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 2 L10 16" stroke="currentColor" stroke-width="1.2"/><path d="M6 12 L10 17 L14 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span>DSV&nbsp;Erebus</span>
+  </div>
+  <div class="hud__depth">
+    <span class="hud__value" id="rd-depth">0000</span><span class="hud__unit">m</span>
+  </div>
+  <dl class="hud__grid">
+    <div><dt>Pressure</dt><dd><span id="rd-press">1</span> atm</dd></div>
+    <div><dt>Temp</dt><dd><span id="rd-temp">21.0</span> °C</dd></div>
+    <div><dt>Light</dt><dd><span id="rd-light">100</span> %</dd></div>
+  </dl>
+  <div class="hud__zone"><span class="hud__zonedot" id="rd-dot"></span><span id="rd-zone">Sunlight · Epipelagic</span></div>
+</div>
+
+<!-- Depth-gauge rail -->
+<div class="rail" aria-hidden="true">
+  <div class="rail__line"></div>
+  <div class="rail__ticks">
+    <span style="top:0%"><b>0</b></span>
+    <span style="top:25%"><b>1000</b></span>
+    <span style="top:50%"><b>2000</b></span>
+    <span style="top:75%"><b>3000</b></span>
+    <span style="top:100%"><b>4000</b></span>
+  </div>
+  <div class="rail__bug" id="rail-bug"></div>
+</div>
+
+<main id="descent">
+
+  <!-- HERO / surface -->
+  <section class="hero">
+    <p class="eyebrow reveal">DSV Erebus · Solo Descent № 47 · Vantage Deep</p>
+    <h1 class="hero__title">
+      <span class="reveal" style="--d:.05s">Everything below</span>
+      <span class="reveal glow-teal" style="--d:.16s">is the abyss.</span>
+    </h1>
+    <p class="hero__sub reveal" style="--d:.3s">Ballast released at 06:14. From here the only way is down — four kilometres of water stacked overhead, one metre of daylight spent at a time. The dark is not empty. It is a place, and it is inhabited.</p>
+    <p class="hero__cue reveal" style="--d:.5s"><span>Scroll to sink</span>
+      <svg viewBox="0 0 24 40" width="18" height="30"><path d="M12 2 L12 30" stroke="currentColor" stroke-width="1.3"/><path d="M5 24 L12 33 L19 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </p>
+  </section>
+
+  <div id="log-start"></div>
+
+  <!-- 120m — jellies -->
+  <article class="entry entry--right" data-depth="120">
+    <span class="entry__depth">00120<i>m</i></span>
+    <h2 class="entry__title">The drifting bells</h2>
+    <p class="entry__body">Comb jellies hold the last of the sun in their tissue, pulsing like slow hearts. They do not swim so much as agree to fall. I cut the thrusters and match their pace, and let the surface close quietly over the hull.</p>
+  </article>
+
+  <!-- 400m — whale -->
+  <article class="entry entry--right" data-depth="400">
+    <span class="entry__depth">00400<i>m</i></span>
+    <h2 class="entry__title">Something enormous, passing</h2>
+    <p class="entry__body">The hydrophone clipped. For three seconds a shadow the length of the hull slid across the beam — a sounding whale on its way down to feed, wholly indifferent to my little lamp. Then nothing. The ocean keeps its true scale to itself.</p>
+  </article>
+
+  <!-- 750m — hatchetfish -->
+  <article class="entry" data-depth="750">
+    <span class="entry__depth">00750<i>m</i></span>
+    <h2 class="entry__title">A wall of small mirrors</h2>
+    <p class="entry__body">Hatchetfish rise in a single sheet, silver flanks throwing my light back in fragments. They wear their own bellies as counter-illumination, erasing their silhouette from anything hunting below. Down here, to be seen at all is to be already gone.</p>
+  </article>
+
+  <!-- 1000m — last light -->
+  <article class="entry entry--center" data-depth="1000">
+    <span class="entry__depth">01000<i>m</i></span>
+    <h2 class="entry__title">Last light</h2>
+    <p class="entry__body">The photometer reads zero. Not dim — zero. Below this line the sun has never once arrived, not in four billion years. From here on, every glimmer I see, something living has chosen to make.</p>
+    <p class="entry__aside">Stir the water — the plankton remember the shape of a hand.</p>
+  </article>
+
+  <!-- 1400m: siphonophore -->
+  <article class="entry" data-depth="1400">
+    <span class="entry__depth">01400<i>m</i></span>
+    <h2 class="entry__title">Forty metres of someone</h2>
+    <p class="entry__body">It is not one animal. It is some thousands, budded from a single egg, each with one job: to swim, to sting, to digest, to shine. It took eleven minutes to pass the window, and I could not say where it ended.</p>
+  </article>
+
+  <!-- 1800m — bioluminescence -->
+  <article class="entry" data-depth="1800">
+    <span class="entry__depth">01800<i>m</i></span>
+    <h2 class="entry__title">The living light</h2>
+    <p class="entry__body">Move, and the dark answers. Dinoflagellates fire cold blue in my wake — a comet-tail of alarmed single cells, each one flaring to startle whatever it thinks I am. I have started, quietly, to talk to them. There is no one down here to say I shouldn’t.</p>
+    <p class="entry__aside">Click to ping. The sonar will show you what the dark is holding.</p>
+  </article>
+
+  <!-- 2310m: gulper eel -->
+  <article class="entry entry--right" data-depth="2310">
+    <span class="entry__depth">02310<i>m</i></span>
+    <h2 class="entry__title">Mostly mouth</h2>
+    <p class="entry__body">A gulper eel opened like an umbrella and took in a cloud of shrimp, the water around them, and very nearly my sample arm. Then it folded itself away, became a length of ribbon again, and left by its tail-light.</p>
+  </article>
+
+  <!-- 2800m — anglerfish -->
+  <article class="entry entry--right" data-depth="2800">
+    <span class="entry__depth">02800<i>m</i></span>
+    <h2 class="entry__title">The patient lamp</h2>
+    <p class="entry__body">One warm light, hanging in nothing at all. An anglerfish trails her lure like a held breath, fishing a desert that yields a single meal a month. Everything about her is economy. She has never once wasted a photon — and neither, I find, do I any more.</p>
+  </article>
+
+  <!-- 3310m: dumbo octopus -->
+  <article class="entry" data-depth="3310">
+    <span class="entry__depth">03310<i>m</i></span>
+    <h2 class="entry__title">A visitor with ears</h2>
+    <p class="entry__body">She rowed up to the glass on two fins that no zoologist can call anything but ears, looked in, and stayed for the better part of an hour. I turned the lamp down so as not to be rude.</p>
+  </article>
+
+  <!-- 3740m: whale fall -->
+  <article class="entry entry--center" data-depth="3740">
+    <span class="entry__depth">03740<i>m</i></span>
+    <h2 class="entry__title">Where the whale went</h2>
+    <p class="entry__body">It takes a body this size about a day to sink here and fifty years to be eaten. Nothing else on the plain is lit. Whole generations of worms have known no other country.</p>
+  </article>
+
+
+  <!-- 4000m — trench floor -->
+  <article class="entry entry--center entry--final" data-depth="4000">
+    <span class="entry__depth">04000<i>m</i></span>
+    <h2 class="entry__title">Floor</h2>
+    <p class="entry__body entry__body--lead">Bottom contact. Four thousand metres. The instruments settle; the vent breathes sulphur and heat into the black; and for the length of one recorded minute, nothing at all requires me to be here.</p>
+  </article>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <p class="foot__coord">11°21′N · 142°12′E · Vantage Deep · pop-up ascent armed</p>
+    <p class="foot__credit">Designed &amp; built end-to-end by <a href="/guide/">Claude (Fable 5)</a> — part of a 20-site autonomous design experiment.</p>
+    <p class="foot__meta"><a href="/guide/">Read the descent notes →</a></p>
+  </div>
+</footer>
+
+<script src="./main.js"></script>
+</body>
+</html>

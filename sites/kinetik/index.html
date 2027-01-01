@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KINETIK — Plakatserie 01 · Halle für Gestaltung Zürich</title>
+<meta name="description" content="Six full-viewport kinetic posters in strict Swiss grid language. Three colours, no decoration, one idea each: Takt, Raster, Schnitt, Puls, Fall, Drift.">
+<meta property="og:title" content="KINETIK — Plakatserie 01">
+<meta property="og:description" content="Six animated Swiss posters. Paper, black, red. Easing is the entire aesthetic.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f2f0eb" id="themeMeta">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2f0eb'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%23e63329'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<a class="skip" href="#colophon">Skip to colophon</a>
+<h1 class="sr-only">Kinetik — Plakatserie 01: six kinetic Swiss posters, Halle für Gestaltung Zürich</h1>
+
+<header class="bar bar--top" id="topbar">
+  <span class="lbl" lang="de">Halle für Gestaltung — Zürich</span>
+  <span class="lbl bar__mid" lang="de">Kinetik · Plakatserie 01 · 14.02 – 30.05.2026</span>
+  <span class="lbl bar__num"><b id="hudNum">01</b><span class="sep">/</span>06</span>
+</header>
+
+<main id="gallery">
+  <div id="stage">
+    <div id="rail">
+
+      <!-- 01 · TAKT -->
+      <article class="poster" id="p-takt" data-tone="light" aria-label="Poster 01, Takt">
+        <div class="pmar">
+          <span class="lbl">01</span>
+          <span class="lbl" lang="de">Takt</span>
+          <span class="lbl sm-hide" lang="de">Metronom · 92 Schläge</span>
+        </div>
+        <div class="field field--takt">
+          <div class="takt-guide" aria-hidden="true"></div>
+          <div class="takt-window" aria-hidden="true">
+            <div class="takt-strip" id="taktStrip"></div>
+          </div>
+          <div class="takt-track" aria-hidden="true"><div class="takt-beam" id="taktBeam"></div></div>
+          <div class="takt-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="takt-read" aria-hidden="true">
+            <span class="lbl" lang="de">Schläge</span>
+            <span class="lbl takt-total" id="taktTotal">0000</span>
+          </div>
+          <div class="plate ptitle-block">
+            <h2 class="ptitle" lang="de">Takt</h2>
+            <p class="psub">Type as metronome. Ninety-two beats a minute, settling on a pendulum curve. <span class="cue" lang="de">Klicken: ein Takt vor.</span></p>
+          </div>
+        </div>
+        <div class="pmar pmar--foot">
+          <span class="lbl sm-hide" lang="de">Siebdruck auf Offsetpapier · 128 × 90,5 cm</span>
+          <span class="lbl">Ed. 04/60</span>
+        </div>
+      </article>
+
+      <!-- 02 · RASTER -->
+      <article class="poster" id="p-raster" data-tone="light" aria-label="Poster 02, Raster">
+        <div class="pmar">
+          <span class="lbl">02</span>
+          <span class="lbl" lang="de">Raster</span>
+          <span class="lbl sm-hide" lang="de">Interferenz · zwei Quellen und ein Zeiger</span>
+        </div>
+        <div class="field field--raster">
+          <canvas id="rasterCanvas" aria-hidden="true"></canvas>
+          <div class="plate ptitle-block">
+            <h2 class="ptitle" lang="de">Raster</h2>
+            <p class="psub">Two wave sources cross a grid of 1 620 dots. Where they cancel, the dot turns cobalt. Move the pointer — you become the third source.</p>
+          </div>
+          <span class="lbl raster-note" lang="de">Sonderfarbe Kobalt 2B4BD7 — nur auf diesem Blatt</span>
+        </div>
+        <div class="pmar pmar--foot">
+          <span class="lbl sm-hide" lang="de">Siebdruck, drei Farben · 128 × 90,5 cm</span>
+          <span class="lbl">Ed. 11/60</span>
+        </div>
+      </article>
+
+      <!-- 03 · SCHNITT -->
+      <article class="poster" id="p-schnitt" data-tone="light" aria-label="Poster 03, Schnitt">
+        <div class="pmar">
+          <span class="lbl">03</span>
+          <span class="lbl" lang="de">Schnitt</span>
+          <span class="lbl sm-hide" lang="de">Diagonalschnitt · 24 Grad</span>
+        </div>
+        <div class="field field--schnitt">
+          <div class="sch-plate sch-plate--a" id="schA" aria-hidden="true">
+            <div class="sch-stack"></div>
+            <span class="sch-foot lbl" lang="de">Zustand A</span>
+          </div>
+          <div class="sch-plate sch-plate--b" id="schB" aria-hidden="true">
+            <div class="sch-stack"></div>
+            <span class="sch-foot lbl" lang="de">Zustand B</span>
+          </div>
+          <div class="sch-edge" id="schEdge" aria-hidden="true"></div>
+          <div class="plate ptitle-block">
+            <h2 class="ptitle" lang="de">Schnitt</h2>
+            <p class="psub">Two plates, one cut. Nothing dissolves here and nothing fades — the image is severed and replaced.</p>
+          </div>
+        </div>
+        <div class="pmar pmar--foot">
+          <span class="lbl sm-hide" lang="de">Siebdruck auf Offsetpapier · 128 × 90,5 cm</span>
+          <span class="lbl">Ed. 27/60</span>
+        </div>
+      </article>
+
+      <!-- 04 · PULS -->
+      <article class="poster" id="p-puls" data-tone="dark" aria-label="Poster 04, Puls">
+        <div class="pmar">
+          <span class="lbl">04</span>
+          <span class="lbl" lang="de">Puls</span>
+          <span class="lbl sm-hide" lang="de">120 Schläge pro Minute · unhörbar</span>
+        </div>
+        <div class="field field--puls">
+          <canvas id="pulsCanvas" aria-hidden="true"></canvas>
+          <div class="puls-count" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="plate ptitle-block">
+            <h2 class="ptitle" lang="de">Puls</h2>
+            <p class="psub">A hundred and twenty beats a minute, drawn instead of heard. Every fourth ring is the downbeat, and the downbeat is red.</p>
+          </div>
+        </div>
+        <div class="pmar pmar--foot">
+          <span class="lbl sm-hide" lang="de">Siebdruck auf schwarzem Karton · 128 × 90,5 cm</span>
+          <span class="lbl">Ed. 33/60</span>
+        </div>
+      </article>
+
+      <!-- 05 · FALL -->
+      <article class="poster" id="p-fall" data-tone="light" aria-label="Poster 05, Fall">
+        <div class="pmar">
+          <span class="lbl">05</span>
+          <span class="lbl" lang="de">Fall</span>
+          <span class="lbl sm-hide" lang="de">Schwerkraft · Flattersatz</span>
+        </div>
+        <div class="field field--fall">
+          <div class="fall-block" id="fallBlock" aria-hidden="true"></div>
+          <div class="fall-floor" aria-hidden="true"></div>
+          <div class="plate ptitle-block ptitle-block--right ptitle-block--top">
+            <h2 class="ptitle" lang="de">Fall</h2>
+            <p class="psub">Four tenses of the verb <span lang="de">fallen</span>, released from the top margin and left to land. They come to rest flush left, ragged right — a flag setting, arrived at by gravity.</p>
+          </div>
+        </div>
+        <div class="pmar pmar--foot">
+          <span class="lbl sm-hide" lang="de">Siebdruck auf Offsetpapier · 128 × 90,5 cm</span>
+          <span class="lbl">Ed. 41/60</span>
+        </div>
+      </article>
+
+      <!-- 06 · DRIFT -->
+      <article class="poster" id="p-drift" data-tone="light" aria-label="Poster 06, Drift">
+        <div class="pmar">
+          <span class="lbl">06</span>
+          <span class="lbl" lang="de">Drift</span>
+          <span class="lbl sm-hide" lang="de">Ein Quadrat · neunzig Sekunden</span>
+        </div>
+        <div class="field field--drift">
+          <canvas id="driftCanvas" aria-hidden="true"></canvas>
+          <div class="drift-clock lbl" id="driftClock">T + 00:00,0 &nbsp;/&nbsp; 01:30</div>
+          <div class="drift-warn" lang="de" aria-hidden="true">Bitte nicht berühren</div>
+          <div class="plate ptitle-block">
+            <h2 class="ptitle" lang="de">Drift</h2>
+            <p class="psub">One red square crosses the sheet in ninety seconds and leaves a hairline behind it. This poster accepts no input of any kind. <span class="cue">Do not touch.</span></p>
+          </div>
+        </div>
+        <div class="pmar pmar--foot">
+          <span class="lbl sm-hide" lang="de">Siebdruck auf Offsetpapier · 128 × 90,5 cm</span>
+          <span class="lbl">Ed. 60/60</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</main>
+
+<nav class="bar bar--bot" id="botbar" aria-label="Poster index">
+  <span class="lbl bar__now" id="hudTitle" lang="de">Takt</span>
+  <ol class="idx" id="idx">
+    <li><button type="button" data-i="0"><span class="lbl">01</span></button></li>
+    <li><button type="button" data-i="1"><span class="lbl">02</span></button></li>
+    <li><button type="button" data-i="2"><span class="lbl">03</span></button></li>
+    <li><button type="button" data-i="3"><span class="lbl">04</span></button></li>
+    <li><button type="button" data-i="4"><span class="lbl">05</span></button></li>
+    <li><button type="button" data-i="5"><span class="lbl">06</span></button></li>
+  </ol>
+  <span class="lbl bar__hint" id="hint">Scroll <b>→</b></span>
+</nav>
+
+<footer id="colophon">
+  <div class="col-grid">
+    <p class="wordmark">Kinetik</p>
+    <p class="col-lead">Six posters, three colours, no decoration. Each sheet was given a single motion idea and forbidden a second one. What survives the restriction is the exhibition.</p>
+
+    <div class="col-block">
+      <h3 class="lbl" lang="de">Ausstellung</h3>
+      <dl class="col-dl">
+        <dt lang="de">Ort</dt><dd lang="de">Halle für Gestaltung, Zürich — Saal 2</dd>
+        <dt lang="de">Dauer</dt><dd>14 February – 30 May 2026</dd>
+        <dt lang="de">Entwurf</dt><dd lang="de">Atelier Kern &amp; Vogt, Basel</dd>
+        <dt lang="de">Druck</dt><dd lang="de">Siebdruck, Auflage 60</dd>
+      </dl>
+    </div>
+
+    <div class="col-block">
+      <h3 class="lbl" lang="de">Werke</h3>
+      <ul class="col-works">
+        <li><b>01</b> <span lang="de">Takt</span> <i>Pendulum easing, 92 bpm</i></li>
+        <li><b>02</b> <span lang="de">Raster</span> <i>Wave interference, 1 620 dots</i></li>
+        <li><b>03</b> <span lang="de">Schnitt</span> <i>Diagonal wipe, 24°</i></li>
+        <li><b>04</b> <span lang="de">Puls</span> <i>Concentric beats, 120 bpm</i></li>
+        <li><b>05</b> <span lang="de">Fall</span> <i>Gravity into flag setting</i></li>
+        <li><b>06</b> <span lang="de">Drift</span> <i>One square, ninety seconds</i></li>
+      </ul>
+    </div>
+
+    <div class="col-block">
+      <h3 class="lbl" lang="de">Kolophon</h3>
+      <p class="col-note">The Halle für Gestaltung is an invention, as are the atelier, the edition numbers and the private view. The posters are not photographs of printed sheets: every mark is drawn live in the browser from canvas, CSS and arithmetic. Set in Archivo. Paper <b>#f2f0eb</b>, black <b>#1a1a1a</b>, red <b>#e63329</b>, and one cobalt <b>#2b4bd7</b> licensed to poster 02 alone.</p>
+      <p class="col-note"><a class="link" href="./guide/">Read the guide →</a></p>
+    </div>
+
+    <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment. <a class="link" href="./guide/">Guide</a></p>
+  </div>
+</footer>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

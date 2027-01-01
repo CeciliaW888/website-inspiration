@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MAINFRAME/OS — Build Notes</title>
+<meta name="description" content="How MAINFRAME/OS was built: a DOM-free phosphor terminal pushed through a WebGL cathode-ray tube with feedback-buffer persistence, degauss wobble, and a working shell." />
+<meta property="og:title" content="MAINFRAME/OS — Build Notes" />
+<meta property="og:description" content="Art direction and engineering behind a 1982 mainframe you can actually use." />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#040604" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000'/%3E%3Crect x='5' y='6' width='22' height='16' rx='2' fill='none' stroke='%2333ff66' stroke-width='2'/%3E%3Crect x='8' y='10' width='6' height='2' fill='%2333ff66'/%3E%3Crect x='8' y='14' width='11' height='2' fill='%2333ff66'/%3E%3Ccircle cx='16' cy='27' r='1.6' fill='%23ff3b30'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --phosphor:#33ff66;
+  --amber:#ffb000;
+  --bg:#040604;
+  --ink:#bfe9cb;
+  --ink-dim:#7c9c86;
+  --line:rgba(51,255,102,.16);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+::selection{background:rgba(51,255,102,.30);color:#eafff0}
+body{
+  margin:0;color:var(--ink);
+  font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  font-weight:400;line-height:1.7;font-size:clamp(14px,1.05vw,16px);
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.34) 0 1px, transparent 1px 3px),
+    radial-gradient(130% 80% at 50% -10%, #0c1c10 0%, #060a06 45%, var(--bg) 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  padding:clamp(1.4rem,5vw,4rem) clamp(1.1rem,5vw,2rem) 5rem;
+}
+.wrap{max-width:74ch;margin:0 auto}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim);
+  border-bottom:1px solid var(--line);padding-bottom:.9rem;margin-bottom:2.6rem}
+.top a{color:var(--ink);text-decoration:none}
+.top a:hover{color:var(--phosphor)}
+a:focus-visible{outline:2px solid var(--phosphor);outline-offset:3px;border-radius:2px}
+
+h1{
+  font-weight:600;line-height:1.02;letter-spacing:-.01em;
+  font-size:clamp(2.1rem,6.6vw,3.9rem);margin:.4rem 0 .3rem;
+  color:var(--phosphor);
+  text-shadow:0 0 18px rgba(51,255,102,.45), 0 0 2px rgba(51,255,102,.8);
+}
+.sub{color:var(--ink-dim);font-size:.95rem;letter-spacing:.02em;margin:0 0 3rem}
+.cursor{display:inline-block;width:.55em;height:1.05em;translate:0 .16em;
+  background:var(--phosphor);box-shadow:0 0 10px var(--phosphor);
+  animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+h2{
+  font-weight:600;font-size:1.28rem;letter-spacing:.01em;margin:3.2rem 0 .3rem;
+  color:var(--ink);
+}
+h2::before{content:"▍ ";color:var(--phosphor)}
+.lead{color:var(--ink-dim);margin:.1rem 0 1.1rem;font-size:.9rem}
+p{margin:0 0 1.15rem;max-width:70ch}
+p b{color:var(--phosphor);font-weight:500}
+em{color:var(--amber);font-style:normal}
+a.inline{color:var(--phosphor);text-decoration:none;border-bottom:1px solid var(--line)}
+
+pre{
+  margin:1.4rem 0;padding:1.1rem 1.2rem;overflow-x:auto;
+  background:linear-gradient(180deg, rgba(51,255,102,.05), rgba(0,0,0,.3));
+  border:1px solid var(--line);border-left:2px solid var(--phosphor);
+  border-radius:5px;font-size:.82rem;line-height:1.6;color:#a8e6bb;
+}
+pre .c{color:var(--ink-dim)}
+pre .k{color:var(--amber)}
+pre .s{color:#8fd6ff}
+
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:5px;overflow:hidden;
+  margin:2.4rem 0}
+.meta div{background:var(--bg);padding:.9rem 1rem}
+.meta dt{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
+.meta dd{margin:.3rem 0 0;color:var(--ink);font-size:.9rem}
+
+.swatches{display:flex;gap:.6rem;flex-wrap:wrap;margin:.6rem 0 0}
+.after-swatches{margin-top:1.15rem}
+.sw{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:var(--ink-dim)}
+.sw i{width:16px;height:16px;border-radius:3px;box-shadow:0 0 10px currentColor}
+
+.foot{margin-top:4rem;padding-top:1.4rem;border-top:1px solid var(--line);
+  font-size:.78rem;color:var(--ink-dim);display:flex;justify-content:space-between;
+  gap:1rem;flex-wrap:wrap}
+.foot a{color:var(--ink)}
+.foot a:hover{color:var(--phosphor)}
+
+@media (prefers-reduced-motion:reduce){ .cursor{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span>CADENCE SYSTEMS · BUILD NOTES</span>
+    <a href="/">← back to the machine</a>
+  </div>
+
+  <h1>MAINFRAME/OS</h1>
+  <p class="sub">A 1982 mainframe you can actually use.<span class="cursor"></span></p>
+
+  <p>The brief asked for a machine with <em>presence</em> — the WarGames feeling that
+  you are talking to something that hums, thinks for a beat, and answers. The
+  temptation with retro-terminal work is to fake it: a background GIF of
+  scanlines, a monospace font, done. This one is real all the way down. Every
+  glyph you see is drawn as light, then bent through a cathode-ray tube that
+  exists only as a shader. You can type into it, and it types back.</p>
+
+  <dl class="meta">
+    <div><dt>Concept</dt><dd>Working retro OS</dd></div>
+    <div><dt>Render</dt><dd>WebGL + Canvas 2D</dd></div>
+    <div><dt>Type</dt><dd>IBM Plex Mono · 8×8 banner</dd></div>
+    <div><dt>Runtime</dt><dd>Zero dependencies</dd></div>
+  </dl>
+
+  <h2>Art direction</h2>
+  <p class="lead">Phosphor, chrome, and one red LED.</p>
+  <p>The palette is not decoration — it is the display technology. Three real
+  phosphor types: <b>P1 green</b>, the workhorse; <b>P3 amber</b>, the executive
+  terminal; and a rare <b>P4 blue-white</b> that the machine warns you to handle
+  with care. Each renders on true black with authentic bloom. The only colour
+  that is <em>not</em> phosphor is the warm-grey bezel chrome and its single red
+  power LED — the one analog detail that tells you the machine is switched on.</p>
+  <div class="swatches">
+    <span class="sw"><i style="background:#33ff66;color:#33ff66"></i>P1 #33ff66</span>
+    <span class="sw"><i style="background:#ffb000;color:#ffb000"></i>P3 #ffb000</span>
+    <span class="sw"><i style="background:#a8c8ff;color:#a8c8ff"></i>P4 #a8c8ff</span>
+    <span class="sw"><i style="background:#ff3b30;color:#ff3b30"></i>LED #ff3b30</span>
+  </div>
+  <p class="after-swatches">Type is <b>IBM Plex Mono</b> everywhere — the honest
+  choice for a machine IBM might have built — paired with a custom <b>8×8 pixel
+  banner font</b> drawn dot-by-dot to the canvas for the ASCII headers, so the
+  masthead is literally made of square phosphor dots that bloom under the tube.</p>
+
+  <h2>1 · The tube is a shader</h2>
+  <p>The terminal never touches the DOM. Text is rendered to an offscreen
+  720×540 canvas — a crisp grid of monospace glyphs on black — and that canvas
+  is uploaded to WebGL as a texture every frame it changes. A single full-screen
+  pass then does everything a real CRT does to it: barrel-distorts the flat image
+  onto a virtual tube, adds two-frequency scanlines, splits the colour channels
+  toward the edges for chromatic bleed, and vignettes the corners into the bezel.</p>
+  <pre><span class="c">// present pass: bend the flat texture onto a curved tube</span>
+<span class="k">vec2</span> barrel(<span class="k">vec2</span> uv, <span class="k">float</span> k){
+  <span class="k">vec2</span> c = uv * 2.0 - 1.0;
+  <span class="k">float</span> r2 = dot(c, c);
+  c *= 1.0 + k * r2;        <span class="c">// pincushion by radius²</span>
+  <span class="k">return</span> c * 0.5 + 0.5;
+}
+<span class="c">// chromatic bleed grows toward the glass edges (less on the blue tube)</span>
+<span class="k">float</span> ca = (0.0016 + 0.004 * edge) * (0.4 + 0.6 * u_tint);
+<span class="k">float</span> r = texture2D(u_tex, duv + dir * ca).r;
+<span class="k">float</span> g = texture2D(u_tex, duv).g;
+<span class="k">float</span> b = texture2D(u_tex, duv - dir * ca).b;</pre>
+
+  <h2>2 · Persistence is a feedback loop</h2>
+  <p>Real phosphor keeps glowing after the beam has moved on. The genuine version
+  of that is a <b>feedback framebuffer</b>: two textures ping-pong, and each frame
+  the accumulation is <em>max(new light, previous × decay)</em>. Bright pixels
+  smear along their path and fade over a handful of frames. Turn the decay up while
+  the snake is loose and it leaves a comet-tail — the detail only someone who loved
+  these machines would build.</p>
+  <pre><span class="c">// accumulate pass — the whole trick, in one line</span>
+<span class="k">vec3</span> emit = texture2D(u_src,  v_uv).rgb;      <span class="c">// this frame</span>
+<span class="k">vec3</span> prev = texture2D(u_prev, v_uv).rgb * u_decay;
+gl_FragColor = <span class="k">vec4</span>(max(emit, prev), 1.0);   <span class="c">// linger + fade</span></pre>
+  <p>The two framebuffers swap roles each frame; the present pass reads whichever
+  one was just written. Decay sits at <b>0.72</b> at rest, rises to <b>0.86</b>
+  the moment snake takes the grid — the wow-moment trail — and to <b>0.80</b> for
+  the matrix rain.</p>
+
+  <h2>3 · A shell that means it</h2>
+  <p>Under the glass is a real command-line: a line buffer rendered top-anchored
+  and scrolled so the newest output always lands on the last row, an input row
+  with a block cursor, history on the arrow keys, tab-completion, and about a
+  dozen commands — <b>help</b>, <b>about</b>, <b>weather</b> (a procedural
+  teletype forecast seeded by the date), <b>snake</b> (playable, stepping at a
+  deliberately period-correct ~13 Hz), <b>matrix</b>, <b>theme</b>, and
+  <b>reboot</b> with the full power-on self-test. Snake and Matrix take over the
+  grid and hand it back cleanly when you quit.</p>
+  <pre><span class="c">// top-anchored render: flatten the buffer to row-spans, then work out</span>
+<span class="c">// how far the whole thing has to scroll to keep the tail on screen</span>
+<span class="k">let</span> total = 0; <span class="k">for</span>(<span class="k">const</span> o <span class="k">of</span> ops) total += o.span;
+<span class="k">const</span> offset = Math.max(0, total - <span class="k">this</span>.ROWS); <span class="c">// scroll oldest off the top</span>
+
+<span class="k">let</span> r = 0;
+<span class="k">for</span>(<span class="k">const</span> o <span class="k">of</span> ops){
+  <span class="k">const</span> startRow = r - offset;
+  r += o.span;
+  <span class="k">if</span>(startRow + o.span &lt;= 0){ <span class="k">continue</span>; }   <span class="c">// fully scrolled off</span>
+  <span class="k">if</span>(startRow &gt;= <span class="k">this</span>.ROWS){ <span class="k">break</span>; }
+  <span class="k">const</span> row = Math.max(0, startRow);   <span class="c">// clip a block straddling row 0</span>
+}</pre>
+
+  <h2>4 · The degauss <em>fwoomp</em></h2>
+  <p>Old colour tubes had a degauss coil that demagnetised the shadow mask at
+  power-on with a distinctive <em>fwoomp</em> — the picture wobbling and flushing
+  bright for a second before settling. On boot, and again whenever you change
+  phosphor or trigger the <b>ILLEGAL OPCODE</b> crash (there is a Konami code),
+  a decaying value drives a swirling UV warp and a brightness pulse in the shader.
+  It is the single most satisfying detail in the piece.</p>
+
+  <h2>Performance</h2>
+  <p>One consolidated <b>requestAnimationFrame</b> loop drives blink, apps, and both
+  GL passes; it stops entirely when the tab is hidden. Device pixel ratio is capped
+  at 2. The accumulation buffers run at the source&rsquo;s 720×540 rather than screen
+  resolution, so the feedback loop is cheap regardless of window size; the present
+  pass costs about a dozen texture reads per pixel. The source texture is only
+  re-uploaded on frames where the text actually changed — a static prompt costs
+  nothing but the shader animation. Window resizes are coalesced onto a single
+  <b>rAF</b> tick instead of hammering layout on every event. It holds 60fps
+  comfortably. With <b>prefers-reduced-motion</b>, degauss and interlace flicker
+  are zeroed and the shader clock itself is frozen, so the tube holds its curve
+  and glow without the perpetual scanline roll — calm, not switched off. Typing
+  works the same way on a phone: an invisible input sits over the glass purely to
+  summon the on-screen keyboard, while every keystroke is still read from a
+  single global <code>keydown</code> listener.</p>
+
+  <h2>What I&rsquo;d push further</h2>
+  <p>Given more room: a real shadow-mask / aperture-grille pattern sampled at
+  sub-pixel scale instead of the current sine approximation; a proper multi-tap
+  gaussian bloom on a downsampled buffer for softer glow; audio — the coil whine,
+  the key clack, the modem handshake — gated behind a user gesture; and a
+  persistent tape filesystem so <em>cat letter</em> could, one day, decrypt.</p>
+
+  <div class="foot">
+    <span>Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</span>
+    <a href="/">Return to MAINFRAME/OS →</a>
+  </div>
+</div>
+</body>
+</html>

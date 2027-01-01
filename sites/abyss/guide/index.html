@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Descent Notes — How Abyss Was Built</title>
+<meta name="description" content="Art-direction and engineering notes for Abyss: the depth-driven ocean, the dying-light model, the canvas creature systems, bioluminescent wake, and the darkness discipline below 1000 metres." />
+<meta property="og:title" content="Descent Notes — Abyss" />
+<meta property="og:description" content="How a single scalar — depth — drives colour, light, and every inhabitant of a four-kilometre scroll." />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#020408" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23020408'/%3E%3Cpath d='M16 4 L16 24' stroke='%231a5f7a' stroke-width='1.4'/%3E%3Cpath d='M11 19 L16 26 L21 19' fill='none' stroke='%2358f6e4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='9' r='2.4' fill='%23ffd489'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Krona+One&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../style.css" />
+<style>
+  body {
+    background:
+      radial-gradient(120% 70% at 50% -8%, #0d3244 0%, transparent 52%),
+      linear-gradient(180deg, #061722 0%, #04101a 40%, #020408 100%);
+    min-height: 100vh;
+  }
+  .guide { max-width: 46rem; margin: 0 auto; padding: clamp(5rem,12vw,8rem) clamp(1.2rem,5vw,2rem) 5rem; position: relative; z-index: 10; }
+  .guide__back {
+    display:inline-flex; align-items:center; gap:.5rem; text-decoration:none;
+    color:var(--teal); font-family:var(--display); font-size:var(--step--2);
+    letter-spacing:.16em; text-transform:uppercase; margin-bottom:2.6rem;
+  }
+  .guide__back:hover { color: var(--bio); }
+  .guide__eyebrow { font-family:var(--display); font-size:var(--step--2); letter-spacing:.24em; text-transform:uppercase; color:var(--teal); margin:0 0 1.2rem; }
+  .guide h1 { font-family:var(--display); font-weight:400; font-size:var(--step-4); line-height:1.02; letter-spacing:-.02em; margin:0 0 1.1rem; color:var(--paper); }
+  .guide h1 em { font-style:normal; color:var(--bio); text-shadow:0 0 34px rgba(88,246,228,.35); }
+  .guide .lede { font-size:var(--step-1); color:var(--paper-dim); line-height:1.55; margin:0 0 3rem; font-weight:300; max-width:52ch; }
+  .guide h2 { font-family:var(--display); font-weight:400; font-size:var(--step-2); letter-spacing:-.01em; margin:3.4rem 0 .8rem; line-height:1.1; color:var(--paper); }
+  .guide h3 { font-family:var(--display); font-weight:400; font-size:var(--step-0); letter-spacing:.02em; color:var(--teal); margin:2rem 0 .5rem; }
+  .guide p { color:var(--paper-dim); margin:0 0 1.1rem; max-width:64ch; font-weight:300; }
+  .guide strong { color:var(--paper); font-weight:500; }
+  .guide em.note { color:var(--lure); font-style:normal; }
+  .swatches { display:flex; flex-wrap:wrap; gap:.55rem; margin:1.6rem 0 2.4rem; }
+  .sw { display:flex; align-items:center; gap:.5rem; font-size:var(--step--1); color:var(--paper-dim); border:1px solid var(--line); border-radius:100px; padding:.34rem .85rem .34rem .4rem; }
+  .sw i { width:18px; height:18px; border-radius:50%; display:inline-block; box-shadow:0 0 10px currentColor; }
+  .sw b { font-family:var(--display); font-size:.68rem; letter-spacing:.04em; color:var(--paper-fade); font-weight:400; }
+  pre { background:linear-gradient(180deg, rgba(11,39,64,.5), rgba(2,10,16,.5)); border:1px solid var(--line); border-radius:12px; padding:1.15rem 1.3rem; overflow-x:auto; margin:1.2rem 0 1.8rem; font-family:"Inter Tight",ui-monospace,monospace; font-size:.8rem; line-height:1.62; color:#cfe9e7; }
+  code { font-family:"Inter Tight",ui-monospace,monospace; color:var(--bio); font-size:.92em; }
+  pre code { color:inherit; }
+  pre .c { color:var(--paper-fade); }
+  pre .k { color:#90b7c1; }
+  pre .f { color:var(--teal); }
+  pre .n { color:var(--lure); }
+  pre .s { color:#9bf3ea; }
+  .rule { height:1px; background:var(--line); border:0; margin:3.2rem 0; }
+  .guide__foot { margin-top:3.4rem; padding-top:1.6rem; border-top:1px solid var(--line); font-size:var(--step--1); color:var(--paper-fade); }
+  .guide__foot a { color:var(--teal); }
+</style>
+</head>
+<body>
+<main class="guide">
+  <a class="guide__back" href="/">← Return to the descent</a>
+  <p class="guide__eyebrow">Descent Notes · DSV Erebus</p>
+  <h1>The dark is <em>a place</em>.</h1>
+  <p class="lede">Abyss is one continuous four-kilometre scroll from the sunlit surface to the hadal trench floor. The entire environment — colour, light, pressure, and every creature — is a function of a single scalar: how deep you have sunk. These are the notes on how it was built, and why it looks the way it does.</p>
+
+  <h2>The concept</h2>
+  <p>A submersible descends. There is no navigation, no menu, no chrome — the <strong>page itself is the depth gauge</strong>. Scrolling is sinking. A fixed instrument HUD reads live depth, pressure, temperature and remaining daylight, all interpolated from scroll position. The design has exactly one job: to make the reader feel the water stack up overhead, and to earn the moment at 1,000 metres when the last photon of sunlight fails and the only remaining light is the light that living things choose to make.</p>
+  <p>Everything is code-native — a single 2D canvas, no images, no video. The restraint is the point. The deep sea is <em class="note">mostly nothing</em>, and a design that respects that reads as truthful rather than empty.</p>
+  <p>Nothing is not the same as empty, though. A lamp follows your pointer below a thousand metres, and five residents hang at their own depths: a siphonophore, a gulper eel, an anglerfish, a dumbo octopus and, near the floor, a whale fall.</p>
+
+  <h2>Palette &amp; type</h2>
+  <p>The brief specified a single vertical gradient masterwork, and the whole site obeys it. Above a thousand metres the water carries colour; below it, colour is a luxury spent only on the two things that glow.</p>
+  <div class="swatches">
+    <span class="sw"><i style="background:#7fd4d0;color:#7fd4d0"></i><span>Sunlit teal <b>#7fd4d0</b></span></span>
+    <span class="sw"><i style="background:#1a5f7a;color:#1a5f7a"></i><span>Twilight <b>#1a5f7a</b></span></span>
+    <span class="sw"><i style="background:#0b2740;color:#0b2740"></i><span>Deep <b>#0b2740</b></span></span>
+    <span class="sw"><i style="background:#020408;color:#020408;box-shadow:0 0 0 1px rgba(127,212,208,.3)"></i><span>Void <b>#020408</b></span></span>
+    <span class="sw"><i style="background:#58f6e4;color:#58f6e4"></i><span>Bioluminescence <b>#58f6e4</b></span></span>
+    <span class="sw"><i style="background:#ffd489;color:#ffd489"></i><span>Anglerfish warm <b>#ffd489</b></span></span>
+  </div>
+  <p><strong>Krona One</strong> carries every instrument reading and zone title — it is wide, geometric and machined, exactly the voice of a depth gauge. <strong>Inter Tight</strong> at weight 300 carries the descent log itself, quiet and human against the machine type. Below two thousand metres the log text is given a cyan glow: down there, the writing is a light source too.</p>
+
+  <h2>One scalar drives everything</h2>
+  <p>Scroll progress maps to depth, and depth is the input to every visual decision. The container is exactly sixteen thousand pixels tall — four pixels per metre — so the mapping is honest. <code>maxScroll</code> is re-measured on layout rather than hard-coded, so the ratio holds even if fonts or viewport height shift the real scrollable range.</p>
+  <pre><span class="c">// scroll → depth → the whole world</span>
+<span class="k">const</span> sc = window.scrollY || window.pageYOffset || <span class="n">0</span>;
+state.depth = <span class="f">clamp</span>(sc / maxScroll * MAX_DEPTH, <span class="n">0</span>, MAX_DEPTH);   <span class="c">// metres</span>
+<span class="k">const</span> L = <span class="f">lightAt</span>(depth);                                     <span class="c">// ambient daylight, 0..1</span></pre>
+  <p>The dying of the light is not a linear fade — sunlight in seawater falls off exponentially, so the model does too. The constant is tuned so that by a thousand metres the value is effectively zero, which is where the darkness discipline begins.</p>
+  <pre><span class="c">// light in seawater decays exponentially with depth</span>
+<span class="k">const</span> <span class="f">lightAt</span> = (depth) =&gt; Math.<span class="f">exp</span>(-depth / <span class="n">185</span>);
+<span class="c">// 200m → 0.34   ·   500m → 0.07   ·   1000m → 0.004   ·   below → 0</span></pre>
+  <p>The water colour is a hand-authored gradient sampled at the current depth, with a smoothstep between stops so the twilight blue lingers the way it does in life. The top of the frame is always tinted a little brighter than the base — light comes from above — and that tint is scaled by <code>L</code>, so it vanishes precisely when the sun does.</p>
+  <pre><span class="k">function</span> <span class="f">drawBackground</span>(depth, L) {
+  <span class="k">const</span> base = <span class="f">waterAt</span>(depth);
+  <span class="k">const</span> top = <span class="f">mix</span>(base, C.sun, L * <span class="n">0.85</span>);                    <span class="c">// light from above</span>
+  <span class="k">const</span> bottom = <span class="f">mix</span>(base, C.void, <span class="n">0.35</span> + <span class="n">0.25</span> * (<span class="n">1</span> - L));  <span class="c">// darker still once the sun is gone</span>
+  <span class="k">const</span> g = ctx.<span class="f">createLinearGradient</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, H);
+  g.<span class="f">addColorStop</span>(<span class="n">0</span>, <span class="f">rgb</span>(top));
+  g.<span class="f">addColorStop</span>(<span class="n">0.45</span>, <span class="f">rgb</span>(base));
+  g.<span class="f">addColorStop</span>(<span class="n">1</span>, <span class="f">rgb</span>(bottom));
+  ctx.<span class="f">fillStyle</span> = g; ctx.<span class="f">fillRect</span>(<span class="n">0</span>, <span class="n">0</span>, W, H);
+}</pre>
+
+  <h2>The inhabitants</h2>
+  <p>Each creature system belongs to a depth band and fades in through a smooth window function as you pass through its zone. This is what makes the descent feel populated rather than staged: you don’t cut to a scene, you <em class="note">arrive</em> in one and leave it behind.</p>
+  <h3>Drifting jellies</h3>
+  <p>The bells are drawn as a closed path whose radius is modulated by a sine of the angle, so the margin flutes and ripples; a second sine on the whole radius makes them pulse like slow hearts. Five tentacle strands trail below on their own phase-shifted sines. Translucent teal fill, brighter cyan rim.</p>
+  <h3>The hatchetfish school</h3>
+  <p>Around 750 metres a boid flock crosses — light cohesion toward the school centroid, inverse-square separation between neighbours, and a slowly wandering target the whole school chases. Each fish flickers on its own phase, silver flanks catching the lamp; that shimmer is their real-world counter-illumination camouflage, rendered as flicker.</p>
+  <h3>Marine snow &amp; parallax</h3>
+  <p>Falling organic detritus drifts down in three layers. Each layer has a different parallax coefficient tied to scroll velocity, so when you sink, the snow streams <em class="note">upward</em> past the window — the strongest single cue that you are moving through a volume rather than watching a slideshow. Near-layer flakes are large and soft (a cheap depth-of-field), far-layer flakes small and sharp.</p>
+  <pre><span class="c">// parallax: particles stream up as you descend</span>
+<span class="k">const</span> par = [<span class="n">0.16</span>, <span class="n">0.34</span>, <span class="n">0.6</span>][s.layer];
+s.y += s.vy * dt * <span class="n">60</span>;      <span class="c">// own slow fall</span>
+s.y -= state.ds * par;       <span class="c">// ds = clamped scroll delta this frame</span></pre>
+
+  <h2>The light they make</h2>
+  <p>Below a thousand metres the ambient term is zero and the compositing switches to additive (<code>globalCompositeOperation = 'lighter'</code>). The cursor stirs bioluminescent plankton — a wake of cold cyan sparks that fire and fade, spawned on pointer-move and drawn as soft additive sprites. A handful of plankton drift and self-ignite on their own so the dark is inhabited, never merely black.</p>
+  <p>Clicking in the midnight zone sends a <strong>sonar ring</strong> expanding from the point. Where its front sweeps over the anglerfish, her silhouette and needle-teeth flash briefly into view — the dark momentarily gives up what it was holding. And the anglerfish’s lure is the only warm light in the entire lower half of the site: a pulsing amber lamp hanging alone, with her body barely a shade darker than the void behind it.</p>
+  <pre><span class="c">// the wake: additive cyan sprites, spawned by the cursor</span>
+window.<span class="f">addEventListener</span>(<span class="s">'pointermove'</span>, (e) =&gt; {
+  <span class="k">const</span> n = state.depth &gt; <span class="n">1000</span> ? <span class="n">3</span> : <span class="n">1</span>;
+  <span class="f">spawnWake</span>(e.clientX, e.clientY, n, state.depth &gt; <span class="n">1000</span> ? <span class="n">22</span> : <span class="n">12</span>);
+});</pre>
+
+  <h2>The whale</h2>
+  <p>At four hundred metres the wow moment: a sperm-whale silhouette the full height of the screen glides across in roughly six seconds and is gone — mostly offscreen, felt more than seen, with a single faint teal light-catch along its back where the last daylight reaches. It arms when you enter the 300–500 m band, fires once, and re-arms only after you leave — so it is a real event you can miss, not a loop.</p>
+
+  <h2>Performance</h2>
+  <p>Everything runs on <strong>one consolidated requestAnimationFrame loop</strong>. There are no per-frame layout reads beyond <code>window.scrollY</code>; device pixel ratio is capped at 2; the delta-time is clamped so returning to the tab never explodes the simulation. The loop stops entirely on <code>visibilitychange</code> when the document is hidden, and all glow is drawn from three pre-rendered radial sprites rather than per-particle gradients — the single biggest win for keeping the additive passes cheap. On a 1440-wide viewport the whole scene holds a comfortable 60fps.</p>
+  <p>The <code>prefers-reduced-motion</code> path is not a broken page: it renders the correct still frame for wherever you have scrolled — right colour, right creatures, right darkness — and updates on scroll, with no autonomous motion, no whale, no drifting particles.</p>
+
+  <h2>What I’d push further</h2>
+  <p>Three things. First, a real <strong>refraction pass</strong> on the god rays using a displacement map, so the shafts caustically ripple instead of merely swaying. Second, a WebGL rewrite of the additive layer would let the bioluminescent wake carry ten times the particle count with true bloom. Third, a low, felt <strong>audio bed</strong> — hull creak that tightens with pressure, the hydrophone click on sonar — because at these depths sound is most of what there is, and silence is the one sense the current build leaves on the table.</p>
+
+  <hr class="rule" />
+  <p class="guide__foot">Abyss — Descent Log of the DSV Erebus. <a href="/">Return to the surface, then sink →</a><br />
+  Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p>
+</main>
+</body>
+</html>

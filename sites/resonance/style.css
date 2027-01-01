@@ -1,0 +1,327 @@
+:root {
+  /* Live palette — JS interpolates these on mood change */
+  --bg: #faf8f3;
+  --bg-2: #ffffff;
+  --ink: #14121a;
+  --ink-dim: #54505c;
+  --accent: #ff9bb0;
+  --accent-2: #6fa8dc;
+  --line: rgba(20, 18, 26, 0.3);
+  --veil-scrim: rgba(6, 8, 20, 0.42);
+
+  --sans: "Syne", system-ui, sans-serif;
+  --mono: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-in-out: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background 900ms var(--e-in-out);
+}
+
+#field {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+  touch-action: none;
+  z-index: 0;
+}
+
+/* ---- Atmosphere: vignette + grain sit between the canvas and the UI ---- */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: none;
+  mix-blend-mode: multiply;
+}
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  pointer-events: none; /* canvas beneath gets the taps; children re-enable */
+}
+
+.stage > * { pointer-events: auto; }
+
+/* ---- Brand ---- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: clamp(1rem, 2.4vw, 1.8rem) clamp(1.1rem, 3vw, 2.4rem);
+  color: var(--ink);
+}
+.brand__mark { color: var(--accent-2); display: grid; place-items: center; }
+.brand__name {
+  font-weight: 700;
+  font-size: 0.94rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding-left: 0.14em;
+}
+
+/* ---- Play veil (mute state) ---- */
+.veil {
+  align-self: center;
+  justify-self: start;
+  max-width: min(46rem, 92vw);
+  margin: 0 clamp(1.1rem, 6vw, 5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.8rem, 1.8vh, 1.6rem);
+  transition: opacity 700ms var(--e-out), transform 900ms var(--e-out), filter 700ms var(--e-out);
+}
+.veil.is-hidden {
+  opacity: 0;
+  transform: translateY(-1.2rem);
+  filter: blur(6px);
+  pointer-events: none; /* also inert + aria-hidden'd in JS so a focused Play button can't hide offscreen */
+}
+.veil__eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.veil__title {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(2.7rem, 8.5vw, 6.6rem);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.veil__lede {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.5;
+  max-width: 40ch;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+
+/* The play button is a giant type button, not a pill — the word IS the
+   invitation. A thin baseline (the "surface of the water") is the only
+   chrome; it ripples outward on hover the way a struck note would. */
+.play {
+  margin-top: 0.5rem;
+  align-self: start;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0 0 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  cursor: pointer;
+  font-family: var(--sans);
+  position: relative;
+  transition: border-color 380ms var(--e-out), padding 380ms var(--e-out);
+}
+.play__label {
+  font-weight: 800;
+  /* vh-aware so short viewports (900px desktop, small laptops) never force
+     the footer credit off-screen — the word still reads as giant type. */
+  font-size: clamp(2.4rem, min(6.6vw, 8vh), 4.6rem);
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  transition: transform 420ms var(--e-out), text-shadow 420ms var(--e-out);
+  animation: playBreathe 4.4s var(--e-in-out) infinite;
+}
+@keyframes playBreathe {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  50% { text-shadow: 0 0 46px color-mix(in srgb, var(--accent) 38%, transparent); }
+}
+.play__sub {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.play:hover, .play:focus-visible {
+  border-color: var(--accent);
+  padding-right: 1.4rem;
+}
+.play:hover .play__label, .play:focus-visible .play__label {
+  transform: translateX(0.12em);
+  text-shadow: 0 0 60px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.play:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 10px;
+}
+
+/* ---- HUD ---- */
+.hud {
+  align-self: end;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: clamp(0.9rem, 2.4vw, 1.8rem) clamp(1.1rem, 3vw, 2.4rem) 0.4rem;
+  opacity: 0;
+  transform: translateY(0.7rem);
+  pointer-events: none; /* invisible before play — must not steal taps meant for the field */
+  transition: opacity 600ms var(--e-out), transform 600ms var(--e-out);
+}
+.hud.is-live { opacity: 1; transform: none; pointer-events: auto; }
+
+.hud__moods { display: inline-flex; gap: 0.4rem; flex-wrap: wrap; }
+.mood {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem; /* >= 44px touch target, even though the visible pill reads smaller */
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  background: color-mix(in srgb, var(--bg-2) 55%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  backdrop-filter: blur(7px);
+  transition: color 300ms var(--e-out), border-color 300ms var(--e-out),
+    background 300ms var(--e-out), transform 300ms var(--e-out);
+}
+.mood__dot {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  margin-right: 0.6em;
+  box-shadow: 0 0 6px 0 currentColor;
+  opacity: 0.9;
+}
+.mood:hover { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); transform: translateY(-1px); }
+.mood.is-active {
+  color: var(--bg);
+  background: color-mix(in srgb, var(--accent) 88%, white 4%);
+  border-color: transparent;
+}
+.mood.is-active .mood__dot { box-shadow: none; }
+.mood:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+.hud__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  text-align: right;
+}
+.hud__hint, .hud__read {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+}
+.hud__read { color: color-mix(in srgb, var(--accent-2) 85%, var(--ink)); }
+
+/* ---- Footer credit ---- */
+.credit {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.5rem clamp(1.1rem, 3vw, 2.4rem) clamp(0.9rem, 2vw, 1.4rem);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+.credit__state {
+  flex: none;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.6rem;
+  padding: 0.24rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+.credit__link {
+  color: var(--ink-dim);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 260ms var(--e-out), border-color 260ms var(--e-out);
+  max-width: 62ch;
+}
+.credit__link:hover { color: var(--ink); border-color: var(--line); }
+.credit__link:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .credit { flex-direction: column; align-items: flex-start; gap: 0.45rem; }
+  .credit__link { font-size: 0.62rem; }
+  .hud { align-items: stretch; }
+  .hud__meta { align-items: flex-start; text-align: left; }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .veil, .play, .mood, .hud, .credit__link { transition: none; }
+  .play:hover { transform: none; }
+  .play__label { animation: none; }
+  .grain, .vignette { display: none; }
+}
+
+/* ---- Printed, not projected: flat ink, hard edges, big black type ---- */
+.veil { max-width: min(74rem, 94vw); }
+.veil.is-hidden { position: absolute; }
+.veil__title { font-size: clamp(3rem, min(11.6vw, 16.5vh), 11.5rem); line-height: 0.84; letter-spacing: -0.055em; margin-left: -0.05em; }
+.veil__eyebrow { font-family: var(--sans); font-weight: 700; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.veil__lede { color: var(--ink); max-width: 44ch; }
+.play { background: var(--ink); color: var(--bg); border: 0; padding: 1rem 1.7rem 1.05rem; flex-direction: row; align-items: baseline; gap: 1rem; }
+.play__label { font-size: clamp(1.7rem, 3vw, 2.6rem); animation: none; }
+.play__sub { font-family: var(--sans); font-weight: 600; font-size: 1rem; letter-spacing: 0; text-transform: none; color: inherit; }
+.play:hover, .play:focus-visible { background: var(--accent); padding-right: 1.7rem; }
+.play:hover .play__label, .play:focus-visible .play__label { text-shadow: none; transform: none; }
+.mood { font-family: var(--sans); font-weight: 700; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 0; backdrop-filter: none; }
+.mood.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mood__dot { width: .8em; height: .8em; box-shadow: none; }
+.hud__hint, .hud__read { font-family: var(--sans); font-weight: 600; font-size: .95rem; letter-spacing: 0; color: var(--ink); }
+.brand__name { text-transform: none; letter-spacing: -0.02em; font-size: 1.3rem; }
+.credit { font-family: var(--sans); font-weight: 600; font-size: .82rem; letter-spacing: 0; color: var(--ink); }
+.credit__state { display: none; } .credit__link { color: var(--ink); }
+.grain { opacity: 0.16; mix-blend-mode: multiply; }
+@media (max-width: 640px) { .play { flex-direction: column; gap: .3rem; } .credit__link { font-size: .78rem; } }
+
+/* on a phone the words sit on paper, so the inks pass behind them */
+@media (max-width: 760px) { .veil__eyebrow, .veil__lede { background: var(--bg); padding: .35rem .5rem; margin-left: -.5rem; } }

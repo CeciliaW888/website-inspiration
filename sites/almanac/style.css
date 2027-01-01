@@ -1,0 +1,356 @@
+/* ============================================================
+   THE SOLAR ALMANAC — observatory-plate editorial
+   Palette: cream #f5efe2 · iron-gall ink #2b2620
+   Temperature ramp: steel #6e88a8 → gold #d9a441 → vermillion #cf4f2e
+   ============================================================ */
+
+:root {
+  --paper:      #f5efe2;
+  --paper-lit:  #fbf7ee;
+  --paper-deep: #ece3d0;
+  --ink:        #2b2620;
+  --ink-70:     #5a5348;
+  --ink-45:     #6e685b;   /* darkened from a lighter draft tone — 4.8:1 on paper (WCAG AA) */
+  --hair:       #c9bfa8;   /* hairline rules */
+  --hair-soft:  #ddd4bf;
+
+  --steel:      #6e88a8;   /* winter / nautical */
+  --steel-deep: #445a78;   /* astronomical */
+  --gold:       #d9a441;   /* equinox / civil */
+  --vermillion: #cf4f2e;   /* solstice — reserved for large display type & plotted data */
+  --vermillion-ink: #ba4729; /* text-weight vermillion — 4.6:1 on paper, for small labels & links */
+
+  --display: "Newsreader", Georgia, serif;
+  --label:   "Archivo", "Helvetica Neue", sans-serif;
+
+  --maxw: 1180px;
+  --ease-plate: cubic-bezier(.22, .61, .27, 1);
+  --ease-draw:  cubic-bezier(.65, 0, .16, 1);
+
+  /* fluid type scale */
+  --step--2: clamp(.68rem, .64rem + .18vw, .78rem);
+  --step--1: clamp(.8rem, .75rem + .22vw, .92rem);
+  --step-0:  clamp(1rem, .95rem + .28vw, 1.16rem);
+  --step-1:  clamp(1.2rem, 1.1rem + .5vw, 1.5rem);
+  --step-2:  clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
+  --step-3:  clamp(2.1rem, 1.7rem + 2vw, 3.3rem);
+  --step-4:  clamp(3rem, 2.2rem + 4vw, 5.8rem);
+  --step-5:  clamp(4rem, 2.6rem + 7vw, 9rem);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: var(--step-0);
+  line-height: 1.62;
+  font-weight: 400;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--vermillion); color: var(--paper-lit); }
+
+/* faint plate grain + vignette */
+.grain {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(130% 100% at 50% -8%, rgba(255,255,255,.35), transparent 45%),
+    radial-gradient(120% 120% at 50% 118%, rgba(43,38,32,.10), transparent 55%);
+  mix-blend-mode: multiply;
+}
+.grain::after {
+  content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+}
+
+.skip {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: .7rem 1.1rem;
+  font-family: var(--label); font-size: var(--step--1); letter-spacing: .06em;
+}
+.skip:focus { left: .6rem; top: .6rem; }
+
+a { color: var(--vermillion-ink); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { color: var(--ink); }
+
+:focus-visible {
+  outline: 2px solid var(--vermillion); outline-offset: 3px; border-radius: 2px;
+}
+
+/* shared label style */
+.eyebrow, .plate__num, .slider__label, .readout__place, .cities button,
+.figures dt, .masthead__meta dt, .legend, .foot__col, .slider__scale {
+  font-family: var(--label);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-size: var(--step--2);
+  font-weight: 600;
+}
+
+/* ---------------- MASTHEAD ---------------- */
+.masthead {
+  position: relative; z-index: 1;
+  max-width: var(--maxw); margin: 0 auto;
+  padding: clamp(2.4rem, 5vw, 4rem) clamp(1.1rem, 4vw, 2.4rem) 0;
+}
+.masthead__rule { height: 2px; background: var(--ink); }
+.masthead__rule--b { height: 1px; background: var(--ink); margin-top: clamp(2rem,4vw,3.4rem); position: relative; }
+.masthead__rule--b::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: var(--hair);
+}
+.masthead__inner { padding: clamp(1.4rem,3vw,2.6rem) 0; }
+.eyebrow { color: var(--ink-70); margin: 0 0 clamp(1rem,3vw,2rem); }
+.masthead__title {
+  font-weight: 500; font-size: var(--step-5); line-height: .9;
+  letter-spacing: -.035em; margin: 0; text-indent: -.03em;
+}
+.masthead__sub {
+  max-width: 40ch; font-size: var(--step-1); line-height: 1.5;
+  color: var(--ink-70); font-weight: 400; margin: clamp(1.2rem,3vw,2rem) 0 0;
+}
+.masthead__sub em { color: var(--ink); font-style: italic; }
+.masthead__meta {
+  display: flex; flex-wrap: wrap; gap: clamp(1.4rem,4vw,3.5rem);
+  margin: clamp(1.6rem,4vw,2.6rem) 0 0;
+}
+.masthead__meta div { display: flex; flex-direction: column; gap: .3rem; }
+.masthead__meta dt { color: var(--ink-45); margin: 0; }
+.masthead__meta dd { margin: 0; font-size: var(--step-0); font-style: italic; color: var(--ink); }
+#mast-station { font-variant-numeric: oldstyle-nums tabular-nums; }
+
+/* ---------------- PLATE SCAFFOLD ---------------- */
+.plate {
+  position: relative; z-index: 1;
+  max-width: var(--maxw); margin: 0 auto;
+  padding: clamp(3.6rem, 8vw, 7rem) clamp(1.1rem, 4vw, 2.4rem);
+}
+.plate__head { max-width: 66ch; }
+.plate__head--center { margin: 0 auto; text-align: center; }
+.plate__num { color: var(--vermillion-ink); margin: 0 0 .9rem; }
+.plate__title {
+  font-weight: 500; font-size: var(--step-3); line-height: 1.02;
+  letter-spacing: -.02em; margin: 0 0 1.1rem;
+}
+.plate__lede, .plate__body {
+  max-width: 62ch; font-size: var(--step-1); line-height: 1.55;
+  color: var(--ink-70); margin: 0 0 1rem; font-weight: 400;
+}
+.plate__lede em, .plate__body em { color: var(--ink); font-style: italic; }
+.plate__head--center .plate__lede { margin-left: auto; margin-right: auto; }
+
+.dropcap {
+  float: left; font-weight: 500; font-size: 3.5em; line-height: .74;
+  padding: .06em .09em 0 0; color: var(--vermillion); font-style: normal;
+}
+
+.plate--split {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(1.6rem, 5vw, 4.5rem); align-items: center;
+}
+.plate__fig { margin: 0; min-width: 0; }
+
+/* ---------------- ATLAS (hero fan) ---------------- */
+.atlas {
+  margin: clamp(2rem, 5vw, 3.4rem) 0 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 300px);
+  gap: clamp(1.4rem, 4vw, 3rem); align-items: stretch;
+}
+.atlas__stage {
+  position: relative; min-width: 0; width: 100%;
+  align-self: start;            /* stretching would let aspect-ratio widen it over the panel */
+  aspect-ratio: 1000 / 620;
+  background:
+    linear-gradient(180deg, var(--paper-lit), var(--paper) 70%);
+  border: 1px solid var(--hair);
+  box-shadow: 0 1px 0 var(--paper-lit) inset, 0 18px 40px -30px rgba(43,38,32,.5);
+}
+.atlas__canvas, .atlas__grid, .atlas__over {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.atlas__grid { z-index: 1; }
+.atlas__canvas { z-index: 2; }
+.atlas__over { z-index: 3; pointer-events: none; }
+.atlas__stage:focus-within, .atlas__stage:hover { cursor: crosshair; }
+
+.atlas__tip {
+  position: absolute; z-index: 4; pointer-events: none;
+  background: var(--ink); color: var(--paper-lit);
+  font-family: var(--label); font-size: var(--step--2); letter-spacing: .04em;
+  padding: .42rem .6rem; line-height: 1.35; max-width: 15rem;
+  opacity: 0; transform: translateY(3px); transition: opacity .18s var(--ease-plate);
+  box-shadow: 0 8px 22px -12px rgba(43,38,32,.7);
+}
+.atlas__tip.on { opacity: 1; }
+.atlas__tip b { display: block; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.atlas__tip span { color: var(--gold); }
+
+.atlas__panel {
+  display: flex; flex-direction: column; gap: 1.15rem;
+  padding: clamp(1rem,2vw,1.4rem) 0 0;
+}
+.readout { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .5rem; }
+.readout__val {
+  font-size: clamp(2.8rem, 8vw, 4rem); font-weight: 500; line-height: .9;
+  letter-spacing: -.03em; font-variant-numeric: oldstyle-nums tabular-nums;
+}
+.readout__unit { font-size: var(--step-2); color: var(--ink-70); }
+.readout__place {
+  width: 100%; color: var(--vermillion-ink); font-style: normal;
+  margin-top: .3rem; letter-spacing: .18em;
+}
+
+.slider { display: flex; flex-direction: column; gap: .55rem; }
+.slider__label { color: var(--ink-45); }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 26px;
+  background: transparent; cursor: ew-resize; margin: 0;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px; background: var(--ink);
+  background-image: linear-gradient(90deg, var(--steel), var(--gold) 50%, var(--vermillion));
+}
+input[type="range"]::-moz-range-track {
+  height: 2px; background: var(--ink);
+  background-image: linear-gradient(90deg, var(--steel), var(--gold) 50%, var(--vermillion));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 3px; height: 24px; background: var(--ink); margin-top: -11px;
+  box-shadow: -1px 0 0 var(--paper), 1px 0 0 var(--paper), -4px 0 0 var(--paper), 4px 0 0 var(--paper);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 3px; height: 24px; background: var(--ink); border: none; border-radius: 0;
+  box-shadow: -1px 0 0 var(--paper), 1px 0 0 var(--paper);
+}
+.slider__scale { display: flex; justify-content: space-between; color: var(--ink-45); }
+.slider__scale i { font-style: normal; }
+
+.cities { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.cities button {
+  background: transparent; border: 1px solid var(--hair); color: var(--ink-70);
+  padding: .62rem .7rem; cursor: pointer; transition: all .2s var(--ease-plate);
+  min-height: 44px; display: inline-flex; align-items: center;
+}
+.cities button:hover { border-color: var(--ink); color: var(--ink); }
+.cities button[aria-pressed="true"] {
+  background: var(--ink); color: var(--paper-lit); border-color: var(--ink);
+}
+
+.figures { margin: .3rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--hair); display: grid; gap: .8rem; }
+.figures div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.figures dt { color: var(--ink-45); margin: 0; }
+.figures dd {
+  margin: 0; font-size: var(--step-1); font-variant-numeric: oldstyle-nums tabular-nums;
+  font-feature-settings: "tnum"; letter-spacing: -.01em;
+}
+.atlas__note { font-size: var(--step--1); color: var(--ink-45); font-style: italic; margin: .2rem 0 0; }
+
+/* ---------------- BIG NUMBER ---------------- */
+.bignum { margin: clamp(1.6rem,3vw,2.4rem) 0 0; display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.bignum__n {
+  font-size: var(--step-4); font-weight: 500; line-height: .85; letter-spacing: -.03em;
+  color: var(--vermillion); font-variant-numeric: oldstyle-nums tabular-nums;
+}
+.bignum__u { font-family: var(--label); font-size: var(--step--1); text-transform: uppercase; letter-spacing: .12em; color: var(--ink-70); max-width: 16ch; }
+
+/* ---------------- SVG DIAGRAM SHELLS ---------------- */
+.dcurve, .shadow, .ana__svg {
+  width: 100%; height: auto; display: block;
+  background: linear-gradient(180deg, var(--paper-lit), var(--paper) 80%);
+  border: 1px solid var(--hair);
+}
+.plate__caption {
+  display: flex; align-items: baseline; gap: .5rem;
+  margin: .8rem 0 0; font-size: var(--step--1); color: var(--ink-70); font-style: italic;
+}
+.swatch-dot {
+  flex: none; width: 10px; height: 10px; margin-bottom: -1px;
+  background: var(--gold); border: 1px solid rgba(43,38,32,.25); display: inline-block;
+}
+.ribbon { margin: clamp(2rem,4vw,3rem) 0 0; }
+.ribbon__svg {
+  width: 100%; height: auto; display: block; aspect-ratio: 1000/480;
+  border: 1px solid var(--hair);
+  background: var(--ink);
+  /* draw-on: the bands "open like a moth's wing" — swept in from the
+     midnight edges, choreographed to scroll like the sibling plates */
+  clip-path: inset(0 50% 0 50%);
+  transition: clip-path 1.7s var(--ease-draw);
+}
+.ribbon__svg.in { clip-path: inset(0 0% 0 0%); }
+
+/* generic plotted-ink styles used by JS-built SVG */
+.hairline { stroke: var(--hair); stroke-width: 1; fill: none; }
+.axis-line { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+.axis-num { fill: var(--ink-70); font-family: var(--label); font-size: 12px; letter-spacing: .04em; }
+.axis-cap { fill: var(--ink-45); font-family: var(--label); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+.plot-serif { fill: var(--ink); font-family: var(--display); }
+
+/* draw-on: paths carry pathLength=1; JS sets d-offset then class removes it */
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.draw.in { transition: stroke-dashoffset 1.9s var(--ease-draw); stroke-dashoffset: 0; }
+.fade { opacity: 0; }
+.fade.in { transition: opacity .9s var(--ease-plate); opacity: 1; }
+
+.legend {
+  display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0 0; color: var(--ink-70);
+}
+.legend li { display: flex; align-items: center; gap: .45rem; }
+.legend i { width: 14px; height: 10px; background: var(--c); display: inline-block; border: 1px solid rgba(43,38,32,.25); }
+
+/* ---------------- ANALEMMA ---------------- */
+.plate--analemma { max-width: 940px; }
+.ana { margin: clamp(2rem,4vw,3rem) auto 0; max-width: 480px; }
+
+/* ---------------- COLOPHON ---------------- */
+.colophon {
+  position: relative; z-index: 1; max-width: 60ch; margin: 0 auto;
+  padding: clamp(3rem,7vw,6rem) clamp(1.1rem,4vw,2.4rem); text-align: center;
+}
+.colophon__rule { width: 60px; height: 2px; background: var(--vermillion); margin: 0 auto clamp(1.6rem,3vw,2.4rem); }
+.colophon__title { font-weight: 500; font-style: italic; font-size: var(--step-2); letter-spacing: -.01em; margin: 0 0 1.2rem; }
+.colophon__body { font-size: var(--step-1); color: var(--ink-70); margin: 0 auto; }
+.colophon__body em { color: var(--ink); font-style: italic; }
+.colophon__read { margin: 1.8rem 0 0; font-family: var(--label); text-transform: uppercase; letter-spacing: .14em; font-size: var(--step--1); }
+
+/* ---------------- FOOTER ---------------- */
+.foot {
+  position: relative; z-index: 1; max-width: var(--maxw); margin: 0 auto;
+  padding: clamp(2rem,4vw,3rem) clamp(1.1rem,4vw,2.4rem) clamp(3rem,6vw,4.5rem);
+}
+.foot__rule { height: 1px; background: var(--ink); margin-bottom: 1.4rem; }
+.foot__cite { font-size: var(--step--1); color: var(--ink-70); margin: 0 0 .5rem; max-width: 60ch; }
+.foot__col { color: var(--ink-45); margin: 0; }
+.foot a { color: var(--ink); }
+.foot a:hover { color: var(--vermillion-ink); }
+
+/* ---------------- RESPONSIVE ---------------- */
+@media (max-width: 860px) {
+  .plate--split { grid-template-columns: 1fr; }
+  .atlas { grid-template-columns: 1fr; }
+  .atlas__panel { padding-top: .4rem; }
+  .plate__text { order: 0; }
+  .plate__fig { order: 1; }
+}
+@media (max-width: 560px) {
+  .masthead__meta { gap: 1rem 1.6rem; }
+  .figures div { flex-wrap: wrap; }
+  .readout__val { font-size: 3.2rem; }
+}
+
+/* reduced motion: paths appear fully drawn, no transitions */
+@media (prefers-reduced-motion: reduce) {
+  .draw, .draw.in { transition: none !important; stroke-dashoffset: 0 !important; }
+  .fade, .fade.in { transition: none !important; opacity: 1 !important; }
+  .atlas__tip { transition: none !important; }
+  .ribbon__svg, .ribbon__svg.in { transition: none !important; clip-path: none !important; }
+}

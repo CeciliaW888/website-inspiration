@@ -1,0 +1,630 @@
+/* ============================================================
+   AURORA LOOM — style.css
+   Palette, type, layout for the auroral weaving station.
+   ============================================================ */
+
+:root {
+  /* Core palette */
+  --polar:      #05080f;   /* polar-night base */
+  --polar-2:    #070c17;   /* slightly lifted panel — footer, deep scrims */
+
+  --emerald:    oklch(0.82 0.19 165);
+  --teal:       #58d6d0;
+  --violet:     #a98bff;
+  --violet-hot: #c084ff;   /* storm-state violet — KP ≥ 7.5 on the dial, read by main.js */
+  --ice:        #7fd8ff;
+  --sodium:     #ffb26b;    /* warm station-light accent */
+
+  /* Text — never pure white; moonlit blue-white */
+  --moon:       #e6ecff;    /* primary text */
+  --moon-dim:   #aeb9d8;    /* secondary */
+  --moon-fade:  #7683a3;    /* tertiary / labels */
+  --line:       rgba(180, 200, 255, 0.12);
+
+  --shadow: 0 30px 80px -30px rgba(0,0,0,0.8);
+
+  /* Type */
+  --display: "Fraunces", Georgia, serif;
+  --ui: "Space Grotesk", system-ui, sans-serif;
+
+  /* Fluid scale */
+  --step--1: clamp(0.78rem, 0.74rem + 0.2vw, 0.9rem);
+  --step-0:  clamp(1rem, 0.95rem + 0.25vw, 1.13rem);
+  --step-1:  clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --step-2:  clamp(1.6rem, 1.35rem + 1.2vw, 2.4rem);
+  --step-3:  clamp(2.2rem, 1.7rem + 2.4vw, 3.8rem);
+  --step-4:  clamp(3rem, 2rem + 5vw, 6.5rem);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--polar);
+  color: var(--moon);
+  font-family: var(--ui);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection { background: color-mix(in oklab, var(--emerald) 40%, transparent); color: var(--moon); }
+
+a { color: inherit; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: fixed; top: -100px; left: 12px; z-index: 100;
+  background: var(--emerald); color: #04120c; padding: 10px 16px;
+  border-radius: 8px; font-weight: 600; text-decoration: none;
+  transition: top 0.2s var(--ease);
+}
+.skip:focus { top: 12px; }
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* ============================================================
+   FIXED SKY
+   ============================================================ */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% -10%, #0a1428 0%, transparent 55%),
+    linear-gradient(180deg, #060a15 0%, #05080f 55%, #04060d 100%);
+}
+.sky__stars,
+.sky__aurora {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sky__aurora { mix-blend-mode: screen; }
+.sky__wash {
+  position: absolute; inset: 0;
+  background: radial-gradient(140% 60% at 50% 100%, rgba(5,8,15,0.85) 0%, transparent 60%);
+}
+/* Gantry lamp — the one warm light on the ice, glowing low behind the ridge.
+   Justifies the sodium accent as an environmental source, not just ink. */
+.sky__lamp {
+  position: absolute;
+  bottom: 6%; left: 12%;
+  width: min(48vw, 540px); height: min(42vh, 380px);
+  transform: translate(-28%, 16%);
+  mix-blend-mode: screen; pointer-events: none;
+  background: radial-gradient(closest-side,
+    rgba(255,178,107,0.17), rgba(255,150,80,0.06) 46%, transparent 72%);
+  filter: blur(8px);
+  opacity: 0.62;
+  animation: lampBreath 13s var(--ease) infinite;
+}
+@keyframes lampBreath { 0%,100% { opacity: 0.5; } 50% { opacity: 0.74; } }
+@media (prefers-reduced-motion: reduce) { .sky__lamp { animation: none; opacity: 0.55; } }
+
+/* faint colour the snowfield catches from the curtains overhead */
+.sky__reflect {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: min(52vh, 520px);
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(84,240,176,0.10) 40%, rgba(169,139,255,0.07) 74%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 55%, transparent);
+}
+
+/* Mountain ridgeline — atmospheric perspective */
+.ridge {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: min(46vh, 460px);
+}
+.ridge polygon { stroke: none; }
+.ridge__l4 { fill: #0b1526; opacity: 0.72; }
+.ridge__l3 { fill: #0a1120; opacity: 0.82; }
+.ridge__l2 { fill: #080d19; opacity: 0.9; }
+.ridge__l1 { fill: #05080f; }
+
+/* Film grain — code-native feTurbulence, static, whisper-quiet */
+.grain {
+  position: fixed; inset: 0; z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+@media (prefers-reduced-motion: reduce) { .grain { opacity: 0.035; } }
+
+/* ============================================================
+   TOPBAR
+   ============================================================ */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: clamp(0.9rem, 2vw, 1.4rem) clamp(1.1rem, 4vw, 2.6rem);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  background: rgba(5,8,15,0.62);
+}
+/* Scrim so the chrome keeps its footing over the brightest band of aurora,
+   which lives at the very top of the frame. */
+.topbar::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -2.2rem;
+  z-index: -1; pointer-events: none;
+  background: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+  mask-image: linear-gradient(180deg, #000 62%, transparent);
+}
+.brand {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  text-decoration: none; color: var(--moon);
+  font-family: var(--ui); font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.brand__mark { color: var(--emerald); display: inline-flex; transition: filter 0.35s var(--ease); }
+.brand__type { font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.18em; }
+/* home mark otherwise gives no feedback on hover, unlike every other nav link */
+.brand:hover .brand__mark { filter: drop-shadow(0 0 8px color-mix(in oklab, var(--emerald) 60%, transparent)); }
+.topnav { margin-left: auto; display: flex; gap: clamp(0.8rem, 2vw, 1.8rem); }
+.topnav a {
+  text-decoration: none; color: var(--moon-dim);
+  font-size: var(--step--1); letter-spacing: 0.04em;
+  position: relative; padding: 4px 0;
+  transition: color 0.3s var(--ease);
+}
+/* The visible link is a slim line of smallcaps text — good for this
+   header's quiet scale, bad for a touch target (well under the 44px
+   minimum). `::before` expands the *hit* area on top/pen/touch without
+   growing the box that lays out the header, since it's taken out of flow. */
+.brand::before,
+.topnav a::before {
+  content: ""; position: absolute; inset: -12px -4px;
+}
+.topnav a::after {
+  content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 0;
+  background: var(--emerald); transition: width 0.35s var(--ease-out);
+}
+.topnav a:hover { color: var(--moon); }
+.topnav a:hover::after { width: 100%; }
+.coord {
+  font-size: var(--step--1); color: var(--moon-fade);
+  letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .topnav { display: none; }
+  .coord { margin-left: auto; }
+}
+
+/* ============================================================
+   LAYOUT SHELL
+   ============================================================ */
+main { position: relative; z-index: 10; }
+section { padding-inline: clamp(1.1rem, 5vw, 4rem); }
+
+.section-head { max-width: 46rem; margin: 0 auto clamp(2.5rem, 5vw, 4rem); }
+.kicker {
+  font-size: var(--step--1); letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--teal); margin: 0 0 0.9rem;
+}
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+  font-optical-sizing: auto;
+}
+.section-sub, .section-head p:not(.kicker) { color: var(--moon-dim); max-width: 40ch; }
+
+.kicker + h2 { margin-top: 0; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  position: relative; z-index: 10;
+  min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: center;
+  max-width: 72rem; margin: 0 auto;
+  padding-top: 18vh; padding-bottom: 10vh;
+}
+/* a low bed of emitted light under the headline — the words sit in the glow
+   of the thing they name, not on flat black */
+.hero::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: -8%; top: 30%; width: min(84%, 46rem); height: 46vh;
+  background: radial-gradient(58% 60% at 22% 42%,
+    color-mix(in oklab, var(--emerald) 13%, transparent),
+    color-mix(in oklab, var(--violet) 7%, transparent) 52%, transparent 74%);
+  filter: blur(36px);
+}
+@media (prefers-reduced-motion: reduce) { .hero::before { opacity: 0.7; } }
+.eyebrow {
+  font-size: var(--step--1); letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--sodium); margin: 0 0 1.4rem;
+}
+.hero__title {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: var(--step-4);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.8rem;
+  font-optical-sizing: auto;
+}
+.hero__title span { display: block; }
+.hero__accent {
+  font-weight: 500;
+  background: linear-gradient(100deg, var(--emerald), var(--teal) 45%, var(--violet));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  /* emitted-light halo — the words glow like the sky they name */
+  filter: drop-shadow(0 0 34px color-mix(in oklab, var(--emerald) 30%, transparent))
+          drop-shadow(0 0 60px color-mix(in oklab, var(--violet) 16%, transparent));
+}
+@media (prefers-reduced-motion: reduce) { .hero__accent { filter: none; } }
+.hero__lede {
+  max-width: 54ch;
+  font-size: var(--step-1);
+  color: var(--moon-dim);
+  line-height: 1.55;
+  margin: 0 0 2.4rem;
+  font-weight: 400;
+}
+.hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; }
+.tag {
+  font-size: var(--step--1); letter-spacing: 0.08em;
+  color: var(--moon-dim);
+  border: 1px solid var(--line); border-radius: 100px;
+  padding: 0.4rem 0.9rem;
+}
+.scrollcue {
+  position: relative;
+  margin-left: auto;
+  text-decoration: none; color: var(--emerald);
+  font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+/* same hit-slop technique as the header links — a one-line CTA otherwise
+   sits well under the 44px touch-target minimum */
+.scrollcue::before { content: ""; position: absolute; inset: -14px -8px; }
+.scrollcue span { transition: transform 0.4s var(--ease); }
+.scrollcue:hover span { transform: translateY(4px); }
+@media (max-width: 560px) { .scrollcue { margin-left: 0; } }
+
+/* ============================================================
+   STATION READINGS
+   ============================================================ */
+.station { padding-block: clamp(5rem, 12vw, 9rem); position: relative; }
+.station::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, transparent, rgba(5,8,15,0.6) 30%, rgba(5,8,15,0.6) 70%, transparent);
+}
+.dials {
+  display: grid; gap: clamp(1.4rem, 3vw, 2.6rem);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  max-width: 62rem; margin: 0 auto clamp(3rem, 6vw, 4.5rem);
+}
+.dial {
+  margin: 0; text-align: center;
+  background: linear-gradient(180deg, rgba(12,20,38,0.5), rgba(6,10,20,0.35));
+  border: 1px solid var(--line); border-radius: 18px;
+  padding: clamp(1.4rem, 3vw, 2rem);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: var(--shadow);
+  transition: border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+}
+/* each dial's frame borrows the hue of the reading it houses, rather than
+   one uniform emerald glow across all three — the K-index leans emerald,
+   solar wind reads ice-blue (it feeds the shader's cold edge), Bz reads
+   violet (a southward field is what turns the sky violet in the shader) */
+.dial:hover {
+  border-color: color-mix(in oklab, var(--emerald) 30%, var(--line));
+  box-shadow: var(--shadow), 0 0 40px -18px color-mix(in oklab, var(--emerald) 45%, transparent);
+}
+.dial[data-dial="wind"]:hover {
+  border-color: color-mix(in oklab, var(--ice) 30%, var(--line));
+  box-shadow: var(--shadow), 0 0 40px -18px color-mix(in oklab, var(--ice) 45%, transparent);
+}
+.dial[data-dial="bz"]:hover {
+  border-color: color-mix(in oklab, var(--violet) 30%, var(--line));
+  box-shadow: var(--shadow), 0 0 40px -18px color-mix(in oklab, var(--violet) 45%, transparent);
+}
+.dial__svg { width: 100%; max-width: 210px; height: auto; overflow: visible; }
+.dial__track { fill: none; stroke: rgba(180,200,255,0.1); stroke-width: 6; }
+.dial__fill {
+  fill: none; stroke: var(--emerald); stroke-width: 6; stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  transform: rotate(135deg); transform-origin: 100px 100px;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--emerald) 55%, transparent));
+  /* dashoffset + filter now ease alongside the needle below, instead of
+     snapping instantly while the needle sweeps smoothly beside it */
+  transition: stroke 0.4s var(--ease),
+              stroke-dashoffset 0.5s var(--ease-out),
+              filter 0.4s var(--ease);
+}
+.dial__ticks line { stroke: rgba(180,200,255,0.28); stroke-width: 1.5; }
+.dial__needle {
+  stroke: var(--moon); stroke-width: 2.5; stroke-linecap: round;
+  transform-origin: 100px 100px;
+  transition: transform 0.5s var(--ease-out);
+}
+.dial__hub { fill: var(--moon); }
+.dial figcaption { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.dial__label {
+  font-size: var(--step--1); letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--moon-fade);
+}
+.dial__value {
+  font-family: var(--display); font-size: var(--step-2); font-weight: 500;
+  line-height: 1.05;
+  color: var(--moon); font-variant-numeric: tabular-nums;
+}
+.dial__value em { font-family: var(--ui); font-style: normal; font-size: 0.5em; color: var(--moon-fade); letter-spacing: 0.05em; }
+
+/* Throttle */
+.throttle {
+  max-width: 52rem; margin: 0 auto; text-align: center;
+  display: grid; gap: 1rem; justify-items: center;
+}
+.throttle__label {
+  font-size: var(--step--1); letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--teal);
+}
+.throttle__input {
+  -webkit-appearance: none; appearance: none;
+  width: min(100%, 34rem);
+  /* 44px tall hit target for touch, while the visual track (below) stays a
+     thin silk line — appearance:none removes the native track entirely, so
+     sizing the element itself is what governs the tap/drag area. */
+  height: 44px;
+  background: transparent;
+  outline-offset: 6px; cursor: pointer;
+  display: block;
+  /* the 44px box is a hit-target only; pull neighbouring label/scale back in
+     so the visual rhythm matches the thin track, not the invisible padding */
+  margin-block: -19px;
+}
+.throttle__input::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 100px;
+  background: linear-gradient(90deg, var(--emerald), var(--teal) 50%, var(--violet));
+}
+.throttle__input::-moz-range-track {
+  height: 6px; border-radius: 100px;
+  background: linear-gradient(90deg, var(--emerald), var(--teal) 50%, var(--violet));
+}
+.throttle__input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--moon);
+  border: 3px solid var(--polar);
+  box-shadow: 0 0 0 1px var(--emerald), 0 0 18px color-mix(in oklab, var(--emerald) 60%, transparent);
+  cursor: grab;
+  margin-top: -10px; /* centre the 26px thumb over the 6px track */
+}
+.throttle__input::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.08); }
+.throttle__input::-moz-range-thumb {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--moon); border: 3px solid var(--polar);
+  box-shadow: 0 0 0 1px var(--emerald), 0 0 18px rgba(84,240,176,0.5);
+  cursor: grab;
+}
+.throttle__scale {
+  width: min(100%, 34rem);
+  display: flex; justify-content: space-between;
+  margin-top: -0.35rem;
+  font-size: var(--step--1); letter-spacing: 0.16em; text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.throttle__scale span:first-child { color: color-mix(in oklab, var(--emerald) 80%, var(--moon-fade)); }
+.throttle__scale span:last-child  { color: color-mix(in oklab, var(--violet) 80%, var(--moon-fade)); }
+.throttle__note { color: var(--moon-dim); max-width: 46ch; margin: 0; }
+
+/* ============================================================
+   OBSERVATION DECK
+   ============================================================ */
+.deck {
+  min-height: 92svh;
+  display: flex; align-items: center;
+  padding-block: clamp(5rem, 12vw, 9rem);
+}
+.deck__inner { max-width: 40rem; margin-inline: auto 0; }
+@media (min-width: 900px) { .deck__inner { margin-left: 50%; } }
+.deck__body { color: var(--moon-dim); font-size: var(--step-1); line-height: 1.5; }
+.deck__quote {
+  margin: 2.4rem 0 0; padding-left: 1.4rem;
+  border-left: 2px solid var(--emerald);
+}
+.deck__quote p {
+  font-family: var(--display); font-weight: 300; font-size: var(--step-1);
+  font-style: italic; color: var(--moon); line-height: 1.4; margin: 0 0 0.8rem;
+}
+.deck__quote cite { font-style: normal; color: var(--moon-fade); font-size: var(--step--1); letter-spacing: 0.04em; }
+
+/* ============================================================
+   STATION LOG
+   ============================================================ */
+.log { padding-block: clamp(5rem, 12vw, 9rem); position: relative; }
+.log::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, transparent, rgba(5,8,15,0.75) 20%, rgba(5,8,15,0.75) 80%, transparent);
+}
+.log__list {
+  list-style: none; margin: 0 auto; padding: 0; max-width: 52rem;
+  counter-reset: log;
+}
+.log__entry {
+  position: relative;
+  padding: clamp(1.6rem, 3vw, 2.4rem) 0;
+  padding-left: 0;
+  border-top: 1px solid var(--line);
+  display: grid; gap: 0.5rem;
+  grid-template-columns: 1fr;
+  transition: padding-left 0.5s var(--ease-out);
+}
+/* a thread drawn taut along the top rule on approach — the log entry
+   answers the same way the instrument cards do, so the whole site reads
+   as one weave rather than two different UI kits */
+.log__entry::before {
+  content: ""; position: absolute; top: -1px; left: 0; height: 1px; width: 0;
+  background: linear-gradient(90deg, var(--emerald), transparent);
+  transition: width 0.6s var(--ease-out);
+}
+.log__entry:hover { padding-left: clamp(0.6rem, 1.4vw, 1rem); }
+.log__entry:hover::before { width: 100%; }
+.log__entry time {
+  font-size: var(--step--1); letter-spacing: 0.1em; color: var(--sodium);
+  font-variant-numeric: tabular-nums; text-transform: uppercase;
+  transition: color 0.4s var(--ease);
+}
+.log__entry:hover time { color: var(--emerald); }
+.log__entry h3 {
+  font-family: var(--display); font-weight: 400; font-size: var(--step-2);
+  line-height: 1.1; letter-spacing: -0.015em; margin: 0.1rem 0 0.3rem;
+}
+.log__entry p { color: var(--moon-dim); margin: 0; max-width: 62ch; }
+/* teal, not italic: Space Grotesk has no italic cut loaded (only Fraunces
+   does), so font-style:italic here would fall back to a synthesized
+   (browser-skewed) oblique on a geometric sans — a fake-italic artifact
+   the type system elsewhere in this file deliberately avoids. */
+.log__entry em { color: var(--teal); font-style: normal; }
+
+/* ============================================================
+   INSTRUMENTS
+   ============================================================ */
+.instruments { padding-block: clamp(5rem, 12vw, 9rem) clamp(6rem, 14vw, 11rem); }
+.inst-grid {
+  display: grid; gap: clamp(1.2rem, 3vw, 2rem);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  max-width: 68rem; margin: 0 auto;
+  counter-reset: inst;
+}
+.inst {
+  position: relative; overflow: hidden;
+  counter-increment: inst;
+  background: linear-gradient(180deg, rgba(12,20,38,0.42), rgba(6,10,20,0.28));
+  border: 1px solid var(--line); border-radius: 18px;
+  padding: clamp(1.4rem, 3vw, 1.9rem);
+  box-shadow: var(--shadow);
+  transition: transform 0.5s var(--ease-out), border-color 0.4s var(--ease),
+              background 0.4s var(--ease), box-shadow 0.5s var(--ease);
+}
+/* catalogue mark, top-right — instruments are numbered like specimens */
+.inst::after {
+  content: "№ 0" counter(inst);
+  position: absolute; top: clamp(1.1rem, 2.4vw, 1.5rem); right: clamp(1.1rem, 2.4vw, 1.5rem);
+  font-size: var(--step--1); letter-spacing: 0.16em;
+  color: var(--moon-fade); font-variant-numeric: tabular-nums;
+  transition: color 0.4s var(--ease);
+}
+/* a thread of light along the top edge, lit on approach */
+.inst::before {
+  content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--inst-accent, var(--emerald)), transparent);
+  opacity: 0; transform: scaleX(0.5);
+  transition: opacity 0.5s var(--ease), transform 0.6s var(--ease-out);
+}
+/* each instrument answers hover in its own hue instead of one uniform
+   emerald across the whole grid — matching the Shuttle Array's own copy
+   ("each carriage carries a different emission line; together they mix
+   the sky's colour") so the gallery itself performs that idea */
+.inst:nth-of-type(1) { --inst-accent: var(--emerald); }
+.inst:nth-of-type(2) { --inst-accent: var(--teal); }
+.inst:nth-of-type(3) { --inst-accent: var(--sodium); }
+.inst:nth-of-type(4) { --inst-accent: var(--violet); }
+.inst:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in oklab, var(--inst-accent, var(--emerald)) 40%, var(--line));
+  background: linear-gradient(180deg, rgba(16,28,50,0.55), rgba(8,14,26,0.35));
+  box-shadow: var(--shadow), 0 20px 50px -22px color-mix(in oklab, var(--inst-accent, var(--emerald)) 40%, transparent);
+}
+.inst:hover::before { opacity: 0.8; transform: scaleX(1); }
+.inst:hover::after { color: var(--inst-accent, var(--emerald)); }
+.inst__art { width: 82px; height: 82px; margin-bottom: 1.1rem; }
+.inst__art svg { width: 100%; height: 100%; }
+.inst h3 {
+  font-family: var(--display); font-weight: 500; font-size: var(--step-1);
+  line-height: 1.15;
+  margin: 0 0 0.3rem; letter-spacing: -0.01em;
+}
+/* brief calls for "wide letterspaced smallcaps" on instrument labels — true
+   font-variant small-caps (not text-transform:uppercase) so a unit like the
+   lowercase "m" in "42 m" keeps reading as metres, not a stray capital M */
+.inst__spec {
+  font-size: var(--step--1); letter-spacing: 0.1em; color: var(--sodium);
+  font-variant: small-caps; font-feature-settings: "smcp";
+  margin: 0 0 0.7rem; font-variant-numeric: tabular-nums;
+}
+.inst p:last-child { color: var(--moon-dim); margin: 0; font-size: var(--step--1); line-height: 1.55; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.foot {
+  position: relative; z-index: 10;
+  padding: clamp(3rem, 8vw, 5rem) clamp(1.1rem, 5vw, 4rem) 2.5rem;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--polar-2) 85%, transparent));
+}
+.foot__grid {
+  max-width: 68rem; margin: 0 auto 2.5rem;
+  display: grid; gap: 1.6rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) { .foot__grid { grid-template-columns: 1fr 1fr; align-items: end; } }
+.foot__mark {
+  font-family: var(--display); font-size: var(--step-2); font-weight: 400;
+  line-height: 1.05;
+  margin: 0 0 0.3rem; letter-spacing: -0.01em;
+}
+.foot__where { color: var(--moon-fade); font-size: var(--step--1); margin: 0; letter-spacing: 0.04em; }
+.foot__note { color: var(--moon-dim); font-size: var(--step--1); max-width: 44ch; margin: 0; }
+.credit {
+  max-width: 68rem; margin: 0 auto; padding-top: 1.6rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--step--1); color: var(--moon-fade);
+}
+.credit a { color: var(--moon-fade); text-decoration: none; transition: color 0.3s var(--ease); }
+.credit a:hover { color: var(--emerald); }
+
+/* ============================================================
+   REVEAL ANIMATIONS
+   ============================================================ */
+/* Promote to a compositing layer only while an element still has an entrance
+   to play — dropping `will-change` once `.in` lands frees the ~13 layers
+   (hero lines, log entries, instrument cards) this page reveals, instead of
+   pinning them for the rest of the page's life. */
+.reveal:not(.in), .reveal-up:not(.in) { will-change: transform, opacity; }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: calc(var(--d, 0) * 90ms); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal-up { opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); transition-delay: calc(var(--d, 0) * 85ms); }
+.reveal-up.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-up { opacity: 1 !important; transform: none !important; transition: none; }
+  .dial__fill, .dial__needle { transition: none; }
+  .scrollcue span { animation: none; }
+}

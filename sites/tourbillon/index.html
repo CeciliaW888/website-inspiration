@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tourbillon — Maison de l’Heure · Calibre TB‑25 « Souffle »</title>
+<meta name="description" content="A skeleton watch movement drawn entirely in SVG, running on your own time. Horologically correct gear ratios, a balance beating at 2.5 Hz, and a hairspring that breathes.">
+<meta property="og:title" content="Tourbillon — Maison de l’Heure">
+<meta property="og:description" content="Two hundred and thirty‑one parts, and only one of them keeps time. A living skeleton calibre, drawn in SVG, set to your hour.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0e1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1220'/%3E%3Cg fill='none' stroke='%23d4a373' stroke-width='1.6'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Ccircle cx='16' cy='16' r='2.4'/%3E%3Cpath d='M16 6v4M16 22v4M6 16h4M22 16h4'/%3E%3C/g%3E%3Cpath d='M16 16 L16 9' stroke='%23c8ccd4' stroke-width='1.3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<a class="skip" href="#chapters">Skip to the text</a>
+
+<header class="hud" id="hud">
+  <div class="hud__mark">
+    <span class="wordmark">Tourbillon</span>
+    <span class="rule" aria-hidden="true"></span>
+    <span class="micro">Maison de l’Heure · Genève</span>
+  </div>
+  <div class="hud__time">
+    <span class="micro">Votre heure</span>
+    <time id="clock" class="clock" datetime="">--:--:--</time>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <svg id="movement" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="mvTitle mvDesc">
+    <title id="mvTitle">Calibre TB‑25, a skeletonised mechanical watch movement</title>
+    <desc id="mvDesc">A working diagram: mainspring barrel, going train of four wheels, lever escapement and an oscillating balance wheel, all turning at their true relative rates and displaying the current time.</desc>
+    <defs>
+      <linearGradient id="rhodium" x1="0" y1="0" x2="0.85" y2="1">
+        <stop offset="0" stop-color="#dfe3ea"/>
+        <stop offset="0.34" stop-color="#c8ccd4"/>
+        <stop offset="0.62" stop-color="#8a8f99"/>
+        <stop offset="1" stop-color="#5b616e"/>
+      </linearGradient>
+      <linearGradient id="rhodium2" x1="0.1" y1="1" x2="0.9" y2="0">
+        <stop offset="0" stop-color="#6e7480"/>
+        <stop offset="0.45" stop-color="#b6bbc4"/>
+        <stop offset="0.7" stop-color="#7d8390"/>
+        <stop offset="1" stop-color="#aeb4be"/>
+      </linearGradient>
+      <linearGradient id="gold" x1="0.05" y1="0" x2="0.95" y2="1">
+        <stop offset="0" stop-color="#eec79c"/>
+        <stop offset="0.3" stop-color="#d4a373"/>
+        <stop offset="0.72" stop-color="#b07d4f"/>
+        <stop offset="1" stop-color="#8a5e3a"/>
+      </linearGradient>
+      <linearGradient id="plateGrad" x1="0" y1="0" x2="0.7" y2="1">
+        <stop offset="0" stop-color="#242b3d"/>
+        <stop offset="0.5" stop-color="#171d2c"/>
+        <stop offset="1" stop-color="#10151f"/>
+      </linearGradient>
+      <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e6eaf1"/>
+        <stop offset="0.5" stop-color="#9aa0ab"/>
+        <stop offset="1" stop-color="#5f6572"/>
+      </linearGradient>
+      <radialGradient id="ruby" cx="0.36" cy="0.3" r="0.8">
+        <stop offset="0" stop-color="#e0637a"/>
+        <stop offset="0.42" stop-color="#a52a41"/>
+        <stop offset="1" stop-color="#3d1520"/>
+      </radialGradient>
+      <radialGradient id="specular" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.20"/>
+        <stop offset="0.42" stop-color="#c9d6ff" stop-opacity="0.07"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="vig" cx="0.5" cy="0.46" r="0.62">
+        <stop offset="0.55" stop-color="#0e1220" stop-opacity="0"/>
+        <stop offset="1" stop-color="#070a12" stop-opacity="0.85"/>
+      </radialGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+        <stop offset="0" stop-color="#8a8f99" stop-opacity="0.05"/>
+        <stop offset="0.42" stop-color="#d9dee7" stop-opacity="0.34"/>
+        <stop offset="0.55" stop-color="#d4a373" stop-opacity="0.22"/>
+        <stop offset="1" stop-color="#8a8f99" stop-opacity="0.04"/>
+      </linearGradient>
+      <pattern id="perlage" width="17" height="17" patternUnits="userSpaceOnUse">
+        <circle cx="8.5" cy="8.5" r="8" fill="none" stroke="#8a8f99" stroke-opacity="0.075" stroke-width="0.7"/>
+        <circle cx="0" cy="0" r="8" fill="none" stroke="#8a8f99" stroke-opacity="0.055" stroke-width="0.7"/>
+        <circle cx="17" cy="17" r="8" fill="none" stroke="#8a8f99" stroke-opacity="0.055" stroke-width="0.7"/>
+      </pattern>
+      <clipPath id="plateClip"><circle cx="400" cy="400" r="347"/></clipPath>
+    </defs>
+
+    <g id="cam">
+      <g id="p-plate" class="part"></g>
+      <g id="p-guilloche" class="part"></g>
+      <g id="p-barrel" class="part"></g>
+      <g id="p-centre" class="part"></g>
+      <g id="p-third" class="part"></g>
+      <g id="p-fourth" class="part"></g>
+      <g id="p-escape" class="part"></g>
+      <g id="p-fork" class="part"></g>
+      <g id="p-balance" class="part"></g>
+      <g id="p-bridges" class="part"></g>
+      <g id="p-reserve" class="part"></g>
+      <g id="p-crown" class="part"></g>
+      <g id="p-hands" class="part"></g>
+      <g id="p-light" class="light"></g>
+      <g id="p-hits"></g>
+    </g>
+  </svg>
+</div>
+
+<div class="grade" id="grade" aria-hidden="true"></div>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<main id="chapters" class="chapters">
+
+  <section class="chapter chapter--hero" data-chapter="0">
+    <div class="panel panel--hero">
+      <p class="eyebrow">Calibre TB‑25 · « Souffle » · 231 parts</p>
+      <h1>Tourbillon</h1>
+      <p class="lede">Two hundred and thirty‑one parts, and only one of them keeps time. Everything else exists to protect its argument with gravity.</p>
+      <p class="body">The calibre on this page is not a picture of a movement. It is a movement: every wheel turns at the rate its tooth count demands, the escapement releases in halves five times a second, and the hands are set to the clock in your pocket. Scroll, and the lens goes in.</p>
+      <p class="cue"><span class="cue__dot" aria-hidden="true"></span>Drag the crown to wind · hover any wheel to name it</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-chapter="1">
+    <div class="panel">
+      <p class="eyebrow">I · Le Barillet</p>
+      <h2>Patience, wound flat</h2>
+      <p class="body">A ribbon of blued steel — a little over a metre long, nine hundredths of a millimetre thick — coiled inside a drum the width of a fingernail. Wound, it holds forty‑two hours of intent. Unwound, it is a scrap of spring.</p>
+      <p class="body">The barrel turns once every eight hours. It is the slowest gesture in the watch and the only one you could out‑wait: watch it for a full minute and it will have moved three quarters of one degree.</p>
+      <dl class="spec">
+        <div><dt>Teeth</dt><dd>80</dd></div>
+        <div><dt>Period</dt><dd>1 turn / 8 h</dd></div>
+        <div><dt>Reserve</dt><dd>42 h</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="chapter" data-chapter="2">
+    <div class="panel">
+      <p class="eyebrow">II · Le Rouage</p>
+      <h2>Four wheels, one sentence</h2>
+      <p class="body">Every wheel in a going train is a translation. The barrel says <em>eight hours</em>; the centre wheel divides it by eight and says <em>one hour</em>. The third divides again and says <em>seven and a half minutes</em>. The fourth says <em>one minute</em>, and carries the seconds hand for the privilege. The escape wheel says <em>six seconds</em>.</p>
+      <p class="body">No wheel was chosen for beauty. Each tooth count is the only integer that made the sentence come out true — and the whole train is driven here from a single master clock, exactly as it is driven in steel.</p>
+      <dl class="spec">
+        <div><dt>Centre</dt><dd>64 t · 1 turn / h</dd></div>
+        <div><dt>Third</dt><dd>60 t · 8 turns / h</dd></div>
+        <div><dt>Fourth</dt><dd>70 t · 60 turns / h</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="chapter" data-chapter="3">
+    <div class="panel">
+      <p class="eyebrow">III · L’Échappement</p>
+      <h2>The argument</h2>
+      <p class="body">Energy wants to leave all at once. The lever will not allow it. Fifteen teeth, released in halves, five times a second: a locking, an impulse, a drop — and the wheel jumps six degrees and stops dead against the other pallet.</p>
+      <p class="body">That jump is the tick. The sound you feel through a caseback is a decision being taken eighteen thousand times an hour, and never once being taken early.</p>
+      <dl class="spec">
+        <div><dt>Escape wheel</dt><dd>15 t · 1 turn / 6 s</dd></div>
+        <div><dt>Beat</dt><dd>½ tooth</dd></div>
+        <div><dt>Rate</dt><dd>18 000 A/h</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="chapter" data-chapter="4">
+    <div class="panel">
+      <p class="eyebrow">IV · Le Balancier</p>
+      <h2>Two and a half turns of the wrist, every second, for a century</h2>
+      <p class="body">Glucydur rim, rose‑gold plated, fourteen timing screws set in pairs so that the wheel can be poised to a thousandth of a gram. It swings out past two hundred and eighty degrees and comes back, two and a half times each second, held only by a flat spring you could hide beneath a raindrop.</p>
+      <p class="body">Everything upstream of this wheel is plumbing. This is the only part of the watch that is actually a clock — and the hairspring you can see opening and closing is doing the arithmetic.</p>
+      <dl class="spec">
+        <div><dt>Frequency</dt><dd>2.5 Hz</dd></div>
+        <div><dt>Amplitude</dt><dd id="ampRead">—</dd></div>
+        <div><dt>Spring</dt><dd>flat, 11 coils</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="chapter" data-chapter="5">
+    <div class="panel">
+      <p class="eyebrow">V · Le Guilloché</p>
+      <h2>Light, taught to stay</h2>
+      <p class="body">The plate beneath the train is not printed. It is cut on a rose engine — a lathe from the 1780s whose cams rock the workpiece against a fixed graver, sixty passes to the millimetre, each one advanced by a fraction of a turn so the cuts drift into a moiré.</p>
+      <p class="body">The pattern exists for one reason: so that light entering the metal has somewhere to go, and takes its time leaving. Tilt the page and it moves. That is the whole of the craft.</p>
+    </div>
+  </section>
+
+  <section class="chapter chapter--strap" data-chapter="6">
+    <div class="strapwrap">
+      <svg id="strap" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A hand-stitched alligator strap in deep burgundy, drawn procedurally">
+        <defs>
+          <linearGradient id="leather" x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0" stop-color="#5a2231"/>
+            <stop offset="0.45" stop-color="#3d1520"/>
+            <stop offset="1" stop-color="#240b13"/>
+          </linearGradient>
+          <clipPath id="strapClip"><path id="strapShape" d=""/></clipPath>
+        </defs>
+        <g id="strapBody"></g>
+      </svg>
+      <div class="panel panel--strap">
+        <p class="eyebrow">VI · Le Bracelet</p>
+        <h2>Bordeaux, sewn by hand</h2>
+        <p class="body">Alligator from the flank, where the scales run small and even and the grain does not fight the curve of a wrist. Twelve stitches to the centimetre, saddle‑sewn with two needles and one waxed thread, so that a cut stitch cannot unravel the row.</p>
+        <p class="body">Cordovan lining. Edges painted in seven passes and burnished between each. It will outlast three straps of any other kind, and darken — slowly, over years — to the colour of the case’s own shadow.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter chapter--specs" data-chapter="7">
+    <div class="specsheet">
+      <p class="eyebrow">Fiche technique</p>
+      <h2>Calibre TB‑25 « Souffle »</h2>
+      <table class="ledger">
+        <caption class="vh">Technical specification of calibre TB‑25</caption>
+        <tbody>
+          <tr><th scope="row">Type</th><td>Manual winding, skeletonised, open‑worked bridges</td></tr>
+          <tr><th scope="row">Diameter</th><td>31.60 mm</td></tr>
+          <tr><th scope="row">Height</th><td>4.85 mm</td></tr>
+          <tr><th scope="row">Components</th><td>231</td></tr>
+          <tr><th scope="row">Jewels</th><td>27</td></tr>
+          <tr><th scope="row">Frequency</th><td>18 000 A/h · 2.5 Hz</td></tr>
+          <tr><th scope="row">Power reserve</th><td>42 h</td></tr>
+          <tr><th scope="row">Barrel</th><td>80 teeth · one turn every 8 h</td></tr>
+          <tr><th scope="row">Going train</th><td>64 / 10 · 60 / 8 · 70 / 8 · 15 / 7</td></tr>
+          <tr><th scope="row">Escapement</th><td>Swiss lever, 15‑tooth escape wheel</td></tr>
+          <tr><th scope="row">Balance</th><td>Glucydur, 14 screws, flat hairspring</td></tr>
+          <tr><th scope="row">Finishing</th><td>Perlage, black polish, hand anglage</td></tr>
+        </tbody>
+      </table>
+      <p class="colophon">Set, regulated and cased in a workshop of four. Numbers on this page are live: the train derives every rotation from one master clock, and the clock is yours.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__in">
+    <p class="foot__line"><span class="wordmark wordmark--sm">Tourbillon</span> — Maison de l’Heure. A fiction, told in vectors.</p>
+    <nav class="foot__nav" aria-label="Site">
+      <a href="/guide/">Read the guide →</a>
+    </nav>
+    <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment. <a href="/guide/">How it was made</a>.</p>
+  </div>
+</footer>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

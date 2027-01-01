@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the folding works | Kami</title>
+<meta name="description" content="How the folding works: the thinking and the code behind Kami.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffc933'/%3E%3Cpath d='M4 12L16 4l12 8-12 15z' fill='%23263c8f'/%3E%3Cpath d='M4 12l12 4 12-4-12 15z' fill='%23fffaf0'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #ffc933; color: #1c2455; font: 500 1.12rem/1.6 'Zen Maru Gothic', sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 46rem; margin: 0 auto; padding: clamp(1.4rem, 5vw, 4rem) 1.2rem 5rem; }
+a { color: inherit; text-underline-offset: 4px; } a:hover { color: #c8202f; }
+.back { display: inline-flex; min-height: 44px; align-items: center; }
+h1 { font: 400 clamp(2.8rem, 8vw, 5.6rem)/1 'Dela Gothic One', sans-serif; margin: 1.5rem 0 2rem; text-wrap: balance; letter-spacing: -.015em; }
+h2 { font: 400 clamp(1.6rem, 3.4vw, 2.3rem)/1.1 'Dela Gothic One', sans-serif; margin: 3rem 0 .7rem; }
+p { margin: 0 0 1rem; } .lead { font-size: 1.28em; line-height: 1.45; }
+pre { background: #fff3cf; padding: 1.1rem 1.2rem; overflow-x: auto; font: 400 .84rem/1.55 'DM Mono', monospace; margin: 1.3rem 0; }
+footer { margin-top: 4rem; border-top: 2px solid; padding-top: 1rem; font-size: .9em; }
+::selection { background: #c8202f; color: #ffc933; } :focus-visible { outline: 3px solid #c8202f; outline-offset: 3px; }
+</style>
+</head>
+<body><main>
+<a class="back" href="../">&larr; Back to Kami</a>
+<h1>How the folding works</h1>
+
+<p class="lead">The easy way to make paper fold on a screen is to animate some triangles that look like paper. This page does it the other way round: it starts with a square and obeys it.</p>
+<h2>A sheet is a stack of faces</h2>
+<p>Each face remembers three things: where it is now, where it was on the uncreased square, and which side is up. A fold is a line. Every face the line crosses is cut in two, and everything on one side is turned about it.</p>
+<pre><code>function split(f, line) {
+  const out = [[], []], n = f.p.length, k = Math.hypot(line[1][0] - line[0][0], line[1][1] - line[0][1]) * 1e-6, d = f.p.map((p) =&gt; { const s = side(line, p); return Math.abs(s) &lt; k ? 0 : s; });
+  for (let i = 0; i &lt; n; i++) {
+    const j = (i + 1) % n;
+    if (d[i] &gt;= 0) out[0].push([f.p[i], f.uv[i]]); if (d[i] &lt;= 0) out[1].push([f.p[i], f.uv[i]]);
+    if (d[i] * d[j] &lt; 0) { const t = d[i] / (d[i] - d[j]), v = [mix(f.p[i], f.p[j], t), mix(f.uv[i], f.uv[j], t)]; out[0].push(v); out[1].push(v); }
+  }
+  return out.map((v) =&gt; { const g = { ...f, p: v.map((x) =&gt; x[0]), uv: v.map((x) =&gt; x[1]) }; return v.length &gt; 2 &amp;&amp; area(g.p) &gt; 1e-6 ? g : null; });
+}</code></pre>
+<p>Because faces remember the original square, the printed pattern travels with the paper. Nobody decided that the cup should show a white lip. It does because that is the back of the sheet.</p>
+<h2>Layers are the hard part</h2>
+<p>When five layers turn over together they land in reverse order, on top of whatever was there. The hinge has to sit at the right height for that, or the paper passes through itself. A valley fold lifts toward you, a mountain fold goes behind, and the two differ only in which side of the stack the hinge is on.</p>
+<pre><code>const pivot = fold.back ? (lo - 1 + ml) / 2 : (hi + 1 + mh) / 2;
+let after = [...still, ...move.map((f) =&gt; ({ ...f, p: f.p.map((q) =&gt; mirror(fold.line, q)), up: !f.up, z: 2 * pivot - f.z, tag: fold.tag || f.tag }))];
+const order = [...new Set(after.map((f) =&gt; f.z))].sort((a, b) =&gt; a - b); after = after.map((f) =&gt; ({ ...f, z: order.indexOf(f.z) }));
+const shift = order.indexOf(still.length ? still[0].z : 0) - (still.length ? still[0].z : 0);</code></pre>
+<h2>Fold your own</h2>
+<p>Pick a point up and put it down somewhere else, and the crease must be the line exactly halfway between, at right angles to your drag. That is true of real paper and it is the entire rule. Corners are slightly magnetic, because when people grab near a corner they mean the corner.</p>
+<pre><code>export const carry = (a, b) =&gt; { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = [b[0] - a[0], b[1] - a[1]]; return [m, [m[0] - d[1], m[1] + d[0]]]; };</code></pre>
+<h2>Light and shadow</h2>
+<p>The table shadow is the sheet drawn thirty-two times from slightly different lamps, each at about one per cent. Every layer also drops a thin shadow on the layers below before it is drawn, which is what makes a flat stack read as thick.</p>
+<h2>Colour</h2>
+<p>Each model gets one flat poster colour and one traditional pattern: waves, hemp leaf, dots, fish scale. The page never shares a colour between two of them.</p>
+<footer><p>Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p></footer>
+</main></body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOUNDRY* — Colophon &amp; Build Notes</title>
+<meta name="description" content="How FOUNDRY* was drawn: the brutalist art direction, the feTurbulence slip, the 8px baseline grid, and the two-copy marquee loop — with real code excerpts.">
+<meta property="og:title" content="FOUNDRY* — Colophon &amp; Build Notes">
+<meta property="og:description" content="The concept, the palette logic, and every core technique, explained with code.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#161616">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23161616'/%3E%3Ctext x='16' y='25' font-family='Archivo Black,sans-serif' font-size='26' fill='%23c6f31e' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@100;300;500;700;900&family=Archivo+Black&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e8e6e1; --carbon:#161616; --acid:#c6f31e; --red:#ff2b2b;
+  --rule:rgba(22,22,22,.10); --unit:8px;
+  --ease:cubic-bezier(.16,.84,.28,1);
+}
+*{ box-sizing:border-box; margin:0; }
+body{
+  background:var(--paper); color:var(--carbon);
+  font-family:"Archivo",system-ui,sans-serif; font-weight:500; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  background-image:repeating-linear-gradient(to bottom, var(--rule) 0 1px, transparent 1px var(--unit));
+}
+::selection{ background:var(--acid); color:var(--carbon); }
+.mono{ font-family:"JetBrains Mono",monospace; }
+
+.g-top{ position:sticky; top:0; z-index:10; display:flex; justify-content:space-between;
+  align-items:center; padding:.9rem clamp(1rem,4vw,3rem);
+  border-bottom:2px solid var(--carbon);
+  background:color-mix(in srgb,var(--paper) 85%,transparent); backdrop-filter:blur(6px);
+  font-family:"JetBrains Mono",monospace; text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; }
+.g-top a{ color:var(--carbon); text-decoration:none; }
+.g-top a:hover{ background:var(--acid); }
+.g-top .wm{ font-family:"Archivo Black",sans-serif; letter-spacing:-.02em; font-size:1rem; }
+.g-top .wm sup{ color:var(--acid); }
+.g-top .wm:hover sup{ color:var(--carbon); }
+
+.wrap{ max-width:74ch; margin:0 auto; padding:clamp(2.5rem,7vw,5rem) clamp(1.1rem,4vw,2rem) 6rem; }
+
+.g-hero{ border-bottom:2px solid var(--carbon); padding-bottom:1.4rem; margin-bottom:2.5rem; }
+.eyebrow{ font-family:"JetBrains Mono",monospace; text-transform:uppercase; letter-spacing:.2em;
+  font-size:.72rem; color:var(--carbon); }
+.eyebrow b{ background:var(--acid); padding:.1em .45em; }
+h1{ font-family:"Archivo Black",sans-serif; font-size:clamp(2.6rem,10vw,6rem); line-height:.86;
+  letter-spacing:-.03em; margin:.6rem 0 .3rem; }
+h1 sup{ color:var(--acid); font-size:.3em; vertical-align:top; }
+.dek{ max-width:52ch; font-size:1.1rem; }
+
+h2{ font-family:"Archivo Black",sans-serif; font-size:clamp(1.5rem,4.5vw,2.4rem);
+  line-height:1; letter-spacing:-.02em; margin:3rem 0 .3rem;
+  padding-top:1rem; border-top:2px solid var(--carbon); }
+h2 .num{ color:var(--acid); margin-right:.5rem; }
+h3{ font-family:"JetBrains Mono",monospace; text-transform:uppercase; letter-spacing:.12em;
+  font-size:.82rem; margin:1.8rem 0 .5rem; }
+p{ margin:1rem 0; max-width:68ch; }
+strong{ font-weight:700; }
+em.hl{ font-style:normal; background:var(--acid); padding:0 .25em; }
+a.inline{ color:var(--carbon); text-decoration:none; border-bottom:2px solid var(--acid); }
+a.inline:hover{ background:var(--acid); }
+
+ul{ margin:1rem 0; padding-left:1.1rem; }
+li{ margin:.4rem 0; max-width:66ch; }
+
+pre{ background:var(--carbon); color:var(--paper); border:2px solid var(--carbon);
+  padding:1.1rem 1.2rem; overflow-x:auto; margin:1.2rem 0; border-radius:0;
+  box-shadow:6px 6px 0 rgba(22,22,22,.15); }
+pre code{ font-family:"JetBrains Mono",monospace; font-size:.78rem; line-height:1.65; white-space:pre; }
+.tok{ color:var(--acid); }
+.dim{ color:#8f8f8a; }
+
+.swatches{ display:flex; flex-wrap:wrap; gap:.6rem; margin:1.4rem 0; }
+.sw{ flex:1 1 120px; border:2px solid var(--carbon); padding:.7rem; min-height:88px;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  font-family:"JetBrains Mono",monospace; font-size:.64rem; letter-spacing:.08em; }
+.sw b{ font-size:.78rem; }
+.sw.paper{ background:var(--paper); }
+.sw.carbon{ background:var(--carbon); color:var(--paper); }
+.sw.acid{ background:var(--acid); }
+.sw.red{ background:var(--red); color:var(--paper); }
+
+.foot{ margin-top:4rem; padding-top:1.4rem; border-top:2px solid var(--carbon);
+  font-family:"JetBrains Mono",monospace; font-size:.68rem; text-transform:uppercase;
+  letter-spacing:.1em; display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+.foot a{ color:var(--carbon); border-bottom:2px solid var(--acid); text-decoration:none; }
+.credit{ width:100%; opacity:.55; letter-spacing:.06em; }
+@media (prefers-reduced-motion:reduce){ *{ scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="g-top">
+  <a class="wm" href="/">FOUNDRY<sup>*</sup></a>
+  <a href="/">← Back to the specimen</a>
+</header>
+
+<main class="wrap">
+
+  <div class="g-hero">
+    <p class="eyebrow"><b>Colophon</b> · Fable 25 · Site 06</p>
+    <h1>How it was<br>cut<sup>*</sup></h1>
+    <p class="dek">FOUNDRY* is a fictional type foundry built on a dare: three faces, one accent colour, no images. Every letterform you see is a vector set live in the browser and pushed through a single distortion filter. This is the drawing behind the drawing.</p>
+  </div>
+
+  <h2><span class="num">01</span>The concept</h2>
+  <p>Type-specimen sites usually apologise for their type — they wrap it in soft gradients, rounded cards, and generous whitespace until it looks like an app. FOUNDRY* does the opposite. It treats type as <em class="hl">load-bearing structure</em>: the headline is the building, and everything else is scaffolding bolted to it.</p>
+  <p>The brief was <strong>letterpress violence, swiss punk, no decoration only structure</strong>. So the whole site runs on four moves — giant Archivo Black headlines clamped to roughly a fifth of the viewport width, a visible 8-pixel baseline grid ruled across every surface, a marquee of the full character set, and one distortion effect that makes the headlines <em class="hl">slip like wet ink</em> under the press. Restraint is the wow: three colours, one effect, enormous type, read as absolute confidence rather than as a lack of ideas.</p>
+
+  <h2><span class="num">02</span>Palette &amp; type</h2>
+  <p>Colour is spent like money you don’t have. The base is <strong>unbleached paper</strong> and <strong>carbon</strong> — a warm off-white and a near-black that clears WCAG AA for body text at all sizes. Then exactly one accent, an <strong>acid green</strong>, used with violence: full-bleed on the manifesto plate, on the marquee, and nowhere timidly. A single <strong>red</strong> is held in reserve for one button — the only <span class="mono">BUY</span> on the page — so that when you finally see red, it means <em class="hl">spend money</em>.</p>
+  <div class="swatches">
+    <div class="sw paper"><b>Paper</b>#e8e6e1</div>
+    <div class="sw carbon"><b>Carbon</b>#161616</div>
+    <div class="sw acid"><b>Acid</b>#c6f31e</div>
+    <div class="sw red"><b>Red</b>#ff2b2b — one use only</div>
+  </div>
+  <p>Three typefaces carry three jobs. <strong>Archivo Black</strong> is the display muscle — every headline and specimen name. <strong>Archivo</strong> (variable weight and width) becomes the workhorse and powers the Terrazzo axis demo. <strong>JetBrains Mono</strong> handles all the machine-voice: labels, coordinates, the ticker, the terminal. Display type gets tight leading (0.82–0.95) and negative tracking; the mono labels get positive tracking around 0.16em. Type is the imagery, so no other imagery was allowed in.</p>
+
+  <h2><span class="num">03</span>The slip — feTurbulence displacement</h2>
+  <p>The signature move is an SVG filter applied to live HTML headlines. A <span class="mono">feTurbulence</span> node generates Perlin-style noise; a <span class="mono">feDisplacementMap</span> reads that noise and shoves each pixel of the text sideways according to it. At rest the displacement is tiny — the type just breathes. On hover, a single eased <em class="hl">heat</em> value ramps the noise frequency and the displacement scale up together, and the letters tear like a print lifting off a plate.</p>
+  <pre><code><span class="dim">&lt;!-- one filter, referenced by every headline via CSS --&gt;</span>
+&lt;filter id="<span class="tok">slip</span>" x="-25%" y="-25%" width="150%" height="150%"&gt;
+  &lt;feTurbulence type="turbulence" baseFrequency="0.00001 0.008"
+               numOctaves="2" seed="7" result="noise"/&gt;
+  &lt;feDisplacementMap in="SourceGraphic" in2="noise" scale="4"
+                    xChannelSelector="R" yChannelSelector="G"/&gt;
+&lt;/filter&gt;
+
+<span class="dim">/* CSS binds it to anything marked data-slip */</span>
+.slip{ filter:<span class="tok">url(#slip)</span>; will-change:filter; }</code></pre>
+  <p>Animating filter primitives every frame is expensive if you let it run everywhere, so it is disciplined in three ways. The heat is eased toward its target with a simple lerp, so hover-in and hover-out feel weighted rather than binary. The whole update is skipped once an <span class="mono">IntersectionObserver</span> reports that no headline is on screen. And the entire loop is a <em class="hl">single</em> <span class="mono">requestAnimationFrame</span> — the same one that moves the crosshair — that stops dead when the tab is hidden.</p>
+  <pre><code>heat += (target - heat) * <span class="tok">0.12</span>;              <span class="dim">// weighted ease</span>
+<span class="tok">if</span> (anyVisible &amp;&amp; (heat &gt; 0.001 || target &gt; 0)) {
+  <span class="tok">const</span> base = 0.006 + heat * 0.03;
+  turb.setAttribute("baseFrequency", ... + base);
+  disp.setAttribute("scale", (2 + heat * <span class="tok">26</span>));  <span class="dim">// 2px → 28px slip</span>
+  turb.setAttribute("seed", 3 + Math.floor(t * ...) % 40);
+}</code></pre>
+
+  <h2><span class="num">04</span>The 8px baseline grid</h2>
+  <p>Brutalist layout wants its structure <em class="hl">exposed</em>, so the baseline grid isn’t a design-time guide hidden in a Figma file — it’s rendered. A single repeating linear-gradient rules a one-pixel line every eight pixels down every surface, then inverts its colour on the dark plates. All vertical rhythm is a multiple of that <span class="mono">--unit</span>, so the ruled lines and the type actually agree.</p>
+  <pre><code>body{
+  --unit: <span class="tok">8px</span>;
+  background-image: repeating-linear-gradient(
+    to bottom, var(--rule) 0 1px, transparent 1px var(--unit));
+}</code></pre>
+
+  <h2><span class="num">05</span>The two-copy marquee &amp; live glyph grids</h2>
+  <p>The character-set ticker is a pure-CSS infinite loop: the track holds <strong>two identical copies</strong> of the string and translates itself exactly <span class="mono">-50%</span>. At the instant the first copy scrolls fully off, the second sits pixel-perfect where it began, so the seam never shows and no JavaScript touches it.</p>
+  <pre><code>.marquee-track{ display:inline-flex; animation: marq 26s linear infinite; }
+@keyframes marq{ to{ transform: translateX(<span class="tok">-50%</span>); } }</code></pre>
+  <p>Each specimen’s glyph grid is generated from a string in JS, one focusable cell per character, laid into an auto-filling CSS grid with shared hairline borders. Hovering — or tabbing to — a cell pops it to <em class="hl">10× scale</em>, leaning toward wherever the cursor sits inside it, and floods it acid, so the character set becomes something you play with rather than merely read. Because it’s real DOM, it’s keyboard-navigable and screen-reader-labelled for free.</p>
+
+  <h2><span class="num">06</span>Crosshair, coordinates &amp; the ACID flood</h2>
+  <p>On fine-pointer devices the OS cursor is hidden and replaced by a full-height and full-width acid crosshair set in <span class="mono">mix-blend-mode: difference</span>, trailed by a live <span class="mono">X000 · Y000</span> readout — a nod to the trim marks and registration crosses of a real press sheet. It moves by transform only, never touching layout. And there’s a reward for the curious: type the letters <strong>A-C-I-D</strong> anywhere and the acid green floods up the screen behind a giant, slipping wordmark before draining away. Touch devices, which have no meaningful cursor, quietly skip the crosshair entirely.</p>
+
+  <h2><span class="num">07</span>Performance &amp; access</h2>
+  <ul>
+    <li><strong>One rAF loop</strong> drives the slip filter and the crosshair together; it halts on <span class="mono">visibilitychange</span> and while every headline is offscreen.</li>
+    <li><strong>Transforms only</strong> for motion — the crosshair and marquee never trigger layout or paint thrash; scroll and pointer listeners are <span class="mono">passive</span>.</li>
+    <li><strong>Reduced motion</strong> is honoured properly: the filter is dropped, the marquee freezes mid-string, and the ACID flood is disarmed — the page stays composed rather than broken.</li>
+    <li><strong>Semantic &amp; keyboard-ready</strong>: real headings, a labelled nav, focusable glyph cells, and visible acid focus rings throughout.</li>
+  </ul>
+
+  <h2><span class="num">08</span>What I’d push further</h2>
+  <p>Given another day: give each face its <em class="hl">own</em> slip character — Gravure tearing hard, Monolith only jittering on the baseline — instead of sharing one filter. Drive the Terrazzo axis demo from real pointer position so weight and width chase the cursor across the line. Add a working type-tester where you set your own words at any size. And render the specimen plates to a genuine downloadable PDF proof, so the fiction of the foundry closes the loop and hands you something to pin above your own drawing table.</p>
+
+  <div class="foot">
+    <a href="/">← Back to the specimen</a>
+    <a href="/#buy">Licence the family →</a>
+    <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p>
+  </div>
+
+</main>
+</body>
+</html>

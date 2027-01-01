@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Building Neon District — the build notes</title>
+<meta name="description" content="How a living night-market city block was built entirely from CSS 3D transforms: cuboid construction, neon flicker choreography, a looping train, scroll-driven camera and gradient lighting — with real code." />
+<meta property="og:title" content="Building Neon District — the build notes" />
+<meta property="og:description" content="Art direction and technique behind a city made of nothing but DOM elements and CSS transforms." />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#0a0e1a" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0e1a'/%3E%3Crect x='7' y='12' width='6' height='14' fill='%23ff2d78'/%3E%3Crect x='15' y='7' width='6' height='19' fill='%2319e3ff'/%3E%3Crect x='23' y='16' width='4' height='10' fill='%23ffb300'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: dark;
+    --navy:#0a0e1a; --navy-2:#070a13;
+    --pink:#ff2d78; --cyan:#19e3ff; --amber:#ffb300; --haze:#c0348a;
+    --ink:#e8ecf7; --ink-dim:#9aa6c4; --line:rgba(120,140,190,.16);
+    --ease-out:cubic-bezier(.16,.84,.34,1);
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Chakra Petch",system-ui,sans-serif;
+    background:
+      radial-gradient(120% 60% at 50% -6%, rgba(192,52,138,.24), transparent 55%),
+      radial-gradient(80% 50% at 88% 8%, rgba(25,227,255,.08), transparent 60%),
+      linear-gradient(180deg,#10101f,var(--navy) 40%,var(--navy-2));
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  .wrap{ max-width:74ch; margin:0 auto; padding:clamp(28px,6vw,90px) clamp(20px,5vw,40px) 120px; }
+
+  .back{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--cyan); text-decoration:none; margin-bottom:56px;
+  }
+  .back:hover{ color:#fff; }
+
+  .eyebrow{
+    font-family:"Noto Sans JP",sans-serif;
+    font-size:12px; letter-spacing:.32em; text-transform:uppercase;
+    color:var(--pink); margin:0 0 14px;
+    text-shadow:0 0 16px rgba(255,45,120,.5);
+  }
+  h1{
+    font-size:clamp(2.1rem,6vw,3.6rem); line-height:1.0;
+    letter-spacing:-.02em; margin:0 0 .5em; font-weight:700;
+  }
+  h1 .jp{
+    display:block; font-family:"Noto Sans JP",sans-serif;
+    font-size:clamp(1rem,2.4vw,1.5rem); color:var(--cyan);
+    letter-spacing:.1em; margin-top:.4em;
+    text-shadow:0 0 18px rgba(25,227,255,.5);
+  }
+  .standfirst{ font-size:clamp(1.02rem,1.6vw,1.22rem); color:var(--ink); max-width:60ch; }
+
+  h2{
+    font-size:clamp(1.3rem,2.8vw,1.7rem); letter-spacing:-.01em;
+    margin:3em 0 .6em; padding-top:.8em;
+    border-top:1px solid var(--line); font-weight:700;
+  }
+  h2 .n{ color:var(--amber); font-size:.7em; margin-right:.6em; letter-spacing:.1em; }
+  h3{ font-size:1.05rem; margin:2em 0 .4em; color:var(--cyan); letter-spacing:.01em; }
+
+  p{ color:var(--ink-dim); max-width:66ch; }
+  p strong{ color:var(--ink); font-weight:500; }
+  a.inline{ color:var(--cyan); text-decoration:none; border-bottom:1px solid rgba(25,227,255,.4); }
+  a.inline:hover{ color:#fff; }
+
+  .swatches{ display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 8px; }
+  .sw{
+    display:flex; align-items:center; gap:9px;
+    font-size:11px; letter-spacing:.05em; color:var(--ink-dim);
+    padding:7px 12px 7px 8px; border:1px solid var(--line); border-radius:100px;
+  }
+  .sw i{ width:16px; height:16px; border-radius:50%; display:block; box-shadow:0 0 12px currentColor; }
+
+  pre{
+    margin:18px 0; padding:18px 20px; overflow-x:auto;
+    background:linear-gradient(160deg,#0d1424,#080c18);
+    border:1px solid var(--line); border-left:2px solid var(--cyan);
+    border-radius:10px;
+    font-size:12.5px; line-height:1.7;
+    box-shadow:0 18px 40px rgba(0,0,0,.4);
+  }
+  code{ font-family:"Chakra Petch",ui-monospace,monospace; }
+  pre code{ color:#cfe0ff; white-space:pre; }
+  .c-sel{ color:var(--amber); }
+  .c-prop{ color:var(--cyan); }
+  .c-num{ color:var(--pink); }
+  .c-com{ color:#5b6a8c; font-style:italic; }
+  .c-key{ color:var(--pink); }
+  .c-fn{ color:var(--amber); }
+  .c-str{ color:#7fe0a0; }
+
+  figure.callout{
+    margin:26px 0; padding:18px 22px;
+    background:rgba(255,45,120,.06);
+    border:1px solid rgba(255,45,120,.25); border-radius:12px;
+  }
+  figure.callout p{ margin:0; color:var(--ink); }
+
+  ul{ color:var(--ink-dim); max-width:66ch; padding-left:1.2em; }
+  li{ margin:.4em 0; }
+  li b{ color:var(--ink); font-weight:500; }
+
+  footer{
+    margin-top:80px; padding-top:26px; border-top:1px solid var(--line);
+    font-size:12px; color:var(--ink-dim);
+  }
+  footer a{ color:var(--cyan); text-decoration:none; border-bottom:1px solid rgba(25,227,255,.4); }
+  :focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; border-radius:3px; }
+  ::selection{ background:var(--cyan); color:var(--navy-2); text-shadow:none; }
+</style>
+</head>
+<body>
+<article class="wrap">
+  <a class="back" href="/">← Back to the district</a>
+
+  <p class="eyebrow">Build Notes · District 07</p>
+  <h1>A city made of nothing<span class="jp" lang="ja">DOM だけで組んだ街</span></h1>
+  <p class="standfirst">Neon District is a dense night-market block — towers, signage, a
+  train on a raised loop, rain — with <strong>zero</strong> canvas, WebGL, or images.
+  Everything is an HTML element positioned with CSS 3D transforms. This is how it holds
+  together, and where I’d take it next.</p>
+
+  <h2><span class="n">01</span>The concept, and the punchline</h2>
+  <p>The brief asked for a blade-runner-cozy diorama where <strong>view-source is the
+  joke</strong>: the whole living city is DOM. That constraint drives every decision.
+  When the visual vocabulary is limited to boxes and gradients, the craft moves into
+  <em>lighting</em>, <em>timing</em>, and <em>composition</em> — so those are where the
+  budget went. A small <code>0 canvas · 0 images</code> badge counts the live DOM parts
+  so the flex is legible without opening the inspector — though you should open it anyway.</p>
+
+  <h2><span class="n">02</span>Art direction — palette &amp; type</h2>
+  <p>The palette is wet-asphalt navy under three precious neons. Colour is spent
+  sparingly: the towers are almost monochrome concrete, so a single lit tube reads as an
+  event. Reflections in the street are the same neons desaturated and blurred into
+  puddles.</p>
+  <div class="swatches">
+    <span class="sw"><i style="color:#0a0e1a;background:#0a0e1a;border:1px solid #2a3450"></i> #0a0e1a asphalt</span>
+    <span class="sw"><i style="color:#ff2d78;background:#ff2d78"></i> #ff2d78 pink</span>
+    <span class="sw"><i style="color:#19e3ff;background:#19e3ff"></i> #19e3ff cyan</span>
+    <span class="sw"><i style="color:#ffb300;background:#ffb300"></i> #ffb300 amber</span>
+    <span class="sw"><i style="color:#c0348a;background:#c0348a"></i> #c0348a light-pollution</span>
+  </div>
+  <p>Type pairs <strong>Noto Sans JP</strong> for the signage and structural Japanese
+  with <strong>Chakra Petch</strong> for the latin UI — a squared, slightly technical
+  face that suits a control-panel HUD. Signs deliberately mix scripts, the way real
+  Shinjuku frontage does.</p>
+
+  <h2><span class="n">03</span>Pure-CSS cuboid construction</h2>
+  <p>Each building is a point in a <code>preserve-3d</code> scene. Five faces are centred
+  on that point and pushed out along their own normals. The trick that keeps the maths
+  sane: every wall's <em>vertical</em> axis maps to world-up, so a single lighting
+  gradient works on all four sides.</p>
+  <pre><code><span class="c-com">/* faces are centred, then rotated + pushed along their normal */</span>
+<span class="c-sel">.f-n</span>{ <span class="c-prop">transform</span>: translate(-50%,-50%) rotateX(<span class="c-num">90deg</span>) translateZ(calc(var(--d)/<span class="c-num">2</span>)) rotateZ(<span class="c-num">180deg</span>); }
+<span class="c-sel">.f-e</span>{ <span class="c-prop">transform</span>: translate(-50%,-50%) rotateZ(<span class="c-num">90deg</span>) rotateX(<span class="c-num">90deg</span>) translateZ(calc(var(--w)/<span class="c-num">2</span>)) rotateZ(<span class="c-num">180deg</span>); }
+<span class="c-sel">.f-top</span>{ <span class="c-prop">transform</span>: translate(-50%,-50%) translateZ(calc(var(--h)/<span class="c-num">2</span>)); }
+
+<span class="c-com">/* the building sits its base on the ground by lifting its centre */</span>
+<span class="c-sel">.building</span>{ <span class="c-prop">transform</span>: translate3d(var(--x), var(--y), calc(var(--h)/<span class="c-num">2</span>)); }</code></pre>
+  <p>Because the shape is real geometry, hover can simply lift a tower along Z and the
+  faces, windows and signage all move with it — no sprite swapping.</p>
+
+  <h2><span class="n">04</span>Keyframe choreography</h2>
+  <p>Three loops give the block its pulse, all pure CSS so the compositor owns them.</p>
+  <h3>Neon flicker with duty-cycle stutter</h3>
+  <p>A naive flicker blinks evenly and reads as fake. Real tubes are lit <em>almost</em>
+  always, with occasional sub-frame stutters. So the keyframe stays at full opacity and
+  drops out for tiny slivers at irregular percentages, using <code>steps(1,end)</code>
+  for a hard electrical snap rather than a fade.</p>
+  <pre><code><span class="c-key">@keyframes</span> <span class="c-fn">flicker</span>{
+  <span class="c-num">0%,100%</span>{ opacity:<span class="c-num">1</span>; }
+  <span class="c-num">47%</span>{ opacity:<span class="c-num">.35</span>; } <span class="c-num">47.6%</span>{ opacity:<span class="c-num">1</span>; } <span class="c-num">48.3%</span>{ opacity:<span class="c-num">.62</span>; } <span class="c-num">48.9%</span>{ opacity:<span class="c-num">1</span>; }
+  <span class="c-num">77.5%</span>{ opacity:<span class="c-num">.28</span>; } <span class="c-num">78.1%</span>{ opacity:<span class="c-num">1</span>; }
+}</code></pre>
+  <p>Each sign gets a randomised negative <code>animation-delay</code> so no two tubes
+  stutter in sync — the single most important detail for making it feel alive.</p>
+  <h3>The train</h3>
+  <p>One element travels a rectangular loop; carriages are children offset along its
+  local X, so they follow like a real consist. The path holds a heading through each leg
+  then snaps 90° at the corner, so it hugs the rail instead of drifting across it. Four lit
+  pylons stand at the loop corners — thin quads rotated up along Z — so the track reads as
+  genuinely <em>raised</em> above the street rather than floating.</p>
+  <pre><code><span class="c-key">@keyframes</span> <span class="c-fn">trainloop</span>{
+  <span class="c-num">0%</span>  { transform: translate3d(<span class="c-num">-300px,-300px</span>,<span class="c-num">152px</span>) rotateZ(<span class="c-num">0deg</span>); }
+  <span class="c-num">23%</span> { transform: translate3d(<span class="c-num">300px,-300px</span>,<span class="c-num">152px</span>) rotateZ(<span class="c-num">0deg</span>); }
+  <span class="c-num">25%</span> { transform: translate3d(<span class="c-num">300px,-300px</span>,<span class="c-num">152px</span>) rotateZ(<span class="c-num">90deg</span>); }
+  <span class="c-com">/* …three more legs, then rotateZ(360deg) so the loop closes without a jump */</span>
+}</code></pre>
+  <h3>Windows waking up</h3>
+  <p>A window pattern is painted with layered <code>repeating-linear-gradient</code>s, and
+  a scatter of live <code>.win</code> divs flip on and off on staggered, randomised
+  cycles — so the tower breathes rather than glows flatly.</p>
+
+  <h2><span class="n">05</span>Scroll-driven camera</h2>
+  <p>The camera is a rig, not a scene: an outer <code>.camera</code> owns zoom and pan, an
+  inner <code>.world</code> owns a live orbit angle plus a <em>pitch</em> that the scroll
+  drives. That pitch is the whole trick — the descent doesn’t just zoom, it tilts the
+  camera from a 60° rooftop overview toward the horizontal (~82°), so the towers rear up,
+  their lit side faces fill the frame and their rooftops ride up overhead as you reach
+  street level. Drag feeds an orbit target with inertia. Orbit always runs through
+  <strong>one</strong> <code>requestAnimationFrame</code> loop — but the plunge prefers a
+  native scroll timeline, with the rAF path kept as the fallback that runs everywhere else.</p>
+  <pre><code><span class="c-com">/* zero-JS scroll linkage where supported — the browser interpolates
+   --pitch/--zoom/--pan directly off the document's scroll offset */</span>
+<span class="c-key">@property</span> --pitch{ syntax:<span class="c-str">'&lt;angle&gt;'</span>; inherits:<span class="c-key">true</span>; initial-value:<span class="c-num">60deg</span>; }
+
+<span class="c-key">@supports</span> (animation-timeline:scroll()){
+  <span class="c-key">@keyframes</span> <span class="c-fn">camera-descend</span>{
+    from{ --pitch:<span class="c-num">60deg</span>; --zoom:<span class="c-num">.9</span>; --pan:<span class="c-num">-40px</span>; }
+    to  { --pitch:<span class="c-num">82deg</span>; --zoom:<span class="c-num">1.5</span>; --pan:<span class="c-num">150px</span>; }
+  }
+  <span class="c-sel">.camera.scroll-driven</span>{
+    <span class="c-prop">animation</span>: camera-descend linear both;
+    <span class="c-prop">animation-timeline</span>: scroll(root block);
+    <span class="c-prop">transition</span>: none;
+  }
+}</code></pre>
+  <p><code>main.js</code> feature-detects with <code>CSS.supports('animation-timeline','scroll()')</code>,
+  adds the <code>.scroll-driven</code> class when it’s true, and simply stops writing
+  <code>--pitch</code>/<code>--zoom</code>/<code>--pan</code> from its own rAF loop — <code>--orbit</code> keeps
+  being written every frame either way, since drag inertia has no scroll-timeline
+  equivalent. The <code>@property</code> registration is what makes the custom properties
+  <em>tween</em> across the keyframe rather than snap. The explicit <code>transition:none</code>
+  matters more than it looks: the rAF fallback already lerps <code>--zoom</code>/<code>--pan</code>
+  toward their target every frame with its own eased curve, so a CSS transition layered on top
+  would keep retriggering on each write — added latency with nothing to show for it, on both
+  code paths.</p>
+  <p>The hover cards are a neat side-effect of driving the camera through variables: each
+  card counter-rotates by <code>calc(-1 * var(--orbit))</code> and <code>calc(-1 * var(--pitch))</code>,
+  so it always billboards flat toward the viewer no matter where the block has spun to or
+  how far the camera has tilted on the descent.</p>
+
+  <h2><span class="n">06</span>Gradient-only lighting</h2>
+  <p>There are no lights, only fakery. Every wall is washed bottom-up: the lower storeys
+  glow in the building’s own accent — the light-pollution up-glow a street this bright
+  would actually throw — fading to cold slate at the parapet, so a lit side face never
+  collapses into the same dark mass as the roof above it. On top of that the two faces
+  turned away from the viewer get a black overlay driven by a <code>--shade</code>
+  variable, which gives each cuboid its sense of form. Windows are two layers: a faint
+  repeating grid for the dead panels, and a scatter of real <code>&lt;div&gt;</code>s that
+  switch on and off on staggered delays. Street reflections are blurred, screen-blended radial
+  puddles in the neon hues that breathe on a slow cycle, so the asphalt reads as wet rather
+  than painted. Light pollution is a single dusty-magenta radial haze behind the whole
+  block, and a smog-haloed moon hangs high over the loop as the scene's one honest light
+  source — the two details that make a flat gradient read as a humid city night. A band of
+  ground-mist, screen-blended off the bottom of the frame, seats the whole diorama in air.</p>
+
+  <h2><span class="n">07</span>Performance &amp; accessibility</h2>
+  <ul>
+    <li><b>One rAF loop.</b> Everything atmospheric is CSS animation on the compositor; JS only writes variables, never reads layout per frame.</li>
+    <li><b>It stops when unseen.</b> An <code>IntersectionObserver</code> pauses the camera when the stage scrolls off, and the loop idles on <code>document.hidden</code>.</li>
+    <li><b>Passive listeners</b> for scroll and touch; pointer + touch both feed the same drag state.</li>
+    <li><b>Reduced motion</b> gets a considered still: a composed fixed vantage, no drift, no flicker, no rain — but you can still drag to look around.</li>
+    <li><b>Semantics:</b> the scene carries an <code>aria-label</code> describing it, and body copy clears WCAG AA on the dark ground.</li>
+    <li><b>No mouse required:</b> every tower with a stall is a real <code>tabindex="0"</code> element with an <code>aria-label</code>; <code>:focus-visible</code> lifts and reveals the card exactly like <code>:hover</code> does, and a tap does the same on touch, guarded against firing after a drag.</li>
+  </ul>
+
+  <h2><span class="n">08</span>What I’d push further</h2>
+  <p>With more time: a second train on a crossing line with near-miss timing; wet
+  reflections that actually mirror the tower faces using a flipped, masked clone rather
+  than the blurred colour puddles standing in for them now; and pedestrians as sub-pixel
+  dots drifting the alleys. The cuboid system would also happily become a tiny authoring
+  DSL — feed it a plan, get a city.</p>
+
+  <figure class="callout">
+    <p>The point was never realism. It was to show that with disciplined colour, honest
+    geometry and carefully <em>imperfect</em> timing, a browser can render a place you’d
+    want to stand in — out of the plainest elements on the platform.</p>
+  </figure>
+
+  <p>Reading about a diorama is no substitute for standing in one —
+  <a class="inline" href="/">go drag the block around</a> and watch a tower lift when you
+  hover it.</p>
+
+  <footer>
+    <a href="/">← Return to Neon District</a><br /><br />
+    Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous
+    design experiment.
+  </footer>
+</article>
+</body>
+</html>

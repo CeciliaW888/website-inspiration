@@ -1,0 +1,194 @@
+:root{
+  --phosphor:#33ff66;
+  --room-0:#050403;
+  --room-1:#100b07;
+  --chrome-0:#2a2622;
+  --chrome-1:#141210;
+  --chrome-hi:#4a453d;
+  --led:#ff3b30;
+  --ink:#b9b1a3;
+  --ink-dim:#948c7a;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{background:#000}
+::selection{background:color-mix(in srgb, var(--phosphor) 35%, transparent);color:#0a0a08}
+body{
+  font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:var(--ink);
+  background:
+    radial-gradient(120% 90% at 50% 8%, #1a130c 0%, var(--room-1) 42%, var(--room-0) 100%);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+.room{
+  height:100dvh;
+  overflow:hidden;
+  display:grid;
+  grid-template-rows:1fr auto auto;
+  align-items:center;
+  justify-items:center;
+  gap:clamp(.5rem,1.6vh,1.1rem);
+  padding:clamp(.6rem,2.2vh,1.6rem) clamp(.6rem,2.4vw,2rem);
+}
+
+/* ---- The machine ---- */
+.machine{
+  width:min(96vw, calc((100dvh - 8.5rem) * 1.34));
+  max-width:1360px;
+  display:flex;
+  flex-direction:column;
+  align-self:center;
+}
+
+.bezel{
+  position:relative;
+  border-radius:26px 26px 20px 20px;
+  padding:clamp(14px,2.3vw,34px);
+  background:
+    linear-gradient(180deg, var(--chrome-0) 0%, #1d1a16 55%, var(--chrome-1) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,246,230,.10),
+    inset 0 -3px 8px rgba(0,0,0,.7),
+    inset 0 0 0 1px rgba(0,0,0,.6),
+    0 40px 80px -30px rgba(0,0,0,.9),
+    0 8px 20px -8px rgba(0,0,0,.7),
+    /* the tube throws light into the room — phosphor bleed on the dark
+       air around the chassis, tinted to whichever theme is live */
+    0 0 70px -10px rgba(51,255,102,.28),
+    0 0 70px -10px color-mix(in srgb, var(--phosphor) 30%, transparent);
+  transition:box-shadow 1s var(--ease);
+}
+/* subtle brushed texture + top light rake */
+.bezel::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.020) 0 1px, transparent 1px 3px),
+    radial-gradient(140% 60% at 50% -10%, rgba(255,240,220,.10), transparent 60%);
+  mix-blend-mode:screen;opacity:.5;
+}
+
+.screen{
+  position:relative;
+  aspect-ratio:4 / 3;
+  border-radius:16px;
+  overflow:hidden;
+  background:#000;
+  box-shadow:
+    inset 0 0 0 2px #05060a,
+    inset 0 0 24px 10px rgba(0,0,0,.9),
+    inset 0 0 90px 24px rgba(0,0,0,.85);
+}
+#crt{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  background:#000;
+}
+/* invisible focus target that summons the on-screen keyboard on touch
+   devices — nothing is ever typed into it, `main.js` reads real keydown
+   events off `window` regardless of what holds focus */
+.typer{
+  position:absolute;inset:0;width:100%;height:100%;z-index:4;
+  opacity:0;border:0;padding:0;margin:0;background:transparent;
+  color:transparent;caret-color:transparent;font-size:16px;
+  pointer-events:none;
+}
+/* physical glass sheen — a soft diagonal reflection over the tube */
+.glass{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:
+    linear-gradient(128deg, rgba(220,235,255,.10) 0%, rgba(220,235,255,.02) 18%, transparent 34%),
+    radial-gradient(120% 90% at 50% 46%, transparent 60%, rgba(0,0,0,.55) 100%);
+  mix-blend-mode:screen;opacity:.7;
+}
+/* tube warm-up: a bright flash that flickers down to nothing as the
+   cathode heats — the half-second before a CRT trusts its own picture */
+.offswitch{
+  position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(120% 95% at 50% 48%, rgba(255,255,255,.92), rgba(210,255,225,.35) 45%, transparent 78%);
+  opacity:0;
+  animation:warmup 1.15s cubic-bezier(.16,.84,.34,1) both;
+}
+@keyframes warmup{
+  0%{opacity:.97}
+  8%{opacity:.1}
+  16%{opacity:.6}
+  26%{opacity:.05}
+  100%{opacity:0}
+}
+
+/* ---- Nameplate ---- */
+.plate{
+  margin-top:clamp(8px,1.4vh,16px);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:0 clamp(6px,1.4vw,20px);
+  font-size:clamp(9px,1.05vw,12px);
+  letter-spacing:.22em;
+  color:var(--ink-dim);
+  text-transform:uppercase;
+}
+.plate .brand{color:var(--ink)}
+.plate .model{color:var(--ink-dim)}
+.led{display:inline-flex;align-items:center;gap:.55em;color:var(--ink-dim)}
+.led i{
+  width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #ff8a80, var(--led) 60%, #7a0f0a 100%);
+  box-shadow:0 0 8px 1px rgba(255,59,48,.7), 0 0 2px rgba(255,59,48,.9);
+  animation:pulseLed 3.4s var(--ease) infinite;
+}
+@keyframes pulseLed{0%,100%{opacity:.85}50%{opacity:1}}
+
+/* ---- Hint + footer ---- */
+.hint{
+  margin:0;font-size:clamp(11px,1.15vw,13.5px);
+  color:var(--ink-dim);text-align:center;letter-spacing:.02em;
+  transition:opacity .6s var(--ease);
+}
+.hint b{color:var(--phosphor);font-weight:500}
+.hint.dim{opacity:.35}
+
+.credit{
+  margin:0;padding-bottom:max(.3rem, env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:.4rem;align-items:center;
+  text-align:center;
+}
+.credit p{margin:0}
+.credit-line{
+  display:flex;gap:1.1rem;flex-wrap:wrap;justify-content:center;
+  font-size:clamp(10px,1vw,12px);letter-spacing:.03em;color:var(--ink-dim);
+}
+.credit-sig{
+  max-width:46ch;
+  font-size:clamp(9px,.86vw,10.5px);letter-spacing:.02em;color:var(--ink-dim);
+}
+.credit a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(185,177,163,.3);padding-bottom:1px}
+.credit a:hover{color:var(--phosphor);border-color:var(--phosphor)}
+.credit-sig a{color:var(--ink-dim);border-bottom-color:rgba(185,177,163,.22)}
+.credit-sig a:hover{color:var(--phosphor);border-color:var(--phosphor)}
+
+/* Focus + a11y */
+.skip{position:fixed;left:-9999px;top:0}
+.skip:focus{left:1rem;top:1rem;z-index:20;background:#000;color:var(--phosphor);
+  padding:.5rem .8rem;border:1px solid var(--phosphor);border-radius:4px}
+#crt:focus-visible{outline:none}
+a:focus-visible{outline:2px solid var(--phosphor);outline-offset:3px;border-radius:2px}
+.machine:focus-within .screen{box-shadow:
+    inset 0 0 0 2px #05060a,
+    inset 0 0 24px 10px rgba(0,0,0,.9),
+    inset 0 0 90px 24px rgba(0,0,0,.85),
+    0 0 0 2px rgba(51,255,102,.25)}
+
+@media (max-width:560px){
+  .machine{width:min(98vw, calc((100dvh - 7rem) * 1.34))}
+  .bezel{border-radius:18px 18px 14px 14px}
+  .plate{letter-spacing:.14em}
+  .hint{max-width:34ch}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .led i{animation:none}
+  .offswitch{animation:none;opacity:0}
+  .bezel{transition:none}
+}

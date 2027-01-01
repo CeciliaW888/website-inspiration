@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink Echo 墨响: a landscape you unroll</title>
+<meta name="description" content="One continuous blue-and-green landscape on gold silk, painted by code. Unroll it, read the four poems, and add a boat, a pine or a flight of geese of your own.">
+<meta property="og:title" content="Ink Echo 墨响: a landscape you unroll">
+<meta property="og:description" content="A handscroll in azurite and malachite, painted by code as you unroll it.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#a5301f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cfb27a'/%3E%3Cpath d='M2 27Q9 6 14 15q5-14 16 12z' fill='%231f6a8f'/%3E%3Cpath d='M0 29q9-11 15-5t17 3v5H0z' fill='%233c8f77'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="room">
+  <div id="table">
+    <div id="scroll">
+      <canvas id="painting" aria-label="A continuous landscape of blue and green mountains, rivers, villages and boats on gold silk. Click to add to it."></canvas>
+      <div id="track">
+        <header class="cover">
+          <div class="slip"><h1 lang="zh">墨响</h1></div>
+          <div class="intro"><p class="en-title">Ink Echo</p><p>A landscape you unroll. Scroll, or pull the silk along by hand.</p><p>Touch the water, the hills or the sky, and something will settle there.</p></div>
+        </header>
+        <article class="verse" data-x="1830"><p lang="zh">青山不语<br>云自往来</p><p>The blue mountain keeps its counsel; only the mist troubles to answer.</p></article>
+        <article class="verse" data-x="3880"><p lang="zh">水本无形<br>鱼已忘水</p><p>Water was never a shape. The fish, long since, has forgotten the water it moves in.</p></article>
+        <article class="verse" data-x="5960"><p lang="zh">节节向天<br>空心受风</p><p>Joint over joint it climbs toward the sky, hollow, and lets the whole wind pass.</p></article>
+        <article class="verse" data-x="7900"><p lang="zh">落笔成山<br>提笔成天</p><p>Set the brush down and there is a mountain. Lift it, and there is sky.</p></article>
+        <section class="colophon" aria-labelledby="col-h">
+          <h2 id="col-h">Every owner leaves a mark</h2>
+          <p>For a thousand years, whoever kept a scroll like this one stamped a seal on it. It is yours now.</p>
+          <form id="sealform"><label for="name">Up to three characters</label><div><input id="name" maxlength="3" value="墨响" autocomplete="off" spellcheck="false"><button type="submit">Stamp it</button></div></form>
+          <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment. <a href="/guide/">How it is painted</a></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

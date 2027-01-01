@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Weaving Notes — How Aurora Loom Was Built</title>
+<meta name="description" content="Art-direction and engineering notes for Aurora Loom: the WebGL fragment-shader aurora, canvas starfield, SVG mountains, and the solar-wind interaction." />
+<meta property="og:title" content="The Weaving Notes — Aurora Loom" />
+<meta property="og:description" content="How the code-native aurora is woven: palette, type, shader craft, and performance." />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#05080f" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305080f'/%3E%3Cpath d='M4 22 C10 6 14 24 20 12 C24 4 27 20 28 14' stroke='%2354f0b0' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 25 C10 11 14 27 20 16 C24 9 27 23 28 18' stroke='%23a98bff' stroke-width='2' fill='none' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400;1,9..144,500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../style.css" />
+<style>
+  body { background:
+    radial-gradient(120% 80% at 50% -10%, #0a1428 0%, transparent 55%),
+    linear-gradient(180deg, #060a15, #05080f 60%, #04060d); }
+  .guide { max-width: 44rem; margin: 0 auto; padding: clamp(6rem,14vw,9rem) clamp(1.1rem,5vw,2rem) 5rem; position: relative; z-index: 10; }
+  .guide__back { display:inline-flex; align-items:center; gap:.5rem; text-decoration:none; color:var(--teal); font-size:var(--step--1); letter-spacing:.1em; text-transform:uppercase; margin-bottom:2.4rem; }
+  .guide__back:hover { color: var(--emerald); }
+  .guide h1 { font-family:var(--display); font-weight:300; font-size:var(--step-4); line-height:1; letter-spacing:-.03em; margin:0 0 1rem; }
+  .guide h1 em { font-style:italic; font-weight:400; background:linear-gradient(100deg,var(--emerald),var(--teal) 50%,var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .guide .lede { font-size:var(--step-1); color:var(--moon-dim); line-height:1.55; margin:0 0 3rem; }
+  .guide h2 { font-family:var(--display); font-weight:400; font-size:var(--step-2); letter-spacing:-.015em; margin:3rem 0 .8rem; line-height:1.1; }
+  .guide h3 { font-family:var(--ui); font-weight:600; font-size:var(--step-0); letter-spacing:.02em; color:var(--teal); margin:2rem 0 .5rem; }
+  .guide p { color:var(--moon-dim); margin:0 0 1.1rem; max-width:66ch; }
+  .guide strong { color:var(--moon); font-weight:500; }
+  .guide em.note { color:var(--sodium); font-style:normal; }
+  .swatches { display:flex; flex-wrap:wrap; gap:.6rem; margin:1.4rem 0 2rem; }
+  .sw { display:flex; align-items:center; gap:.5rem; font-size:var(--step--1); color:var(--moon-fade); border:1px solid var(--line); border-radius:100px; padding:.35rem .8rem .35rem .4rem; }
+  .sw i { width:18px; height:18px; border-radius:50%; display:inline-block; }
+  pre { background:linear-gradient(180deg,rgba(12,20,38,.6),rgba(6,10,20,.5)); border:1px solid var(--line); border-radius:14px; padding:1.2rem 1.3rem; overflow-x:auto; margin:1.2rem 0 1.8rem; font-family:"Space Grotesk",ui-monospace,monospace; font-size:.82rem; line-height:1.6; color:#cdd8f5; }
+  pre .c { color:var(--moon-fade); }
+  pre .k { color:var(--violet); }
+  pre .f { color:var(--emerald); }
+  pre .n { color:var(--sodium); }
+  .rule { height:1px; background:var(--line); border:0; margin:3rem 0; }
+  .guide figure.hr { text-align:center; color:var(--moon-fade); font-size:var(--step--1); margin:3rem 0; }
+  .guide__return { color:var(--emerald); text-decoration:none; transition:color .3s var(--ease); }
+  .guide__return:hover { color:var(--teal); }
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true" style="opacity:.5">
+  <div class="sky__wash"></div>
+</div>
+
+<article class="guide">
+  <a class="guide__back" href="/">← Back to the station</a>
+  <h1>The <em>Weaving</em> Notes</h1>
+  <p class="lede">
+    Aurora Loom is a fiction with a real sky. The station is invented; the light
+    overhead is not a video or an image but a fragment shader woven fresh sixty
+    times a second. These are the notes on how it was made — the art direction, the
+    shader craft, and where the seams are.
+  </p>
+
+  <h2>The concept</h2>
+  <p>
+    The brief asked for a Svalbard observatory that <strong>weaves</strong> the northern
+    lights — scientific romance in a polar night. I leaned into the loom metaphor
+    literally: the aurora is a <em class="note">warp of vertical threads</em>, the solar wind is
+    the <em class="note">weft</em> passing across it, and the reader is handed the throttle. Every
+    piece of copy, from the instrument names (Warp Ring, Shuttle Array) to the station
+    log, keeps that single metaphor load-bearing so the fiction feels lived-in rather
+    than decorative.
+  </p>
+
+  <h2>Palette &amp; type</h2>
+  <p>
+    The base is a near-black polar night, <strong>#05080f</strong>, so the aurora reads as
+    emitted light on screen (the aurora canvas uses <code>mix-blend-mode: screen</code>,
+    which needs a dark ground to glow). Accent colour is precious and spent only on
+    light: aurora emerald, ice teal, deep violet, and a single warm <strong>sodium</strong>
+    for station lamps — the one warm note in a cold world, used for timestamps and specs.
+    It also earns its place in the scene: a soft sodium glow sits low behind the ridge,
+    a screen-blended gantry lamp breathing on a thirteen-second cycle, so the warm accent
+    is a light on the ice and not merely ink.
+  </p>
+  <div class="swatches">
+    <span class="sw"><i style="background:#05080f;border:1px solid #2a3550"></i>polar #05080f</span>
+    <span class="sw"><i style="background:oklch(0.82 0.19 165)"></i>emerald</span>
+    <span class="sw"><i style="background:#58d6d0"></i>ice teal</span>
+    <span class="sw"><i style="background:#a98bff"></i>violet</span>
+    <span class="sw"><i style="background:#ffb26b"></i>sodium</span>
+    <span class="sw"><i style="background:#e6ecff"></i>moonlit text</span>
+  </div>
+  <p>
+    Text is <strong>never pure white</strong> — a moonlit blue-white (#e6ecff) keeps the whole
+    frame in one cold key. Type pairs <strong>Fraunces</strong> (display, soft optical sizes,
+    weights 300–500 for a romantic-scientific voice) with <strong>Space Grotesk</strong> for
+    UI, labels, and the wide letterspaced smallcaps on every instrument tag.
+  </p>
+
+  <h2>How the aurora works</h2>
+  <p>
+    It is a single full-screen triangle rendered in <strong>raw WebGL2</strong> — no library.
+    The fragment shader builds four layered curtains. For each curtain, value-noise
+    <strong>fbm</strong> sets the undulating foot-height of the ribbon; a vertical envelope
+    makes it bright at the foot and fade toward the crown; and a second, high-frequency
+    fbm carves the vertical ray striations that make an aurora look like <em class="note">combed
+    silk</em> rather than a gradient.
+  </p>
+  <pre><span class="c">// four curtains, back to front — the real inner loop, verbatim</span>
+<span class="k">for</span>(<span class="k">int</span> i=0;i&lt;LAYERS;i++){
+  <span class="k">float</span> fi = <span class="k">float</span>(i);
+  <span class="k">float</span> depth = fi / <span class="k">float</span>(LAYERS - 1);   <span class="c">// 0..1 near-&gt;far</span>
+
+  <span class="c">// horizontal coordinate for this curtain, drifting + bending</span>
+  <span class="k">float</span> drift = t * (0.10 + 0.05*fi);
+  <span class="k">float</span> x = uv.x * aspect + drift + bend * (0.5 + depth) * (uv.y);
+
+  <span class="c">// base height of the curtain foot, undulating</span>
+  <span class="k">float</span> base = 0.34 + 0.16*depth
+             + 0.13 * <span class="f">fbm</span>(vec2(x*1.4, t*0.6 + fi*3.0));
+  base += (<span class="f">fbm</span>(vec2(x*3.2 + t*1.4, t*0.5)) - 0.5) * (0.06 + 0.16*wind);
+
+  <span class="k">float</span> h = uv.y;
+  <span class="c">// curtain vertical envelope: bright at foot, fading toward crown</span>
+  <span class="k">float</span> top = base + 0.30 + 0.28*wind + 0.05*depth;
+  <span class="k">float</span> band = <span class="f">smoothstep</span>(base - 0.03, base + 0.02, h)
+             * (1.0 - <span class="f">smoothstep</span>(base + 0.04, top, h));
+
+  <span class="c">// vertical ray striations — sharper with wind</span>
+  <span class="k">float</span> rayFreq = 26.0 + 70.0*wind + 10.0*depth;
+  <span class="k">float</span> rays = <span class="f">fbm</span>(vec2(x*rayFreq, h*2.6 - t*(2.2 + 3.0*wind)));
+  rays = 0.35 + 0.9*rays;
+  band *= rays;
+
+  <span class="c">// slow luminous flicker along the curtain</span>
+  band *= 0.5 + 0.7*<span class="f">fbm</span>(vec2(x*2.2 - t*1.1, fi*5.0 + t*0.3));
+  band = <span class="f">max</span>(band, 0.0);
+  band = <span class="f">pow</span>(band, 1.35);
+
+  <span class="c">// colour: local height within the curtain shifts hue up the ribbon,
+  // plus a slow temporal breath so the whole sky cycles green-&gt;teal-&gt;violet</span>
+  <span class="k">float</span> localH = <span class="f">clamp</span>((h - base) / <span class="f">max</span>(top - base, 0.001), 0.0, 1.0);
+  <span class="k">float</span> hueDrift = 0.11 * <span class="f">sin</span>(t*0.12 + fi*1.3 + x*0.15);
+  vec3 lc = <span class="f">auroraColor</span>(<span class="f">clamp</span>(localH*0.7 + depth*0.25 + hueDrift, 0.0, 1.0), wind);
+
+  col += lc * band * (1.05 - 0.35*depth);
+}</pre>
+  <p>
+    Colour is chosen <em>along</em> each ribbon: emerald at the foot, teal in the middle,
+    violet at the crown — and the violet grows as the solar-wind throttle rises, so a
+    stormy sky genuinely shifts hotter. A slow temporal <em class="note">hue breath</em>
+    (<code>0.11·sin(t)</code>) drifts the whole sky between the three colours so it cycles
+    green→teal→violet and never truly settles. A soft Reinhard tonemap
+    (<code>col / (col + 0.85)</code>) keeps the highlights silky instead of clipping to
+    flat white. Below the ridgeline, a faint screen-blended wash lets the snowfield catch
+    the curtains’ colour, and a whisper of code-native feTurbulence grain sits over the whole
+    frame so nothing reads as flat vector.
+  </p>
+    <p>Past half throttle the green gives way altogether. A full storm is violet at the foot of the curtain, magenta through the body and crimson at the crown.</p>
+
+  <h3>Bending it with your hands</h3>
+  <p>
+    Three uniforms make it interactive. <code>u_mouse</code> shears every curtain
+    horizontally, and because the shear is multiplied by height, the curtains sway from a
+    fixed foot like real hanging cloth. <code>u_wind</code> (the slider) raises turbulence,
+    ray frequency, drift speed and violet content at once. <code>u_intensity</code> is
+    scroll-linked — it peaks as the Observation Deck section centres in the viewport, so
+    the sky visibly <em class="note">commits</em> as you arrive.
+  </p>
+  <pre><span class="c">// intensity peaks when the deck is centred in view</span>
+<span class="k">const</span> centre = rect.top + rect.height/2;
+<span class="k">const</span> dist = <span class="f">Math.abs</span>(centre - vh/2) / vh;
+<span class="k">const</span> nearDeck = <span class="f">Math.max</span>(0, 1 - dist);         <span class="c">// 0..1</span>
+<span class="k">const</span> eased = nearDeck * nearDeck * (3 - 2 * nearDeck); <span class="c">// smoothstep</span>
+state.intensityTarget = 0.38 + eased * 0.66 + scrolled * 0.08;</pre>
+
+  <h2>Stars, mountains, dials</h2>
+  <p>
+    The star field is a separate <strong>canvas 2D</strong> layer beneath the aurora. Star
+    count scales with viewport area; each star has a depth used for both radius and a
+    <strong>parallax</strong> drift on scroll, and a per-star sine phase for twinkle. A
+    scheduler spawns the occasional shooting star with a gradient tail. The mountains
+    are four <strong>SVG polygons</strong> with rising opacity and lifting fill — cheap,
+    crisp <em class="note">atmospheric perspective</em> that never rasterises.
+  </p>
+  <p>
+    The KP-index dials are hand-drawn SVG: a 270° arc via <code>pathLength="100"</code> and
+    <code>stroke-dashoffset</code>, ticks generated in JS, and a needle rotated by CSS
+    transform. All three read from the same wind value, so dragging the throttle moves the
+    dials and the whole sky in one gesture — the brief’s wow moment.
+  </p>
+  <pre><span class="c">// one arc, 75% of the circle, driven by a 0..1 fraction</span>
+e.fill.style.strokeDashoffset = <span class="k">String</span>(100 - frac * 75);
+<span class="c">// needle: -135° .. +135°</span>
+<span class="k">const</span> ang = -135 + frac * 270;
+e.needle.style.transform = <span class="n">`rotate(</span>${ang}<span class="n">deg)`</span>;</pre>
+
+  <h2>Performance</h2>
+  <p>
+    Everything shares <strong>one <code>requestAnimationFrame</code> loop</strong>. Device
+    pixel ratio is capped at 2 — and re-armed with a <code>matchMedia('(resolution: …dppx)')</code>
+    listener, since dragging the window to a display with a different pixel density changes
+    that ratio without ever firing a <code>resize</code> event; without the watcher both
+    canvases would quietly render at the wrong backing resolution until the user happened
+    to resize something. The aurora buffer itself renders at <strong>0.75×</strong> — the
+    shader is fill-rate bound and the noise hides the resample entirely. Uniforms are eased
+    with a frame-rate-independent smoother (<code>1 - 0.001^dt</code>) so motion stays silky
+    at any refresh rate. Scroll and pointer listeners are <code>passive</code>, and the only
+    layout read (<code>getBoundingClientRect</code> for the deck) is coalesced to once per
+    frame through the scroll handler, never read inside the loop itself. The loop halts
+    entirely on <code>document.hidden</code> — the sky is fixed and full-bleed under every
+    section, so tab visibility, not scroll position, is the only real “is anyone looking at
+    this” signal there is.
+  </p>
+  <p>
+    <strong>Reduced motion</strong> is a considered calm, not a broken page: time advances at
+    5% speed for a barely-breathing sky, shooting stars are suppressed, every reveal resolves
+    to its final state immediately, and — the part easy to half-do — the two effects that are
+    driven by the visitor’s own movement, not a timer, are frozen too. The pointer-bend target
+    stops updating rather than continuing to chase wherever the mouse last sat, and the
+    scroll-linked sky brightness holds at one steady value instead of still swelling as the
+    Observation Deck passes through view, since scroll-position-linked motion is exactly the
+    class of effect the preference exists to suppress. The setting itself is watched live
+    (<code>matchMedia(...).addEventListener('change', …)</code>), so flipping it mid-session —
+    an OS accessibility panel, not just a fresh load — takes effect on the very next frame.
+    Interactive elements that read as slim lines of type — the header links, the brand mark,
+    the scroll cue — carry an invisible hit-slop layer so their tap target clears 44px without
+    changing how thin and quiet they look. On touch surfaces, which report no hover capability,
+    the pointer-bend interaction would otherwise never fire at all; after a few idle seconds it
+    hands the same uniform to a slow autonomous drift instead, standing down the instant a real
+    touch-drag begins. And the star field’s particle count, which scales with viewport area, is
+    capped outright — a 4K or ultrawide display shouldn’t get thousands of twinkling circles
+    redrawn every frame just because the canvas is large.
+  </p>
+
+  <h2>What I’d push further</h2>
+  <p>
+    Three things. First, a true <strong>curl-noise flow field</strong> for the curtain drift
+    would give the corona that occasional folding, pleated motion real aurorae have. Second,
+    I’d let the <strong>reflected snow-wash</strong> — already present as a static gradient —
+    track the live shader colour in real time instead of approximating it. Third, the throttle could drive a subtle
+    <strong>audio</strong> layer — the Warp Ring’s “perfect A” — gated behind a click, so the
+    station hums when the field turns southward. Each is additive; the core weave already runs
+    the way it should.
+  </p>
+
+  <hr class="rule" />
+  <p class="credit" style="border:0;padding:0">
+    Designed &amp; built end-to-end by Claude (Fable&nbsp;5) — part of a 20-site autonomous
+    design experiment. <a href="/" class="guide__return">Return to Aurora Loom →</a>
+  </p>
+</article>
+
+</body>
+</html>

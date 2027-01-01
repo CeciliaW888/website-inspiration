@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Terra: an atlas of worlds nobody has visited</title>
+<meta name="description" content="Every seed prints a different planet: an engraved globe, named seas and summits, a live elevation section and a strip of paper gores to cut out." />
+<meta property="og:title" content="Terra: an atlas of worlds nobody has visited" />
+<meta property="og:description" content="Every seed prints a different planet, surveyed, named and ready to cut out." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#efe8d8" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23efe8d8'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23a9c6cc' stroke='%2322303a' stroke-width='1.6'/%3E%3Cpath d='M8 13q5-5 9-2t7-1M9 21q4-3 8 0t6-2' fill='none' stroke='%23b5502f' stroke-width='2.4'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<a class="skip" href="#controls">Skip to the survey controls</a>
+<main class="sheet">
+
+  <header class="head">
+    <p class="series">Terra</p>
+    <h1 id="name">&nbsp;</h1>
+    <p class="kind" id="kind">&nbsp;</p>
+  </header>
+
+  <section class="globe" aria-label="Engraved globe">
+    <canvas id="globe" tabindex="0" aria-label="The planet. Drag to turn it, or use the arrow keys."></canvas>
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button></div>
+  </section>
+
+  <aside class="notes">
+    <p class="survey" id="survey"></p>
+    <h2>Named features</h2>
+    <ol id="features"></ol>
+  </aside>
+
+  <aside class="facts">
+    <h2>Elevation</h2>
+    <ul id="legend"></ul>
+    <dl id="facts"></dl>
+    <form id="controls" autocomplete="off">
+      <button type="button" id="next" class="next">Survey another world</button>
+      <label for="seed">or ask for one by name</label>
+      <div class="ask"><input id="seed" maxlength="24" spellcheck="false" /><button type="submit">Go</button></div>
+      <button type="button" id="share" class="text">Copy a link to this world</button>
+    </form>
+  </aside>
+
+  <section class="section" aria-labelledby="sec-h">
+    <div class="section__head">
+      <h2 id="sec-h">Section along <output id="latout"></output></h2>
+      <p>Move the line to cut the planet somewhere else.</p>
+      <input id="lat" type="range" min="-80" max="80" step="1" value="12" aria-label="Latitude of the section" />
+    </div>
+    <svg id="profile" viewBox="0 0 1200 190" preserveAspectRatio="none" role="img" aria-label="Elevation profile around the planet"></svg>
+  </section>
+
+  <section class="gores" aria-labelledby="gore-h">
+    <canvas id="gores"></canvas>
+    <div class="gores__text">
+      <h2 id="gore-h">Twelve gores, to be cut out</h2>
+      <p>Printers made globes this way from 1507 on: the world peeled into tapering strips, pasted edge to edge over a ball. Cut on the ink line, damp the paper, and start from the equator.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Designed &amp; built end-to-end by Claude (Fable&nbsp;5) — part of a 20-site autonomous design experiment. <a href="/guide/">How the worlds are made</a></p>
+  </footer>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+/* ============================================================
+   GRAVITY — guide: calmer, editorial reuse of the site language
+   ============================================================ */
+
+.guide {
+  font-variation-settings: "MONO" 0, "CASL" 0.55, "wght" 430, "slnt" 0, "CRSV" 0.5;
+}
+
+.g-nav {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.85rem var(--gutter);
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.g-back {
+  font-variation-settings: "MONO" 1, "CASL" 0, "wght" 480;
+  font-size: 0.8rem; letter-spacing: 0.04em; color: var(--sub);
+  text-decoration: none; transition: color 0.2s var(--ease-out);
+}
+.g-back:hover { color: var(--accent-ink); }
+
+.g-wrap {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(2.4rem, 8vh, 6rem) var(--gutter) 4rem;
+}
+
+/* hero */
+.g-hero { border-bottom: 2px solid var(--fg); padding-bottom: clamp(1.6rem, 5vh, 3rem); margin-bottom: clamp(2rem, 6vh, 4rem); }
+.g-title {
+  font-variation-settings: "MONO" 0, "CASL" 0, "wght" 820, "slnt" 0;
+  font-size: clamp(2.8rem, 10vw, 5.4rem);
+  line-height: 0.92; letter-spacing: -0.035em;
+  margin: 0.5rem 0 0.8rem;
+  text-wrap: balance;
+}
+.g-title em {
+  font-variation-settings: "MONO" 0, "CASL" 1, "wght" 820, "slnt" -12;
+  font-style: normal; color: var(--accent-ink);
+}
+.g-standfirst {
+  font-variation-settings: "MONO" 0, "CASL" 0.7, "wght" 450, "slnt" 0;
+  font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+  line-height: 1.4; max-width: 40ch; color: var(--fg); margin: 0 0 2rem;
+  text-wrap: pretty;
+}
+.g-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem 1.4rem; margin: 0;
+}
+.g-facts div { border-top: 1px solid var(--line); padding-top: 0.6rem; }
+.g-facts dt {
+  font-variation-settings: "MONO" 1, "CASL" 0, "wght" 560;
+  font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent-ink); margin-bottom: 0.3rem;
+}
+.g-facts dd {
+  margin: 0; font-variation-settings: "MONO" 1, "CASL" 0, "wght" 440;
+  font-size: 0.86rem; letter-spacing: 0.01em;
+}
+
+/* sections */
+.g-sec { margin: clamp(2.4rem, 7vh, 4.5rem) 0; }
+.g-sec h2 {
+  font-variation-settings: "MONO" 0, "CASL" 0, "wght" 720, "slnt" 0;
+  font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+  line-height: 1; letter-spacing: -0.02em; margin: 0 0 1.2rem;
+  text-wrap: balance;
+}
+.g-sec h3 {
+  font-variation-settings: "MONO" 0, "CASL" 0.2, "wght" 640, "slnt" 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  line-height: 1.1; letter-spacing: -0.01em; margin: 2rem 0 0.7rem;
+  color: var(--accent-ink);
+}
+.g-sec p {
+  margin: 0 0 1.1rem; max-width: 68ch;
+  font-size: clamp(1rem, 1.7vw, 1.12rem); line-height: 1.62;
+}
+.g-sec p em {
+  font-variation-settings: "MONO" 0, "CASL" 1, "wght" 520, "slnt" -6;
+  font-style: normal;
+}
+.g-sec strong {
+  font-variation-settings: "MONO" 0, "CASL" 0.4, "wght" 660;
+}
+
+/* swatch chips */
+.sw {
+  display: inline-block; width: 0.85em; height: 0.85em; border-radius: 2px;
+  background: var(--c); border: 1px solid var(--line-strong);
+  vertical-align: -0.08em; margin: 0 0.15em 0 0.1em;
+}
+
+/* code blocks */
+.g-sec pre {
+  background: color-mix(in oklab, var(--fg) 6%, transparent);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 1.1rem 1.2rem;
+  margin: 1rem 0 1.6rem;
+  overflow-x: auto;
+}
+.g-sec pre code {
+  background: none; padding: 0; border-radius: 0;
+  font-variation-settings: "MONO" 1, "CASL" 0, "wght" 460;
+  font-size: 0.82rem; line-height: 1.6;
+  color: var(--fg); white-space: pre;
+}
+
+.g-list { margin: 0; padding: 0; list-style: none; max-width: 68ch; }
+.g-list li {
+  border-top: 1px solid var(--line); padding: 0.9rem 0 0.9rem 1.4rem;
+  position: relative; font-size: clamp(1rem, 1.7vw, 1.1rem); line-height: 1.55;
+}
+.g-list li::before {
+  content: "→"; position: absolute; left: 0; top: 0.9rem;
+  color: var(--accent-ink); font-variation-settings: "MONO" 1, "wght" 600;
+}
+
+.g-return { margin-top: 2rem; }
+.g-return a {
+  font-variation-settings: "MONO" 1, "CASL" 0, "wght" 560;
+  font-size: 0.9rem; letter-spacing: 0.02em; color: var(--accent-ink);
+  text-decoration: none; border-bottom: 2px solid transparent;
+  transition: border-color 0.2s var(--ease-out);
+}
+.g-return a:hover { border-color: var(--accent); }
+
+.guide .foot { text-align: center; }

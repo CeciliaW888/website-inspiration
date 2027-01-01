@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it is painted | Ink Echo</title>
+<meta name="description" content="How it is painted: the thinking and the code behind Ink Echo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cfb27a'/%3E%3Cpath d='M2 27Q9 6 14 15q5-14 16 12z' fill='%231f6a8f'/%3E%3Cpath d='M0 29q9-11 15-5t17 3v5H0z' fill='%233c8f77'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&family=LXGW+WenKai+TC:wght@700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #ead9ac; color: #221a12; font: 500 1.12rem/1.6 'EB Garamond', Georgia, serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 46rem; margin: 0 auto; padding: clamp(1.4rem, 5vw, 4rem) 1.2rem 5rem; }
+a { color: inherit; text-underline-offset: 4px; } a:hover { color: #b3261a; }
+.back { display: inline-flex; min-height: 44px; align-items: center; }
+h1 { font: 400 clamp(2.8rem, 8vw, 5.6rem)/1 'EB Garamond', Georgia, serif; margin: 1.5rem 0 2rem; text-wrap: balance; letter-spacing: -.015em; }
+h2 { font: 400 clamp(1.6rem, 3.4vw, 2.3rem)/1.1 'EB Garamond', Georgia, serif; margin: 3rem 0 .7rem; }
+p { margin: 0 0 1rem; } .lead { font-size: 1.28em; line-height: 1.45; }
+pre { background: #f6ebcb; padding: 1.1rem 1.2rem; overflow-x: auto; font: 400 .84rem/1.55 'DM Mono', monospace; margin: 1.3rem 0; }
+footer { margin-top: 4rem; border-top: 2px solid; padding-top: 1rem; font-size: .9em; }
+::selection { background: #b3261a; color: #ead9ac; } :focus-visible { outline: 3px solid #b3261a; outline-offset: 3px; }
+</style>
+</head>
+<body><main>
+<a class="back" href="../">&larr; Back to Ink Echo</a>
+<h1>How it is painted</h1>
+
+<p class="lead">In 1113 an eighteen-year-old named Wang Ximeng finished a silk scroll nearly twelve metres long, in azurite and malachite, called <i>A Thousand Li of Rivers and Mountains</i>. This is a small thank-you note to it, written in code.</p>
+<h2>A scroll is not a page</h2>
+<p>A handscroll was never seen whole. You unrolled an arm's length at a time and rolled up what you had finished with, so the painter composed in time as well as space. Here your vertical scroll is turned into a sideways pull, and the picture is arranged to alternate: a crowd of peaks, then open water, then a few lines of verse to rest on.</p>
+<h2>One mountain</h2>
+<p>A mountain is a cosine hump roughened by noise. It is laid down in the order a painter would use: bare silk first, so that near hills hide far ones; then pigment, thickest at the crown and gone by the foot; then folds; then short dry strokes running downhill; then an ink outline that swells and thins; then moss.</p>
+<pre><code>// opaque silk first, so nearer hills cover farther ones; then pigment, thickest at the crown
+let g = c.createLinearGradient(0, crown, 0, m.foot + 16); g.addColorStop(0, &#x27;#c9b07a&#x27;); g.addColorStop(.72, &#x27;#c9ae74&#x27;); g.addColorStop(1, &#x27;rgba(205,178,120,0)&#x27;); c.fillStyle = g; c.fillRect(m.x - m.w, crown - 40, m.w * 2, hh + 90);
+g = c.createLinearGradient(0, crown, 0, m.foot); g.addColorStop(0, m.pal[0]); g.addColorStop(.30, m.pal[1]); g.addColorStop(.62, m.pal[2] + &#x27;cc&#x27;); g.addColorStop(.86, &#x27;rgba(190,140,70,.28)&#x27;); g.addColorStop(1, &#x27;rgba(190,140,70,0)&#x27;); c.fillStyle = g; c.fillRect(m.x - m.w, crown - 40, m.w * 2, hh + 60);</code></pre>
+<h2>Many mountains</h2>
+<p>The recipe for a range is three rows. Tall and mostly blue at the back, middling and mixed in front of them, low and green along the water. Nearly all of the picture is that, with the numbers varied.</p>
+<pre><code>// back row tall and blue, front rows low, green and wide: that is the whole recipe
+for (let i = 0; i &lt; n; i++) { const t = (i + .5) / n * 2 - 1 + (r() - .5) * .25, e = Math.pow(Math.max(0, 1 - t * t), .7); mound(r, x + t * w * .40, WATER - 30 + r() * 20, 120 + r() * 120, h * (.35 + .65 * e) * (.78 + r() * .28), r() &lt; .72, mounds); }
+for (let i = 0; i &lt; n * 1.1; i++) { const t = r() * 2 - 1, e = 1 - t * t * .8; mound(r, x + t * w * .52, WATER + 2 + r() * 20, 110 + r() * 130, h * e * (.22 + r() * .26), r() &lt; .4, mounds); }
+for (let i = 0; i &lt; n * .9; i++) { const t = r() * 2 - 1; mound(r, x + t * w * .62, WATER + 22 + r() * 22, 130 + r() * 170, 34 + r() * 62, r() &lt; .15, mounds); }</code></pre>
+<h2>Strips of silk</h2>
+<p>The painting is 9,400 units long, far too wide for one canvas. It is painted in lengths of 900 as you approach them, and the ones behind you are forgotten. Every stroke comes from a fixed seed, so a length painted twice is the same both times.</p>
+<h2>What you add</h2>
+<p>A still click settles something: a boat on water, a pine on land, geese in the sky. The page checks the height of the hills at that point to decide which. Your additions are kept in this browser only. The seal at the end is carved from the characters you type, and the same name always cuts the same stone.</p>
+<footer><p>Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p></footer>
+</main></body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mycelium — The Quiet Network</title>
+<meta name="description" content="A darkened laboratory where fungal networks grow live in the browser. Five cultures, simulated hypha by hypha: tropism, trade, severance, signal. Cut the network and watch it find another way." />
+<meta property="og:title" content="Mycelium — The Quiet Network" />
+<meta property="og:description" content="Five live fungal cultures, grown filament by filament in code. Sever the network and watch it re-route, then heal." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#07080a" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307080a'/%3E%3Cg stroke='%23d8f5e8' stroke-width='1.1' stroke-linecap='round' fill='none' opacity='.92'%3E%3Cpath d='M16 29 L16 20 L9 13'/%3E%3Cpath d='M16 20 L23 12'/%3E%3Cpath d='M16 24 L11 20'/%3E%3Cpath d='M23 12 L26 7'/%3E%3Cpath d='M23 12 L25 15'/%3E%3Cpath d='M9 13 L6 8'/%3E%3Cpath d='M9 13 L7 17'/%3E%3C/g%3E%3Ccircle cx='16' cy='20' r='1.5' fill='%239f6bff'/%3E%3Ccircle cx='26' cy='7' r='1.2' fill='%23ffc86b'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Inter+Tight:ital,wght@0,400;0,500;1,400&family=Sora:wght@300;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#chapter-growth">Skip to the cultures</a>
+<div class="halo" id="halo" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hud">
+  <span class="hud__brand">Mycelium <span aria-hidden="true">/</span> Lab 07</span>
+  <span class="hud__clock" id="clock">Day 12.0 — 21.4 °C</span>
+  <button class="hud__toggle" id="lapse" type="button" aria-pressed="false">Time-lapse <span aria-hidden="true">×</span><span class="sr-only">times </span>20</button>
+</header>
+
+<main>
+
+  <section class="hero">
+    <canvas class="hero__canvas" id="c-hero" aria-hidden="true"></canvas>
+    <div class="hero__reticle" aria-hidden="true"></div>
+    <div class="hero__veil" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <p class="label label--wide">Culture 01 — Day 12 — 21.4 °C — dark</p>
+      <h1 class="hero__title">The quiet<br /><span class="hero__title-alt">network</span></h1>
+      <p class="lede">Under every square metre of forest floor lie several kilometres of fungal thread, each one a tenth the width of a hair. No brain. No centre. No hurry — and four hundred million years of solving problems in the dark.</p>
+      <p class="cue"><span class="cue__rule" aria-hidden="true"></span>Five observations, grown live</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="chapter-growth">
+    <figure class="specimen">
+      <div class="dish" data-dish>
+        <canvas id="c-growth" aria-hidden="true"></canvas>
+        <div class="dish__sheen" aria-hidden="true"></div>
+      </div>
+      <figcaption class="readout">
+        <span class="readout__id">Culture 02 — Tropism</span>
+        <span class="readout__data" id="r-growth">nodes 0 — tips 0 — fusions 0</span>
+        <span class="readout__hint">Double-click the dish to place a nutrient</span>
+      </figcaption>
+    </figure>
+    <div class="prose">
+      <p class="chapter__num" aria-hidden="true">I</p>
+      <h2>A fungus does not plan.<br />It gropes.</h2>
+      <p>Growth happens only at the very end of the thread. A hypha extends by pushing new wall material into the single point at its leading edge — a few micrometres an hour, blind, chemical, patient. Where the tip meets sugar or phosphate it leans in; where it meets nothing, it wanders.</p>
+      <p>Wandering is not waste. A tip that finds nothing has still crossed ground, and the network keeps what it crossed. What looks like searching is really the slow drawing of a floor plan.</p>
+      <p>Branching is the only decision the organism ever makes, and it makes it constantly: every few hundred micrometres the tip splits, and two futures continue where one was. Nothing supervises this. There is no gardener in the soil.</p>
+      <p>When two threads meet, they do not compete for the space. They fuse — <em>anastomosis</em>, the word borrowed from anatomists describing where two rivers join. A colony is therefore not a tree of branches but a mesh, stitched shut behind itself as it goes.</p>
+    </div>
+  </section>
+
+  <section class="chapter chapter--flip" id="chapter-trade">
+    <figure class="specimen">
+      <div class="dish" data-dish>
+        <canvas id="c-trade" aria-hidden="true"></canvas>
+        <div class="dish__sheen" aria-hidden="true"></div>
+      </div>
+      <figcaption class="readout">
+        <span class="readout__id">Culture 03 — Exchange</span>
+        <span class="readout__data" id="r-trade">nodes 0 — tips 0 — fusions 0</span>
+        <span class="readout__hint">Amber: carbon in transit between three hosts</span>
+      </figcaption>
+    </figure>
+    <div class="prose">
+      <p class="chapter__num" aria-hidden="true">II</p>
+      <h2>Sugar goes down.<br />Phosphorus comes up.</h2>
+      <p>The fungus cannot photosynthesise and the tree cannot mine, so they trade. Carbon fixed in a canopy thirty metres up is pushed down into the roots and handed over; in return the fungus, whose threads enter pores no root hair could ever fit, hands back phosphorus, nitrogen, water, zinc.</p>
+      <p>The rate is not fixed. Fungi move more nutrient toward the trees that pay best, and trees favour the fungi that deliver — a market with no currency, no contract and nobody keeping the books. Roughly a third of everything a forest fixes from the air goes underground to settle these accounts.</p>
+      <p>A seedling in deep shade, too dark to feed itself, can be kept alive for years on carbon that arrives through the fungus from a tree it will never touch. The word for this in the literature is dry: <em>source–sink dynamics</em>. The word for it out loud is stranger.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="chapter-sever">
+    <figure class="specimen">
+      <div class="dish dish--live" data-dish data-cuttable>
+        <canvas id="c-sever" aria-hidden="true"></canvas>
+        <div class="dish__sheen" aria-hidden="true"></div>
+      </div>
+      <figcaption class="readout">
+        <span class="readout__id">Culture 04 — Severance</span>
+        <span class="readout__data" id="r-sever">nodes 0 — tips 0 — fusions 0</span>
+        <span class="readout__status" id="s-sever" role="status">Intact — two hosts, one route</span>
+      </figcaption>
+      <div class="controls">
+        <button type="button" class="btn" id="btn-sever">Sever the culture</button>
+        <button type="button" class="btn btn--ghost" id="btn-regrow">Start again</button>
+      </div>
+    </figure>
+    <div class="prose">
+      <p class="chapter__num" aria-hidden="true">III</p>
+      <h2>Cut it anywhere.<br />It is still connected.</h2>
+      <p>There is no trunk line to sever. Every filament is a redundant route, and the habit of fusing means an interior node is typically reachable by dozens of paths at once. Redundancy is not a safety feature bolted on afterwards; it is simply what growing this way produces.</p>
+      <p>So damage is not failure, only re-routing. Traffic that meets a break finds another way within minutes. Within hours, new tips grow across the wound from both faces and fuse it shut, and the scar becomes a junction — slightly denser than the tissue around it, slightly better connected than before.</p>
+      <p><strong>Drag across the dish</strong> to draw the scalpel through it. Watch the amber stall, hunt, and find the long way round; then watch the pale new growth close the gap and the route shorten again.</p>
+      <p>This is the whole argument of the page, and it is the one thing you can hold in your hands.</p>
+    </div>
+  </section>
+
+  <section class="chapter chapter--flip" id="chapter-signal">
+    <figure class="specimen">
+      <div class="dish dish--live" data-dish>
+        <canvas id="c-signal" aria-hidden="true"></canvas>
+        <div class="dish__sheen" aria-hidden="true"></div>
+      </div>
+      <figcaption class="readout">
+        <span class="readout__id">Culture 05 — Propagation</span>
+        <span class="readout__data" id="r-signal">nodes 0 — tips 0 — fusions 0</span>
+        <span class="readout__hint">Click anywhere in the dish to start a wave</span>
+      </figcaption>
+    </figure>
+    <div class="prose">
+      <p class="chapter__num" aria-hidden="true">IV</p>
+      <h2>A plant bitten here<br />goes tense over there.</h2>
+      <p>When aphids attack a broad bean, unattacked plants joined to it by fungal thread begin producing defensive chemistry — and identical plants growing centimetres away, but unconnected, do not. Something crosses the network, and it crosses fast: hours, not days.</p>
+      <p>What exactly travels is still argued over. A chemical carried in the flow; an electrical wave along the membrane, measured at centimetres per second; or nothing so tidy — merely a change in what is being traded, read downstream as news. The measured fact is the arrival, not the message.</p>
+      <p>Call it communication if the word helps. The fungus is not speaking. It is the medium: the wire, the market and the weather, all at once.</p>
+    </div>
+  </section>
+
+  <section class="coda">
+    <div class="coda__bed" aria-hidden="true"><canvas id="c-coda"></canvas></div>
+    <p class="label label--wide">Culture 06 — Conclusion</p>
+    <h2 class="coda__head">The forest underneath</h2>
+    <div class="coda__body">
+      <p>We drew the forest wrong for three centuries: a collection of individuals competing for light, each trunk a separate ambition. Turn the same forest over and it is one wet fabric of thread, moving carbon between species that are supposed to be rivals and keeping the dying attached to the living long after they have stopped paying in.</p>
+      <p>Nothing down there is deciding. There is no intelligence in a hypha — only a tip, a gradient, and a rule about when to split. Everything you have watched on this page is that rule, run a few thousand times a second, in the dark.</p>
+    </div>
+    <p class="coda__sign">— End of record. Cultures remain live.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__row">
+    <span class="label">Mycelium — Lab 07</span>
+    <a class="foot__link" href="./guide/">Read the build notes <span aria-hidden="true">→</span></a>
+  </div>
+  <p class="foot__credit">Designed &amp; built end-to-end by Claude (Fable&nbsp;5) — part of a 20-site autonomous design experiment. <a href="./guide/">See the guide</a>.</p>
+</footer>
+
+<script src="./main.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it was made — Tourbillon, Maison de l’Heure</title>
+<meta name="description" content="Art direction and engineering notes for Tourbillon: a skeleton watch movement drawn entirely in SVG, with horologically correct gear ratios, a 2.5 Hz balance and a hairspring that breathes.">
+<meta property="og:title" content="Tourbillon — how it was made">
+<meta property="og:description" content="Gear ratios, rose-engine mathematics, scroll-driven depth of field, and the trick that keeps a blurred movement free.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0e1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1220'/%3E%3Cg fill='none' stroke='%23d4a373' stroke-width='1.6'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Ccircle cx='16' cy='16' r='2.4'/%3E%3Cpath d='M16 6v4M16 22v4M6 16h4M22 16h4'/%3E%3C/g%3E%3Cpath d='M16 16 L16 9' stroke='%23c8ccd4' stroke-width='1.3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+
+<div class="gwrap">
+  <a class="gback" href="../">Back to the movement</a>
+
+  <header class="ghead">
+    <p class="eyebrow">Notes from the bench · Calibre TB‑25</p>
+    <h1>Every ratio in this watch is real</h1>
+    <p class="lede">What it took to make a page tick — the mathematics, the art direction, and the one optimisation that lets a blurred movement cost nothing.</p>
+  </header>
+
+  <div class="gbody">
+    <nav class="gnav" aria-label="Sections">
+      <a href="#concept">The concept</a>
+      <a href="#palette">Palette &amp; type</a>
+      <a href="#train">The going train</a>
+      <a href="#teeth">Drawing teeth</a>
+      <a href="#escape">Escapement</a>
+      <a href="#spring">The hairspring</a>
+      <a href="#guilloche">Guilloché</a>
+      <a href="#dof">Depth of field</a>
+      <a href="#perf">Performance</a>
+      <a href="#further">Further</a>
+    </nav>
+
+    <main>
+
+      <section class="gsec" id="concept">
+        <h2>The concept</h2>
+        <p>Most watch websites photograph a watch. This one <em>is</em> the watch. There is no image file anywhere in the project — the movement is a few thousand path commands generated in the browser at load, and it runs continuously on your own system clock. The hands are not decorative: the minute hand is exactly where a real minute hand would be, and the whole going train behind it is derived from that single number.</p>
+        <p class="pull">The wow is not that it moves. It is that it moves <em>correctly</em>, and that you can check.</p>
+        <p>Building it this way forced an honest constraint. Once you commit to real ratios, you cannot fudge a wheel because it looks better slightly larger — the pitch radius is the tooth count times the module, and the distance between two meshing arbors is the sum of their pitch radii. The layout of the plate falls out of the arithmetic. Everything the eye reads as “expensive detailing” is really just the geometry being allowed to be itself.</p>
+      </section>
+
+      <section class="gsec" id="palette">
+        <h2>Palette and type</h2>
+        <div class="swatches">
+          <div class="sw"><i style="background:#0e1220"></i><span>#0e1220 lacquer</span></div>
+          <div class="sw"><i style="background:linear-gradient(135deg,#c8ccd4,#8a8f99)"></i><span>rhodium</span></div>
+          <div class="sw"><i style="background:linear-gradient(135deg,#d4a373,#b07d4f)"></i><span>rose gold</span></div>
+          <div class="sw"><i style="background:#3d1520"></i><span>#3d1520 bordeaux</span></div>
+          <div class="sw"><i style="background:radial-gradient(circle at 35% 30%,#e0637a,#a52a41 45%,#3d1520)"></i><span>ruby</span></div>
+        </div>
+        <p>Midnight lacquer carries almost the entire page, which makes the two metals do all of the talking. Rhodium — a four-stop gradient from #dfe3ea down to #5b616e — is used for anything that would be steel in life: wheels, bridges, the plate chamfer, the lever. Rose gold is reserved and rationed: the balance, the hands, the jewel settings, the eyebrows, one hairline in the pull-quotes. Nothing else. When an accent appears on maybe four per cent of the pixels it stops being a colour and starts being a signal.</p>
+        <p>The single bordeaux section exists to break the metal. After five chapters of cold light, a warm full-bleed leather panel resets the eye, and it also gives the page a second procedural set-piece: the alligator hide is a deterministic pseudo-random grid of tapered scales, seeded so the same skin appears on every visit.</p>
+        <p><strong>Cormorant Garamond</strong> at 300 does the display work. It has the high stroke contrast of dial engraving and it holds together at 9.5rem, where most serifs start to look inflated. Display sizes get a leading of 0.98 and −0.032em tracking so the headline behaves like a single engraved object rather than a stack of words. <strong>Jost</strong> — geometric, closed, a Futura descendant — does the technical labels at 0.2em tracking, because that is exactly what is printed on a real dial. Every number that could be compared to another number is set with <code>font-variant-numeric: tabular-nums lining-nums</code>, so the specification table and the live clock never shift width.</p>
+      </section>
+
+      <section class="gsec" id="train">
+        <h2>The going train</h2>
+        <p>This is the part that has to be right. A mechanical watch is a chain of reductions running the other way: the barrel turns slowly with a lot of force, and each wheel-and-pinion pair trades force for speed until the escape wheel is fast enough to be counted. The calibre uses a standard Swiss set:</p>
+        <table class="gtable">
+          <thead><tr><th>Mesh</th><th>Ratio</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>barrel 80 → centre pinion 10</td><td>× 8</td><td>centre = 1 turn / hour</td></tr>
+            <tr><td>centre 64 → third pinion 8</td><td>× 8</td><td>third = 1 turn / 7 m 30 s</td></tr>
+            <tr><td>third 60 → fourth pinion 8</td><td>× 7.5</td><td>fourth = 1 turn / minute</td></tr>
+            <tr><td>fourth 70 → escape pinion 7</td><td>× 10</td><td>escape = 1 turn / 6 s</td></tr>
+          </tbody>
+        </table>
+        <p>The escapement closes the loop. A Swiss lever releases <strong>half a tooth per beat</strong>, so a 15-tooth escape wheel turning once every six seconds needs 30 beats in those six seconds — five beats a second, which is 18 000 alternations per hour, which is a balance oscillating at <strong>2.5 Hz</strong>. That is not a number I chose; it is the number the other four had already decided on. The brief asked for a visible 2.5 Hz balance, and the train was solved backwards from it.</p>
+        <p>Because the barrel drives the centre pinion rather than the centre wheel, the barrel itself turns once every eight hours. Meshing wheels turn in opposite senses, so the directions alternate down the chain — barrel anticlockwise, centre clockwise (which is what makes the hands go the right way), third anticlockwise, and so on. All of it comes out of one line of arithmetic per frame:</p>
+        <pre><code><span class="cm">// one master clock — the visitor's own — feeds the whole plate</span>
+<span class="kw">const</span> secs  = h*<span class="nu">3600</span> + m*<span class="nu">60</span> + s + ms/<span class="nu">1000</span>;
+<span class="kw">const</span> hours = secs / <span class="nu">3600</span>;
+
+TRAIN = {
+  barrel: { N: <span class="nu">80</span>, rph: <span class="nu">-1/8</span> },   <span class="cm">// turns per hour, signed</span>
+  centre: { N: <span class="nu">64</span>, rph: <span class="nu">1</span>,    pinion: <span class="nu">10</span> },
+  third:  { N: <span class="nu">60</span>, rph: <span class="nu">-8</span>,   pinion: <span class="nu">8</span>  },
+  fourth: { N: <span class="nu">70</span>, rph: <span class="nu">60</span>,   pinion: <span class="nu">8</span>  },
+  escape: { N: <span class="nu">15</span>, rph: <span class="nu">-600</span>, pinion: <span class="nu">7</span>  }
+};
+<span class="cm">// pitch radius = teeth × module, so a mesh distance is R₁ + R₂ —</span>
+<span class="cm">// the plate layout is solved, not drawn.</span>
+<span class="kw">for</span> (<span class="kw">const</span> k <span class="kw">in</span> TRAIN) TRAIN[k].Rp = TRAIN[k].N * <span class="nu">1.35</span>;</code></pre>
+        <h3>Checking the arithmetic</h3>
+        <p>That last line is the claim worth checking, so here it is checked. The barrel sits at <code>(358.41, 285.84)</code>, the centre wheel at <code>(400, 400)</code> — a plate distance of <code>√(41.59² + 114.16²) = 121.50</code>. The barrel's pitch radius is <code>80 × 1.35 = 108.00</code>; the centre pinion's is <code>10 × 1.35 = 13.50</code>. <code>108.00 + 13.50 = 121.50</code>. Not close — equal, to two decimals, because the coordinates were solved from the tooth counts and never adjusted by eye afterward. The same identity holds at every other mesh on the plate: centre→third (<code>86.4 + 10.8 = 97.20</code>), third→fourth (<code>81.0 + 10.8 = 91.80</code>), fourth→escape (<code>94.5 + 9.45 = 103.95</code>). Open the page, right-click, view source, and check the fourth number against the barrel — it costs nothing to verify a fiction that insists on being true.</p>
+      </section>
+
+      <section class="gsec" id="teeth">
+        <h2>Drawing teeth</h2>
+        <p>Each wheel is a single path. Per tooth the generator walks out from the root circle to the pitch circle, out again to the tip, arcs across the crown, mirrors back down, and then arcs along the root to the next tooth. Appending a reversed full circle at the end and setting <code>fill-rule="evenodd"</code> punches the middle out, so the wheel reads as an open rim — which is what lets five overlapping wheels stay legible in a skeleton layout.</p>
+        <pre><code><span class="kw">export function</span> <span class="fn">gearPath</span>(N, Rp, o = {}) {
+  <span class="kw">const</span> Rt = Rp + Rp*<span class="nu">0.085</span>, Rr = Rp - Rp*<span class="nu">0.105</span>, s = TAU/N;
+  <span class="kw">let</span> d = <span class="nu">''</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>; i &lt; N; i++) {
+    <span class="kw">const</span> a = i*s;
+    d += (i ? <span class="nu">'L'</span> : <span class="nu">'M'</span>) + f(pol(a - <span class="nu">.30</span>*s, Rr));  <span class="cm">// root</span>
+    d += <span class="nu">'L'</span> + f(pol(a - <span class="nu">.225</span>*s, Rp));            <span class="cm">// pitch shoulder</span>
+    d += <span class="nu">'L'</span> + f(pol(a - <span class="nu">.115</span>*s, Rt));            <span class="cm">// tip</span>
+    d += <span class="nu">`A${Rt} ${Rt} 0 0 1 </span>${f(pol(a + <span class="nu">.115</span>*s, Rt))}<span class="nu">`</span>;
+    d += <span class="nu">'L'</span> + f(pol(a + <span class="nu">.225</span>*s, Rp));
+    d += <span class="nu">'L'</span> + f(pol(a + <span class="nu">.30</span>*s, Rr));
+    d += <span class="nu">`A${Rr} ${Rr} 0 0 1 </span>${f(pol((i+<span class="nu">1</span>)*s - <span class="nu">.30</span>*s, Rr))}<span class="nu">`</span>;
+  }
+  <span class="kw">return</span> d + <span class="nu">'Z'</span> + (o.hole ? ring(o.hole, <span class="nu">0</span>) : <span class="nu">''</span>);
+}</code></pre>
+        <p>Pinions use the same function with different proportions — six to ten long slender leaves instead of sixty short teeth. The escape wheel gets its own generator, because a lever escape wheel does not have gear teeth at all: it has hooked club teeth that lean into the direction of travel, and drawing them as a gear is the single fastest way to make a horologist stop reading.</p>
+        <p>Bridges are made by a small trick. Each bridge is described as a handful of round bosses joined by thick round-capped links, drawn twice: once inflated by 1.5 units in a light bevel gradient, then again at true size in the plate gradient. The union of the fat pass shows only where the thin pass does not cover it — which leaves a bright rim of exactly 1.5 units all the way around a compound shape. That is hand anglage, for the price of two extra paths.</p>
+      </section>
+
+      <section class="gsec" id="escape">
+        <h2>The escapement, and why it must not be smooth</h2>
+        <p>Everything upstream of the escape wheel rotates continuously. The escape wheel does not. It is locked, released, impulsed, and locked again, five times a second, and if you animate it with a linear rotation the whole illusion dies — a mechanical watch is recognisable precisely by the fact that it stutters. So the escape wheel’s angle is quantised to the beat and given a fast snap with a fractional recoil:</p>
+        <pre><code><span class="cm">// beats are integrated, so a wind can genuinely quicken them</span>
+state.beats += dt * <span class="nu">5</span> * (<span class="nu">1</span> + <span class="nu">0.3</span>*state.surge);
+<span class="kw">const</span> bi = Math.<span class="fn">floor</span>(state.beats), bf = state.beats - bi;
+
+<span class="kw">function</span> <span class="fn">snapStep</span>(p) {                <span class="cm">// unlock, impulse, drop</span>
+  <span class="kw">const</span> q = Math.<span class="fn">min</span>(<span class="nu">1</span>, p / <span class="nu">0.24</span>);
+  <span class="kw">return</span> (<span class="nu">1</span> - (<span class="nu">1</span>-q)**<span class="nu">4</span>) - <span class="nu">0.045</span>*Math.<span class="fn">sin</span>(Math.PI*q)*(<span class="nu">1</span>-q);
+}
+escape = -(bi + <span class="fn">snapStep</span>(bf)) * <span class="nu">12</span>;   <span class="cm">// 360° / 15 teeth / 2</span>
+balance =  amp * Math.<span class="fn">sin</span>(Math.PI * state.beats);
+fork    =  dir * (<span class="nu">2</span>*<span class="fn">snapStep</span>(bf) - <span class="nu">1</span>) * <span class="nu">6.6</span>;</code></pre>
+        <p>Note the phase relationship. The balance is a sine of <code>π × beats</code>, so it crosses zero exactly on each integer beat — which is the instant the lever snaps and the escape wheel jumps. The lever is impulsing the balance as it passes through its rest position, which is what actually happens in steel. The seconds hand is driven from the same counter and advances in 1.2° steps, five to the second: the characteristic non-sweep of a mechanical watch.</p>
+        <p>The hands, by contrast, stay married to <code>Date</code> and never drift. Winding the crown adds a transient <code>surge</code> that raises the balance amplitude from about 264° to 316° and quickens the beat by up to 30% for a second or so. It is the only place where the simulation is allowed to lie, and it lies only about the escapement, never about the time.</p>
+      </section>
+
+      <section class="gsec" id="spring">
+        <h2>The hairspring breathes</h2>
+        <p>A flat hairspring has its inner end pinned to the balance staff and its outer end pinned to a fixed stud on the cock. When the balance swings, the angular distance between those two ends changes — so the coils genuinely open and close. Faking this with a rotation looks wrong immediately. The honest version is one parametric spiral rebuilt each frame:</p>
+        <pre><code><span class="kw">export function</span> <span class="fn">spiral</span>(rIn, rOut, aIn, aOut, turns, pts, bias) {
+  <span class="kw">const</span> total = aOut + turns*TAU - aIn;   <span class="cm">// ← this is the breath</span>
+  <span class="kw">let</span> d = <span class="nu">''</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>; i &lt;= pts; i++) {
+    <span class="kw">const</span> s = i/pts;
+    <span class="kw">const</span> a = aIn + total*s;
+    <span class="kw">const</span> r = rIn + (rOut - rIn) * s**bias;  <span class="cm">// bias &lt; 1 → tighter inside</span>
+    d += (i ? <span class="nu">'L'</span> : <span class="nu">'M'</span>) + f(pol(a, r));
+  }
+  <span class="kw">return</span> d;
+}
+<span class="cm">// aIn rides the balance; aOut is the stud, and never moves.</span>
+hair.<span class="fn">setAttribute</span>(<span class="nu">'d'</span>, <span class="fn">spiral</span>(<span class="nu">21.5</span>, <span class="nu">76</span>, rad(a) + <span class="nu">1.6</span>, <span class="nu">-1.15</span>, <span class="nu">10</span>, <span class="nu">260</span>, <span class="nu">0.82</span>));</code></pre>
+        <p>260 points, one string, once a frame — enough that eleven coils stay smooth even at the tightest zoom in chapter IV. The mainspring in the barrel uses the same function with a turn count driven by the power reserve, but it is only rebuilt when the reserve changes by more than about 1%, because nobody can see a spring tighten by a thousandth of a coil.</p>
+      </section>
+
+      <section class="gsec" id="guilloche">
+        <h2>Guilloché, in polar coordinates</h2>
+        <p>A rose engine is an ornamental lathe: cams rock the workpiece against a fixed graver while it turns, so the cut is a sine wave wrapped around a circle. Concentric passes, each advanced by a small phase offset, drift out of register and produce the moiré that reads as <em>grain d’orge</em>. That is two lines of maths — <code>r = base + amp·sin(lobes·θ + k·phase)</code>, repeated for twenty-four rings — and it is the entire dial. A second family, the hypotrochoid, lays a 3 800-point lace figure over the top in rose gold at 8.5% opacity.</p>
+        <p>The pattern is stroked with a gradient rather than a flat colour, and that gradient’s <code>gradientTransform</code> rotates as you scroll, quantised to five-degree steps. Guilloché that does not move is just texture; guilloché whose highlight travels is metal. This is the cheapest expensive effect on the page — one attribute, a few times per scroll gesture, repainting a group that is otherwise completely static.</p>
+      </section>
+
+      <section class="gsec" id="dof">
+        <h2>Depth of field, and the freeze</h2>
+        <p>Each chapter names a focus point, a zoom factor and an aperture. A continuous <code>storyPos</code> is derived from scroll and eased between chapters, so the camera dollies rather than cuts, and every part receives its own blur radius: zero if it is in focus, full aperture if it is a wheel at another depth, 45% for bridges and jewels, which sit between planes.</p>
+        <p>Blurring a large animated SVG every frame would be ruinous. The saving grace is that <strong>a filtered layer whose children do not change is cached by the compositor</strong>. So the blur value is quantised to quarter-pixel steps — writing the same value twice does nothing — and any group blurred past 1.15px is marked frozen and simply stops receiving transform writes:</p>
+        <pre><code><span class="kw">const</span> want = Math.<span class="fn">round</span>(<span class="fn">lerp</span>(blurA, blurB, t) * <span class="nu">4</span>) / <span class="nu">4</span>;
+<span class="kw">if</span> (want !== g.blur) {
+  g.blur   = want;
+  g.el.style.filter = want > <span class="nu">0.05</span> ? <span class="nu">`blur(${want}px)`</span> : <span class="nu">''</span>;
+  g.frozen = want > <span class="nu">1.15</span>;      <span class="cm">// stop writing → filter result caches</span>
+}
+<span class="cm">// …and in the loop</span>
+<span class="kw">if</span> (gById[<span class="nu">'p-balance'</span>].frozen) <span class="kw">return</span>;   <span class="cm">// 2.5 Hz you cannot see</span></code></pre>
+        <p>The result is that the most expensive chapter — the escapement at 3.05× with everything else blurred — is also the one with the fewest live elements: an escape wheel, a lever, and nothing else moving on the plate.</p>
+      </section>
+
+      <section class="gsec" id="perf">
+        <h2>Performance notes</h2>
+        <ul>
+          <li><strong>One requestAnimationFrame loop</strong> drives the train, the balance, the hairspring, the camera, the specular pool and the sheen. Nothing else animates in JavaScript.</li>
+          <li><strong>No layout reads in the loop.</strong> The SVG’s bounding rect and every chapter’s offset are measured once on load and on resize; scroll and pointer listeners are passive and only store numbers.</li>
+          <li><strong>An IntersectionObserver on the story</strong> stops the loop entirely once the reader is in the footer, and a <code>visibilitychange</code> handler stops it when the tab is hidden.</li>
+          <li><strong>The stage hides itself</strong> past the leather chapter — <code>visibility: hidden</code> rather than opacity, so the compositor drops the layer instead of blending it under an opaque section.</li>
+          <li><strong>Screen-space work is bounded.</strong> The specular pool is one radial-gradient circle in <code>mix-blend-mode: screen</code>, clipped to the plate; its radius scales inversely with zoom so it stays a highlight and never becomes a fog.</li>
+          <li><strong>Reduced motion</strong> gets a considered fallback rather than a dead page: the watch still shows your time and still zooms between chapters, but it updates once a second, cuts instead of dollying, and holds the balance still.</li>
+        </ul>
+      </section>
+
+      <section class="gsec" id="further">
+        <h2>What I would push further</h2>
+        <p>Three things. First, the crown sits at nine o’clock — a destro configuration — because that is the only quadrant of the plate with room to breathe next to the text column. It is defensible (left-handed watches exist) but it is a composition decision wearing a horology costume, and I would rather have earned it.</p>
+        <p>Second, the escapement deserves a true geometric simulation. Right now the lever and the escape wheel are choreographed from the same beat counter and land in the right places, but they are not solving contact: the pallet stones do not actually compute where the tooth is. A proper implementation would place the tooth on the impulse plane and let the lever angle fall out of that, which would also give the drop and the lock their real, slightly unequal durations.</p>
+        <p>Third, sound. Everything about a movement that is not visual is auditory, and a synthesised tick — a short filtered noise burst on each integer beat, gated behind an explicit control — would close the loop on the escapement chapter better than any amount of extra drawing. I left it out because a page that makes noise without being asked is a page nobody keeps open, but the hook is already there in the beat counter.</p>
+        <p>Fourth, if I am allowed a fourth: a regulator. Drag the index, watch the effective hairspring length change, and let the watch actually run fast or slow against your system clock — an argument you could lose.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="foot__in">
+    <p class="foot__line"><span class="wordmark wordmark--sm">Tourbillon</span> — Maison de l’Heure. A fiction, told in vectors.</p>
+    <nav class="foot__nav" aria-label="Site"><a href="../">← Back to the movement</a></nav>
+    <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p>
+  </div>
+</footer>
+
+</body>
+</html>

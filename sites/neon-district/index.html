@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Neon District — a living city built from DOM</title>
+<meta name="description" content="A dense night-market city block rendered entirely in CSS 3D transforms. No canvas, no WebGL, no images — just transformed cuboids, neon flicker, a looping train and rain. Drag to orbit, scroll to descend." />
+<meta property="og:title" content="Neon District — a living city built from DOM" />
+<meta property="og:description" content="An isometric blade-runner diorama made only of HTML elements and CSS transforms. View source is the punchline." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#0a0e1a" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0e1a'/%3E%3Crect x='7' y='12' width='6' height='14' fill='%23ff2d78'/%3E%3Crect x='15' y='7' width='6' height='19' fill='%2319e3ff'/%3E%3Crect x='23' y='16' width='4' height='10' fill='%23ffb300'/%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="scroll-track">
+  <div class="stage" id="stage">
+    <div class="skyline-haze" aria-hidden="true"></div>
+
+    <div class="camera">
+      <div class="world" id="world" role="group"
+           aria-label="An isometric night-market city block built entirely from HTML elements: twelve neon-lit tower blocks, a train looping on a raised rail, and rain. Six of the towers are individually focusable and describe a market stall.">
+        <div class="ground"></div>
+        <div class="avenue"></div>
+        <!-- buildings, rail and train are injected here as real DOM -->
+      </div>
+    </div>
+
+    <!-- screen-space weather -->
+    <div class="rain" aria-hidden="true"></div>
+    <div class="rain b" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- fixed heads-up display -->
+<div class="hud" aria-hidden="false">
+  <div class="topbar">
+    <div class="brand">
+      <p class="eyebrow"><span lang="ja">夜市</span> · District 07</p>
+      <h1>Neon District<span class="jp" lang="ja">眠らない街区</span></h1>
+      <p class="lede-full">A single city block that never sleeps — every tower, every flickering
+        tube, the train and the rain, built with nothing but HTML elements and
+        CSS 3D transforms. Drag to walk the perimeter; scroll to fall from the
+        rooftops down into the alley.</p>
+      <p class="lede-brief">Every tower, tube and train — built from nothing but HTML and CSS. Drag to orbit, scroll to descend.</p>
+    </div>
+    <div class="badge" title="No canvas, no WebGL, no images, no SVG scenery.">
+      <span class="dot"></span>
+      <span><b>0</b> canvas · <b>0</b> images · <b id="domcount">—</b> DOM parts</span>
+    </div>
+  </div>
+
+  <div class="bottombar">
+    <div class="hint">
+      <span class="drag-hint"><kbd>drag</kbd> orbit the block</span>
+      <span><kbd>scroll</kbd> descend to street level</span>
+      <span><kbd>tab</kbd> to a tower, or hover / tap it, for its stall</span>
+    </div>
+    <div class="scrollcue">
+      <a class="guide-link" href="/guide/">Read the build notes →</a>
+      <div class="track" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+
+<div class="fog" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- footer, revealed at the end of the scroll track -->
+<footer class="colophon">
+  <p class="lede">Every window you saw light up is a <span style="color:var(--cyan)">&lt;div&gt;</span>. View source is the whole joke.</p>
+  <p class="credit">
+    Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site
+    autonomous design experiment. <a href="/guide/">Read the guide →</a>
+  </p>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>

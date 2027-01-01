@@ -1,0 +1,116 @@
+/* The guide — the same house, with the working lights on. */
+
+body { background: var(--velvet); }
+body::before {
+  background:
+    radial-gradient(110% 55% at 50% -18%, rgba(74, 20, 32, .42), transparent 62%),
+    linear-gradient(180deg, #100b09, #0d0a08 55%, #0a0706);
+}
+
+.g-bar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 1.2rem;
+  padding: .9rem var(--gut);
+  background: linear-gradient(180deg, rgba(10, 7, 6, .96), rgba(10, 7, 6, .74) 70%, rgba(10, 7, 6, 0));
+  backdrop-filter: blur(3px);
+}
+.g-bar .monogram { color: var(--gold); width: 34px; display: block; }
+.g-bar a.back {
+  margin-left: auto;
+  font-size: var(--t-label); text-transform: uppercase; letter-spacing: .22em;
+  font-weight: 600; color: var(--gold); text-decoration: none;
+}
+.g-bar a.back:hover { color: var(--gold-light); }
+
+.g-wrap {
+  max-width: 78ch; margin: 0 auto;
+  padding: clamp(3rem, 9vh, 6rem) var(--gut) clamp(4rem, 10vh, 7rem);
+}
+
+.g-head { display: grid; gap: 1rem; justify-items: start; margin-bottom: clamp(2.5rem, 6vh, 4rem); }
+.g-head h1 {
+  font-family: Limelight, Georgia, serif;
+  font-size: clamp(2.1rem, 6.4vw, 4rem);
+  line-height: 1.0; letter-spacing: -.008em;
+  color: var(--champagne);
+  margin: .2rem 0 0;
+}
+.g-head .standfirst {
+  font-style: italic; font-weight: 300;
+  font-size: clamp(1.1rem, .7rem + .7vw, 1.42rem);
+  line-height: 1.5; color: var(--champagne-d);
+  max-width: 56ch; margin: 0;
+}
+.g-fan { width: 100%; max-width: 340px; color: var(--gold); opacity: .65; }
+
+.g-wrap h2 {
+  font-family: Limelight, Georgia, serif;
+  font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+  line-height: 1.1; letter-spacing: -.004em;
+  color: var(--champagne);
+  margin: clamp(2.6rem, 7vh, 4rem) 0 .2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(138, 109, 47, .3);
+}
+.g-wrap h3 {
+  font-size: var(--t-label); text-transform: uppercase; letter-spacing: .24em;
+  font-weight: 600; color: var(--gold);
+  margin: 2rem 0 .3rem;
+}
+.g-wrap p { max-width: 68ch; color: var(--champagne-d); margin: .9rem 0; }
+.g-wrap p strong { color: var(--champagne); font-weight: 600; }
+.g-wrap em { color: var(--champagne); }
+.g-wrap a { color: var(--gold); text-underline-offset: .3em; text-decoration-color: var(--gold-dark); }
+.g-wrap a:hover { color: var(--gold-light); }
+
+.g-wrap ul { max-width: 68ch; padding-left: 1.1rem; color: var(--champagne-d); }
+.g-wrap li { margin: .45rem 0; }
+.g-wrap li::marker { color: var(--gold-dark); }
+
+.swatches { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.4rem 0 .4rem; padding: 0; list-style: none; }
+.swatches li { display: grid; gap: .45rem; margin: 0; }
+.swatches i {
+  display: block; width: clamp(64px, 14vw, 104px); height: 46px;
+  border: 1px solid rgba(138, 109, 47, .45);
+}
+.swatches span {
+  font-size: .64rem; text-transform: uppercase; letter-spacing: .16em;
+  font-weight: 600; color: var(--gold-dark); font-style: normal;
+}
+
+pre {
+  margin: 1.2rem 0 1.6rem;
+  padding: clamp(.9rem, 2vw, 1.4rem) clamp(1rem, 2.4vw, 1.6rem);
+  background: linear-gradient(180deg, rgba(74, 20, 32, .22), rgba(13, 10, 8, .6));
+  border: 1px solid rgba(138, 109, 47, .34);
+  border-left-width: 2px;
+  overflow-x: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: clamp(.74rem, .62rem + .28vw, .86rem);
+  line-height: 1.7;
+  color: rgba(239, 227, 194, .82);
+  -webkit-overflow-scrolling: touch;
+}
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .84em;
+  color: var(--gold-light);
+  background: rgba(74, 20, 32, .3);
+  padding: .1em .38em;
+  border: 1px solid rgba(138, 109, 47, .22);
+}
+pre code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
+pre b { color: var(--gold-light); font-weight: 400; }
+pre i { color: rgba(201, 164, 74, .58); font-style: normal; }
+
+.caption {
+  font-size: .84rem; font-style: italic; color: rgba(239, 227, 194, .48);
+  margin: -.9rem 0 1.6rem !important;
+}
+
+.g-foot {
+  border-top: 1px solid rgba(138, 109, 47, .3);
+  margin-top: clamp(3rem, 8vh, 5rem); padding-top: 2rem;
+  display: grid; gap: .8rem;
+}
+.g-foot .credit { margin: 0; }

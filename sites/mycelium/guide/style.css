@@ -1,0 +1,131 @@
+/* Guide — same lab, lights up a little, layout calmer. */
+
+body {
+  background:
+    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(159, 107, 255, 0.09), transparent 65%),
+    var(--void);
+  padding-bottom: 0;
+}
+
+.g-wrap {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 7rem var(--gutter) 0;
+}
+
+.g-back {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--mono); font-size: 0.6875rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--chrome-dim); text-decoration: none;
+  transition: color 240ms var(--ease-out), gap 240ms var(--ease-out);
+}
+.g-back:hover { color: var(--hyphae); gap: 0.9rem; }
+
+.g-head {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: end;
+  padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2.5rem, 6vw, 4rem);
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 900px) { .g-head { grid-template-columns: 1fr auto; } }
+
+.g-title {
+  font-family: var(--sans); font-weight: 600;
+  font-size: clamp(2.4rem, 1.2rem + 5vw, 5rem);
+  line-height: 0.98; letter-spacing: -0.032em;
+  color: #eff9f4; margin: 1.2rem 0 0;
+}
+.g-title em {
+  /* Sora has no italic master — match the main page's hand-tuned oblique
+     rather than leaving this to the browser's faux-italic synthesis */
+  font-weight: 300;
+  font-style: normal;
+  font-synthesis: none;
+  display: inline-block;
+  transform: skewX(-9deg);
+  transform-origin: 0 100%;
+  color: var(--hyphae);
+}
+
+.g-mark { width: clamp(84px, 12vw, 132px); height: auto; opacity: 0.85; }
+
+.g-lede {
+  font-family: var(--sans); font-weight: 300;
+  font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.45rem);
+  line-height: 1.46; letter-spacing: -0.01em;
+  color: #b9c4cc; max-width: 52ch;
+  margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+}
+
+.g-body {
+  max-width: 68ch;
+  margin: 0;
+  padding: clamp(3rem, 8vw, 6rem) 0 clamp(4rem, 9vw, 7rem);
+}
+.g-body > * + * { margin-top: 1.2em; }
+.g-body p { margin: 0; }
+
+.g-body h2 {
+  font-family: var(--sans); font-weight: 600;
+  font-size: clamp(1.4rem, 1.05rem + 1.3vw, 2.1rem);
+  line-height: 1.1; letter-spacing: -0.024em;
+  color: #eaf6f0;
+  margin-top: 3.2em; margin-bottom: 0.2em;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--rule);
+}
+.g-body h3 {
+  font-family: var(--mono); font-weight: 400;
+  font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--uv);
+  margin-top: 2.4em; margin-bottom: -0.4em;
+}
+.g-body ul { margin: 0; padding-left: 1.1rem; }
+.g-body li { margin-bottom: 0.5em; }
+.g-body li::marker { color: var(--uv); }
+
+.g-body a { color: var(--hyphae); text-underline-offset: 3px; }
+
+.g-note {
+  font-family: var(--mono);
+  font-size: 0.78rem; line-height: 1.8; letter-spacing: 0.02em;
+  color: var(--chrome-dim);
+  border-left: 1px solid rgba(159, 107, 255, 0.45);
+  padding: 0.2rem 0 0.2rem 1.1rem;
+}
+
+pre {
+  margin: 1.6em 0;
+  padding: 1.15rem 1.25rem;
+  overflow-x: auto;
+  background: linear-gradient(180deg, #0b0e11, #08090b);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 0 60px -30px rgba(159, 107, 255, 0.6);
+}
+pre code {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  line-height: 1.85;
+  color: #b6c6c0;
+  letter-spacing: 0.005em;
+  white-space: pre;
+}
+pre .k { color: var(--uv); }
+pre .s { color: var(--amber); }
+pre .c { color: rgba(154, 163, 173, 0.5); font-style: italic; }
+pre .f { color: var(--hyphae); }
+
+.g-cap {
+  font-family: var(--mono); font-size: 0.6875rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--chrome-dim);
+  margin-top: -0.9em;
+}
+
+.g-foot {
+  border-top: 1px solid var(--rule);
+  padding: clamp(2.5rem, 6vw, 4rem) 0 clamp(3.5rem, 8vw, 5rem);
+}

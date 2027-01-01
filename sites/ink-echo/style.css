@@ -1,0 +1,36 @@
+/* INK ECHO: a handscroll on a lacquer table. Mineral blue, mineral green, gold silk. */
+:root { --lacquer: #a5301f; --silk: #d3b981; --indigo: #17304f; --ink: #221a12; --cinnabar: #b3261a; --cn: 'LXGW WenKai TC', 'Kaiti SC', serif; --en: 'EB Garamond', Georgia, serif; --h: 76vh; }
+@supports (height: 1svh) { :root { --h: 76svh; } }
+* { box-sizing: border-box; }
+html { background: var(--lacquer); }
+body { margin: 0; color: var(--ink); font: 400 1.15rem/1.5 var(--en); -webkit-font-smoothing: antialiased; }
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--cinnabar); outline-offset: 3px; }
+::selection { background: var(--cinnabar); color: #fff3d8; }
+#table { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; align-items: center; background: radial-gradient(90% 120% at 40% 20%, #b83a26, #8b2416); }
+/* the mount: brocade above and below, gold hairline where it meets the silk */
+#scroll { position: relative; height: calc(var(--h) + 9vh); padding: 4.5vh 0; background-color: var(--indigo);
+  background-image: radial-gradient(circle at 50% 50%, #c9a24a 0 1.5px, transparent 2px), radial-gradient(circle at 0 0, transparent 9px, #2a4a72 9.5px 11px, transparent 11.5px), radial-gradient(circle at 100% 100%, transparent 9px, #2a4a72 9.5px 11px, transparent 11.5px);
+  background-size: 26px 26px; box-shadow: 0 26px 50px #3a0c05aa, 0 4px 8px #3a0c0588; cursor: grab; touch-action: pan-y; user-select: none; }
+#scroll.held { cursor: grabbing; }
+#painting { position: absolute; top: 4.5vh; left: 0; width: 100vw; height: var(--h); border-block: 3px solid #c9a24a; }
+#track { position: absolute; top: 4.5vh; left: 0; height: var(--h); will-change: transform; pointer-events: none; }
+#track a, #track button, #track input, #track p { pointer-events: auto; }
+.cover { position: absolute; left: 0; top: -4.5vh; width: 37vw; min-width: 30rem; height: calc(var(--h) + 9vh); display: flex; gap: 2.6rem; align-items: center; padding-left: clamp(1.4rem, 4vw, 4.5rem); color: #f0dfb4;
+  background: linear-gradient(90deg, #0d1e35 0, #17304f00 6%, #17304f00 95%, #0d1e35aa), var(--indigo); background-blend-mode: normal; box-shadow: 10px 0 24px #0007; border-right: 3px solid #c9a24a; }
+.slip { background: #ead9ac; color: var(--ink); padding: 1.6rem .9rem; align-self: flex-start; margin-top: 8vh; border: 1px solid var(--ink); outline: 5px solid #ead9ac; box-shadow: 0 2px 14px #0008; }
+h1 { writing-mode: vertical-rl; font: 700 clamp(5rem, 15vh, 9rem)/1 var(--cn); letter-spacing: .05em; }
+.intro { display: grid; gap: .9rem; max-width: 17rem; font-size: 1.25rem; line-height: 1.4; } .en-title { font-style: italic; font-size: 2.6rem; line-height: 1; }
+.verse { position: absolute; top: 7%; display: flex; flex-direction: column; gap: 1rem; width: 15.5rem; align-items: flex-start; }
+.verse p:first-child { writing-mode: vertical-rl; font: 400 clamp(1.9rem, 5vh, 3rem)/1.35 var(--cn); letter-spacing: .1em; }
+.verse p + p { font-style: italic; line-height: 1.35; }
+.colophon { position: absolute; right: 0; top: 0; width: min(38rem, 100vw); height: 100%; background: #ead9ac; border-left: 3px solid #c9a24a; padding: clamp(1.4rem, 7vh, 4.5rem) clamp(1.4rem, 4vw, 3.5rem); display: flex; flex-direction: column; gap: 1.1rem; }
+h2 { font: 400 clamp(2rem, 5.4vh, 3.1rem)/1.05 var(--en); text-wrap: balance; }
+form { display: grid; gap: .4rem; margin-top: .6rem; } form div { display: flex; }
+input { width: 9rem; min-height: 52px; font: 700 1.6rem/1 var(--cn); padding: 0 .8rem; border: 1px solid var(--ink); background: #fff6dc; color: var(--ink); }
+button { min-height: 52px; padding: 0 1.4rem; border: 0; background: var(--cinnabar); color: #fff3d8; font: 400 1.25rem/1 var(--en); cursor: pointer; } button:hover { background: var(--ink); }
+.credit { margin-top: auto; font-size: 1rem; line-height: 1.4; } a { color: inherit; }
+.stamp { position: absolute; width: clamp(84px, 15vh, 130px); mix-blend-mode: multiply; animation: thunk .28s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes thunk { from { transform: scale(1.7) rotate(4deg); opacity: 0; } }
+@media (max-width: 640px) { .cover { width: 92vw; min-width: 0; gap: 1.2rem; } .intro { font-size: 1.1rem; } .en-title { font-size: 2rem; } .verse { width: 12.5rem; font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }

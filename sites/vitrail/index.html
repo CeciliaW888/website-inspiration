@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vitrail — A Generative Stained-Glass Atelier</title>
+<meta name="description" content="A gothic atelier that builds rose windows out of code: n-fold Voronoi glass, transmitted light you can drag with the sun, and a colored light pool that falls onto the stone floor." />
+<meta property="og:title" content="Vitrail — Generative Stained-Glass Atelier" />
+<meta property="og:description" content="Procedural rose windows in SVG. Drag the sun; watch the light fall into the room." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#14110c" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314110c'/%3E%3Cg transform='translate(16 16)'%3E%3Ccircle r='12' fill='none' stroke='%233a3733' stroke-width='2'/%3E%3Cpath d='M0 -11 A11 11 0 0 1 9.5 -5.5 L0 0Z' fill='%231e3d8f'/%3E%3Cpath d='M9.5 -5.5 A11 11 0 0 1 9.5 5.5 L0 0Z' fill='%23d8891c'/%3E%3Cpath d='M9.5 5.5 A11 11 0 0 1 0 11 L0 0Z' fill='%23a31033'/%3E%3Cpath d='M0 11 A11 11 0 0 1 -9.5 5.5 L0 0Z' fill='%231f5c3d'/%3E%3Cpath d='M-9.5 5.5 A11 11 0 0 1 -9.5 -5.5 L0 0Z' fill='%23582a72'/%3E%3Cpath d='M-9.5 -5.5 A11 11 0 0 1 0 -11 L0 0Z' fill='%23d8891c'/%3E%3Ccircle r='2.4' fill='%23caa14a'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<a class="skip" href="#atelier">Skip to the atelier</a>
+
+<!-- shared paint servers (jewel gradients) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs-glass"></defs></svg>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26">
+        <g transform="translate(16 16)">
+          <circle r="13" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="0" y1="-13" x2="0" y2="13" stroke="currentColor" stroke-width="1"/>
+          <line x1="-13" y1="0" x2="13" y2="0" stroke="currentColor" stroke-width="1"/>
+          <line x1="-9" y1="-9" x2="9" y2="9" stroke="currentColor" stroke-width="1"/>
+          <line x1="9" y1="-9" x2="-9" y2="9" stroke="currentColor" stroke-width="1"/>
+          <circle r="3" fill="currentColor"/>
+        </g>
+      </svg>
+    </span>
+    <span class="brand__type">Vitrail</span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#atelier">Atelier</a>
+    <a href="#bench">Bench</a>
+    <a href="#gallery">Gallery</a>
+    <a href="/guide/">Guide</a>
+  </nav>
+  <span class="topbar__meta" aria-hidden="true">Œuvre № XXV · in glass &amp; lead</span>
+</header>
+
+<main id="top">
+
+  <!-- ============ ATELIER (the live window) ============ -->
+  <section id="atelier" class="atelier" aria-label="The stained-glass atelier">
+    <div class="atelier__intro">
+      <p class="eyebrow">The Atelier of Transmitted Light</p>
+      <h1 class="display">
+        Windows are<br><em>drawn in light,</em><br>not in glass.
+      </h1>
+      <p class="lede">
+        Every rose here is grown from a seed of numbers — fractured into panes,
+        leaded in near-black, and lit from behind by a sun you can move with your hand.
+        <span class="cue">Drag the light across the window.</span>
+      </p>
+    </div>
+
+    <div class="stage">
+      <div class="window" id="window">
+        <canvas id="lightfield" class="window__light" aria-hidden="true"></canvas>
+        <svg id="glass" class="window__glass" viewBox="-500 -500 1000 1000" role="img"
+             aria-label="A generated stained-glass rose window, lit from behind."></svg>
+        <svg id="frame" class="window__frame" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+        <button id="sun" class="sun" aria-label="Sun position — drag, or use arrow keys, to move the light">
+          <span class="sun__core"></span>
+        </button>
+      </div>
+
+      <div class="floorplane" aria-hidden="true">
+        <div id="floor" class="floor">
+          <svg id="pool-wash" class="floor__pool floor__pool--wash" viewBox="-500 -500 1000 1000"></svg>
+          <svg id="pool" class="floor__pool floor__pool--core" viewBox="-500 -500 1000 1000"></svg>
+        </div>
+      </div>
+
+      <figcaption class="plate">
+        <span class="plate__no">№</span>
+        <span id="plate-name" class="plate__name">Aurelian Rose</span>
+        <span id="plate-label" class="plate__label"></span>
+      </figcaption>
+    </div>
+  </section>
+
+  <!-- ============ COLOPHON / INTRO PROSE ============ -->
+  <section class="prose" aria-label="On the craft">
+    <p class="prose__body">
+      <span class="dropcap">L</span>ight is the only pigment a glazier truly owns. The glass is
+      merely a way of holding it still — cobalt to slow the morning, ruby to keep the last hour
+      of the day. In this workshop the panes are cut by an algorithm rather than a diamond wheel,
+      yet the old grammar survives intact: a wheel of symmetry, a skeleton of stone, seams of lead
+      drawn dark so the colour can burn brighter for the boundary. Turn the sun behind the window
+      and the whole rose breathes — pane by pane it wakes, and its colours spill across the floor
+      as though the wall had briefly forgotten it was solid.
+    </p>
+  </section>
+
+  <!-- ============ BENCH (generator controls) ============ -->
+  <section id="bench" class="bench" aria-label="The glazier’s bench">
+    <div class="bench__head">
+      <p class="eyebrow">The Glazier’s Bench</p>
+      <h2 class="display display--sm">Cut your own rose.</h2>
+      <p class="bench__note">
+        The window above is live. Change the symmetry, the density of the fracture, or the palette,
+        and it re-assembles itself from its own splinters.
+      </p>
+    </div>
+    <div class="bench__controls">
+      <div class="control">
+        <label for="sym">Symmetry <span id="sym-val" class="control__val">12-fold</span></label>
+        <input id="sym" type="range" min="6" max="16" step="1" value="12" />
+        <span class="control__hint">Petals around the wheel</span>
+      </div>
+      <div class="control">
+        <label for="cpx">Fracture <span id="cpx-val" class="control__val">55%</span></label>
+        <input id="cpx" type="range" min="20" max="100" step="1" value="55" />
+        <span class="control__hint">How finely each wedge is broken</span>
+      </div>
+      <div class="control">
+        <label for="pal">Palette <span id="pal-val" class="control__val">Cathedral Blue</span></label>
+        <select id="pal">
+          <option value="cathedral">Cathedral Blue</option>
+          <option value="martyr">Martyr’s Fire</option>
+          <option value="hortus">Hortus</option>
+          <option value="compline">Compline</option>
+          <option value="jewel">Full Jewel</option>
+        </select>
+        <span class="control__hint">The chord of jewels</span>
+      </div>
+      <button id="refracture" class="refracture" type="button">
+        <span>Refracture</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-14.8l-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section id="gallery" class="gallery" aria-label="Gallery of curated windows">
+    <div class="gallery__head">
+      <p class="eyebrow">The Cartoons</p>
+      <h2 class="display display--sm">Six windows from the pattern-book.</h2>
+      <p class="gallery__note">Each was designed at the bench, then set aside. Choose one and it will be
+        installed in the atelier above, lit and turning under the moving sun.</p>
+    </div>
+    <div id="gallery-grid" class="gallery__grid"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__rose" aria-hidden="true">
+    <svg viewBox="0 0 40 40" width="34" height="34"><g transform="translate(20 20)"><circle r="17" fill="none" stroke="currentColor" stroke-width="1"/><circle r="9" fill="none" stroke="currentColor" stroke-width="1"/><circle r="2" fill="currentColor"/></g></svg>
+  </div>
+  <p class="foot__line">Vitrail — glass, lead &amp; transmitted light, generated on the page.</p>
+  <p class="foot__credit">
+    <a href="/guide/">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</a>
+  </p>
+</footer>
+
+<script src="./main.js" defer></script>
+</body>
+</html>

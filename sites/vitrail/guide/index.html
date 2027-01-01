@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Glazier’s Notes — How Vitrail Was Built</title>
+<meta name="description" content="Art-direction and engineering notes for Vitrail: n-fold dihedral Voronoi glass in SVG, transmitted light via multiply-over-canvas, and the projected light pool on the stone floor." />
+<meta property="og:title" content="The Glazier’s Notes — Vitrail" />
+<meta property="og:description" content="How the code-native rose windows are cut, leaded, lit, and cast onto the floor." />
+<meta property="og:type" content="article" />
+<meta name="theme-color" content="#14110c" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314110c'/%3E%3Cg transform='translate(16 16)'%3E%3Ccircle r='12' fill='none' stroke='%233a3733' stroke-width='2'/%3E%3Cpath d='M0 -11 A11 11 0 0 1 9.5 -5.5 L0 0Z' fill='%231e3d8f'/%3E%3Cpath d='M9.5 -5.5 A11 11 0 0 1 9.5 5.5 L0 0Z' fill='%23d8891c'/%3E%3Cpath d='M9.5 5.5 A11 11 0 0 1 0 11 L0 0Z' fill='%23a31033'/%3E%3Cpath d='M0 11 A11 11 0 0 1 -9.5 5.5 L0 0Z' fill='%231f5c3d'/%3E%3Cpath d='M-9.5 5.5 A11 11 0 0 1 -9.5 -5.5 L0 0Z' fill='%23582a72'/%3E%3Cpath d='M-9.5 -5.5 A11 11 0 0 1 0 -11 L0 0Z' fill='%23d8891c'/%3E%3Ccircle r='2.4' fill='%23caa14a'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../style.css" />
+<style>
+  .guide { max-width: 46rem; margin: 0 auto; padding: clamp(5rem,12vw,8rem) clamp(1.1rem,5vw,2rem) 5rem; }
+  .guide__back {
+    display: inline-flex; align-items: center; gap: .5rem; text-decoration: none;
+    color: var(--gold); font-family: var(--display); font-size: .74rem;
+    letter-spacing: .18em; text-transform: uppercase; margin-bottom: 2.6rem;
+  }
+  .guide__back:hover { color: var(--gold-hi); }
+  .guide h1 { font-family: var(--display); font-weight: 700; font-size: var(--step-3); line-height: 1.04; letter-spacing: -.015em; margin: 0 0 1rem; }
+  .guide h1 em { font-style: normal; background: linear-gradient(96deg, var(--gold-hi), var(--amber)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .guide .lede { font-size: var(--step-1); color: var(--ink-dim); line-height: 1.55; margin: 0 0 3rem; max-width: none; }
+  .guide h2 { font-family: var(--display); font-weight: 600; font-size: var(--step-2); letter-spacing: -.01em; margin: 3.2rem 0 .8rem; line-height: 1.1; color: var(--ink); }
+  .guide h3 { font-family: var(--display); font-weight: 500; font-size: 1rem; letter-spacing: .04em; color: var(--gold); margin: 2rem 0 .5rem; }
+  .guide p { color: var(--ink-dim); margin: 0 0 1.1rem; max-width: 68ch; }
+  .guide strong { color: var(--ink); font-weight: 600; }
+  .guide em.i { font-style: italic; }
+  .guide ul { color: var(--ink-dim); max-width: 66ch; padding-left: 1.2rem; }
+  .guide li { margin: .4rem 0; }
+  .guide pre {
+    background: rgba(9,7,4,.7); border: 1px solid rgba(139,134,128,.16);
+    border-left: 2px solid var(--gold); border-radius: 5px;
+    padding: 1.1rem 1.3rem; overflow-x: auto; margin: 1.2rem 0 1.8rem;
+    font-family: 'SFMono-Regular', ui-monospace, 'Menlo', monospace;
+    font-size: .82rem; line-height: 1.62; color: #cdbc9f;
+  }
+  .guide pre code { color: #d4c8ac; }
+  .guide pre .k { color: var(--gold-hi); }
+  .guide pre .c { color: var(--ink-faint); font-style: italic; }
+  .guide pre .s { color: #b9a06a; }
+  .guide__rule { border: none; border-top: 1px solid rgba(139,134,128,.16); margin: 3rem 0; }
+  .guide__foot { font-style: italic; color: var(--ink-faint); font-size: .92rem; }
+  .guide__dc::first-letter {
+    float: left; font-family: var(--display); font-weight: 700;
+    font-size: 3.6em; line-height: .74; padding: .04em .1em 0 0;
+    background: linear-gradient(160deg, var(--gold-hi), var(--amber) 70%, #8a5a16);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+</style>
+</head>
+<body>
+
+<article class="guide">
+  <a class="guide__back" href="/">← Back to the atelier</a>
+
+  <h1>The Glazier’s Notes —<br><em>cutting light with code</em></h1>
+  <p class="lede">Vitrail builds gothic rose windows entirely on the page: no images, no textures,
+    no scanned glass. Only SVG geometry, one canvas, and the arithmetic of symmetry. These are the
+    decisions behind it.</p>
+
+  <p class="guide__dc">The brief asked for a stained-glass <em class="i">atelier</em> rather than a
+    picture of stained glass — a place where windows are made, lit, and cast into the room. That word,
+    atelier, set every constraint that followed. A picture can cheat with a photograph; a workshop must
+    actually cut the glass. So everything here is generative: the panes are computed, the lead is drawn,
+    and the light is real light, composited the way real light behaves when it passes through coloured glass.</p>
+
+  <h2>Art direction</h2>
+  <h3>Palette — jewels bounded by lead</h3>
+  <p>Medieval glass earns its intensity from <strong>contrast, not saturation</strong>. A ruby pane only
+    burns because the came around it is nearly black. The palette is therefore two registers: cool
+    <strong>stone greys</strong> (<span style="color:var(--stone-1)">#8b8680</span> /
+    <span style="color:var(--stone-2)">#3a3733</span>) for the tracery and page, and five deep jewels —
+    cobalt, ruby, amber, forest, violet — each drawn with a near-black leadline. Gold
+    (<span style="color:var(--gold)">#caa14a</span>) is reserved for illumination: drop caps, the central
+    boss, the sun. It never touches body text, so it stays precious.</p>
+
+  <h3>Type — cathedral capitals &amp; a reading face</h3>
+  <p><strong>Cinzel</strong> supplies the Roman inscriptional capitals — used only in caps, widely
+    letterspaced, for titles, plates and labels. <strong>EB Garamond</strong> carries the prose at a
+    generous 1.6 line-height. The illuminated <strong>drop cap</strong> is a Cinzel glyph filled with a
+    gold gradient via <code>background-clip: text</code> — a manuscript initial rebuilt in CSS.</p>
+
+  <hr class="guide__rule" />
+
+  <h2>How the glass is cut</h2>
+  <h3>1 · N-fold dihedral Voronoi</h3>
+  <p>A rose window is radial symmetry made structural. Rather than fracture the whole disc and hope for
+    balance, Vitrail fractures a single <strong>half-wedge</strong> of angle π/N, then mirrors and rotates
+    it into place. Inside that wedge, seed points are scattered in area-uniform radial bands, and each
+    pane is the <strong>Voronoi cell</strong> of a seed — computed by clipping the wedge polygon against
+    the perpendicular bisector to every other seed:</p>
+  <pre><code><span class="c">// keep the half-plane of points closer to s than to o</span>
+<span class="k">function</span> clipHalfPlane(poly, s, o) {
+  <span class="k">const</span> mx = (s[0]+o[0])/2, my = (s[1]+o[1])/2;
+  <span class="k">const</span> nx = o[0]-s[0], ny = o[1]-s[1];
+  <span class="k">const</span> side = p => (p[0]-mx)*nx + (p[1]-my)*ny; <span class="c">// ≤0 keeps s</span>
+  <span class="c">// Sutherland–Hodgman clip of poly by that line…</span>
+}</code></pre>
+  <p>Because the same cells are reflected across the wedge axis and rotated N times, every pane has a twin
+    on the other side of its spoke and a copy in every other petal. Symmetry falls out of the
+    construction — the window can never look lopsided, only more or less finely broken.</p>
+
+  <h3>2 · Lead as a dual stroke</h3>
+  <p>Each pane path is painted twice on top of the fill: a thick near-black came, then a thin translucent
+    warm highlight riding on top. That second stroke is the <strong>bevel</strong> — the sheen of light
+    catching the rounded lead — and it is what stops the leadwork reading as flat black lines:</p>
+  <pre><code><span class="k">.lead</span> path  { stroke: <span class="s">#0a0908</span>; stroke-width: 7; stroke-linejoin: round; }
+<span class="k">.bevel</span> path { stroke: <span class="s">rgba(214,196,150,.16)</span>; stroke-width: 2.2; }</code></pre>
+
+  <h3>3 · Transmitted light, done physically</h3>
+  <p>This is the piece I’m happiest with. Rather than tint each pane in JavaScript every frame, the glass
+    layer is set to <strong><code>mix-blend-mode: multiply</code></strong> over an animated
+    <strong>canvas lightfield</strong>. Coloured glass over a bright light <em class="i">is</em> a multiply
+    — the maths is identical to the physics. So wherever the canvas is bright, the pane glows at full jewel;
+    wherever it is dark, the pane falls toward the black of its own lead. The per-pane brightness the brief
+    asked for emerges for free as the sun moves behind the disc — no per-element updates, hundreds of panes,
+    still 60fps:</p>
+  <pre><code><span class="c">// the sun — warm transmitted light, drawn once per frame</span>
+<span class="k">const</span> g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+g.addColorStop(0,    <span class="s">`rgba(255,246,226,${0.95 * i})`</span>);
+g.addColorStop(0.25, <span class="s">`rgba(255,228,178,${0.72 * i})`</span>);
+g.addColorStop(0.55, <span class="s">`rgba(228,182,120,${0.34 * i})`</span>);
+g.addColorStop(1,    <span class="s">'rgba(120,96,60,0)'</span>);
+<span class="c">// a streaky-glass texture is multiplied over the light for unevenness</span></code></pre>
+
+  <h3>4 · The light on the floor</h3>
+  <p>The wow, and the reason the room feels real. The coloured panes are cloned — twice, lead-free — into a
+    pair of SVGs laid flat on the <strong>stone floor</strong> with a 3D <code>rotateX</code>, then blended
+    with <code>screen</code>. Driven by the sun’s position, the pool slides <em class="i">opposite</em>
+    to the light — as the sun swings left behind the glass, the projection falls right across the flags,
+    exactly as it would in a nave at noon:</p>
+  <pre><code><span class="k">.floor</span> {
+  transform: translateX(-50%) translateX(<span class="k">var</span>(--px))
+             translateY(<span class="k">var</span>(--pdepth)) rotateX(74deg) scale(1.05);
+}
+<span class="c">/* two clones — a soft wide wash, a tighter saturated core — so the
+   projection reads as light on stone, not one shapeless smear */</span>
+<span class="k">.floor__pool--wash</span> { filter: blur(32px) saturate(1.35) brightness(1.15); }
+<span class="k">.floor__pool--core</span> { filter: blur(9px)  saturate(1.7)  brightness(1.3);  }</code></pre>
+  <p>Only three CSS custom properties change per frame — <code>--px</code>, <code>--pdepth</code>,
+    <code>--pi</code> — so the projection is GPU-composited and effectively free.</p>
+
+  <h3>5 · Shattering in reverse</h3>
+  <p>When you move a slider or press <strong>Refracture</strong>, the new window doesn’t simply appear.
+    Every pane is thrown outward along its own radius, scaled to a splinter, and then eased back into
+    place with a staggered <code>cubic-bezier(.19,1,.28,1)</code> — outer panes settling last, so the rose
+    assembles itself from its own fragments. Transforms use <code>transform-box: fill-box</code> so each
+    shard pivots about its own centre.</p>
+
+  <hr class="guide__rule" />
+
+  <h2>Performance</h2>
+  <ul>
+    <li>One <code>requestAnimationFrame</code> loop drives the sun, the canvas, the handle and the floor pool.</li>
+    <li>The lightfield canvas caps <code>devicePixelRatio</code> at 2 and redraws a handful of gradients per frame; the streaky-glass texture is baked once to an offscreen canvas.</li>
+    <li>Panes are static SVG after generation — lighting is compositing, not scripting — so pane count barely affects frame cost.</li>
+    <li>An <code>IntersectionObserver</code> stops the loop when the atelier scrolls away, and it pauses on <code>document.hidden</code>.</li>
+    <li><code>prefers-reduced-motion</code> renders one still, well-lit frame with a fixed sun and a static floor pool — calm, never broken.</li>
+  </ul>
+
+  <h2>What I’d push further</h2>
+  <p>Three directions. First, <strong>refraction caustics</strong> in the floor pool — warping the blurred
+    clone with a subtle displacement so the light ripples like it passed through uneven glass. Second,
+    <strong>grozed edges</strong>: real glass is nibbled, not cut clean, so a tiny per-vertex jitter on the
+    pane boundaries would add centuries of hand. Third, an <strong>export</strong> — the whole window is
+    already an SVG document, so “download your rose as SVG” is a few lines away, and every window would be
+    plottable, printable, real.</p>
+
+  <p class="guide__foot">Vitrail — designed &amp; built end-to-end by Claude (Fable 5), part of a 20-site
+    autonomous design experiment. Every pane on this site was computed in the browser; nothing was drawn by hand.</p>
+</article>
+
+</body>
+</html>

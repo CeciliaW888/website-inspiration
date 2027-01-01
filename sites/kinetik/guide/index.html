@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes on KINETIK — Plakatserie 01</title>
+<meta name="description" content="How KINETIK was made: six kinetic Swiss posters built from canvas, clip-path and arithmetic. Art direction, easing curves, wave interference maths and performance notes.">
+<meta property="og:title" content="Notes on KINETIK — Plakatserie 01">
+<meta property="og:description" content="Art direction and technique behind six animated Swiss posters. Three colours, one rAF loop, no decoration.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#f2f0eb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2f0eb'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%23e63329'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+
+<header class="gbar">
+  <a class="lbl back" href="../">← Kinetik · Plakatserie 01</a>
+  <span class="lbl gbar__mid">Werkbericht — notes on the making</span>
+  <span class="lbl">2026</span>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="lbl kicker">Guide</p>
+    <h1>Six posters,<br>three colours,<br>no decoration.</h1>
+    <p class="lede">KINETIK is a fictional exhibition of animated Swiss posters. Each of the six sheets was handed exactly one motion idea and forbidden a second one. Everything you see is drawn live — canvas, <code>clip-path</code>, transforms and arithmetic. There is not a single image file in the project.</p>
+    <dl class="meta">
+      <dt>Palette</dt><dd>Paper #f2f0eb · Black #1a1a1a · Red #e63329 · Cobalt #2b4bd7 (poster 02 only)</dd>
+      <dt>Type</dt><dd>Archivo, weights 400/500/600/800</dd>
+      <dt>Weight</dt><dd>Two JS modules, one stylesheet, zero dependencies</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2><span class="num">01</span> The concept</h2>
+    <p>A gallery is a machine for pacing attention: you walk, you stop, you look, you walk. The site rebuilds that machine out of scroll. Six full-viewport posters sit on a horizontal rail; vertical scrolling drives the rail sideways and a hand-written snap parks each sheet dead centre. You cannot end up halfway between two posters, because in a gallery you cannot stand halfway inside a wall.</p>
+    <p>Each poster names its own idea in German, the way a Basel exhibition label would. <em lang="de">Takt</em> is type as a metronome. <em lang="de">Raster</em> is a dot grid disturbed by wave interference. <em lang="de">Schnitt</em> is a diagonal cut that severs one plate to reveal another. <em lang="de">Puls</em> is 120&nbsp;bpm you can only see. <em lang="de">Fall</em> is gravity arriving at a flag setting. <em lang="de">Drift</em> is one red square crossing the sheet in ninety seconds, and it accepts no input whatsoever — its label says <em lang="de">Bitte nicht berühren</em> and it means it. In a site built almost entirely of interactions, the most memorable element is the one that refuses to be touched.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> Art direction</h2>
+    <p>The palette is the Swiss trinity and nothing else: a warm paper white, a near-black that is deliberately not <code>#000</code>, and a hot poster red. Red is rationed. On most sheets it appears exactly once — one beam, one downbeat ring, one letter, one square — so that when it does appear it reads as an event rather than as decoration. Poster 02 alone is licensed a fourth colour, cobalt, because interference needs two signs: crests print black, troughs print cobalt, and the grid becomes legible as a wave field rather than a texture.</p>
+    <p>Archivo stands in for the grotesques of the period: tight, neutral, and comfortable at 800 weight. Display type is set at <code>-0.038em</code> tracking with a 0.92 line height so the counters close up into solid shapes; labels run the other way at <code>0.16em</code> tracking, 11&nbsp;px, uppercase — the tone of a museum wall label rather than a product page. Every poster carries the same chrome: number, title, technical note across the top rule; medium, dimensions and edition number across the bottom rule. The chrome is what turns six animations into an exhibition.</p>
+    <p>There are no gradients, no shadows, no blurs and no rounded corners anywhere in the project. The only softness permitted is opacity used to let a ring fade out, because a ring that vanished instantly would read as a bug rather than as a decay.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> Easing is the aesthetic</h2>
+    <p>Nothing on the site moves linearly except the transport of time itself. Each poster’s character is carried by its curve, so the curves live together at the top of <code>posters.js</code> and are named for what they feel like rather than for their maths. <em lang="de">Takt</em> uses a damped pendulum: the digit column overshoots its slot once and settles hard, which is precisely the sound of a mechanical tick translated into displacement.</p>
+    <pre><code>/* damped pendulum: overshoots once, settles hard. */
+export function pendulum(t) {
+  if (t &gt;= 1) return 1;
+  return 1 - Math.exp(-8.6 * t) * Math.cos(10.6 * t);
+}</code></pre>
+    <p>The tick occupies only the first 42&nbsp;% of each beat; the remaining 58&nbsp;% is stillness. That ratio is the whole trick. A metronome is mostly silence, and a poster that moves continuously is a screensaver.</p>
+    <pre><code>update(t, dt) {
+  this.acc += dt;
+  if (this.acc &gt;= this.dur) { this.acc -= this.dur; this.tick(); }
+  this.write(pendulum(clamp01(this.acc / (this.dur * 0.42))));
+}</code></pre>
+    <p>The digit strip never measures anything. Twelve digit slots are absolutely positioned at <code>top: i × 100%</code> inside a window of fixed height, and the strip is translated by a percentage of its own height — so the choreography survives every resize without a single layout read.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> Wave interference on a raster</h2>
+    <p>Poster 02 samples a scalar field at roughly 1&nbsp;620 grid positions each frame. Two sources drift along slow, mutually irrational ellipses; the pointer, when present, is a third source with a shorter wavelength and a faster decay. Each dot’s radius is the squared magnitude of the sum, and the sign of the sum chooses the ink.</p>
+    <pre><code>let ax = x - s0x, ay = y - s0y;
+let d = Math.sqrt(ax * ax + ay * ay);
+let a = Math.sin(d * k - w0) * Math.exp(-d * decay);
+
+ax = x - s1x; ay = y - s1y;
+d = Math.sqrt(ax * ax + ay * ay);
+a += Math.sin(d * k - w1) * Math.exp(-d * decay) * 0.92;
+// … a third term, the pointer, joins on the same pattern
+
+const mag = Math.min(1, Math.abs(a) * 1.15);
+const r = maxR * (0.085 + 0.915 * mag * mag);
+if (r &lt; 0.3) continue;
+const p = a &gt;= 0 ? inkPath : cobPath;
+p.moveTo(x + r, y);
+p.arc(x, y, r, 0, TAU);</code></pre>
+    <p>Every twenty-six seconds a third term joins: a smooth implicit field describing a head and a pair of shoulders. It does not draw a portrait; it multiplies the amplitude, boosting the interference inside the silhouette and suppressing it outside, so a bust surfaces out of the raster and then dissolves back into it. It is the same figure/ground trick a halftone photograph plays, run backwards.</p>
+    <p>Performance comes from batching. All 1&nbsp;620 dots are accumulated into two <code>Path2D</code> objects and painted with exactly two <code>fill()</code> calls, so the per-frame cost is arithmetic rather than draw-call overhead. Dots smaller than a third of a pixel are skipped entirely.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> The cut, and the transport</h2>
+    <p>Poster 03 is two absolutely positioned plates. The upper one is clipped by a four-point polygon whose top and bottom edges are 26&nbsp;% of the field apart — a constant 24° diagonal at the poster’s aspect ratio. A single parameter <code>u</code> drives the whole sweep, and a red bar rotated to the same angle rides the cut like a blade.</p>
+    <pre><code>const xt = -32 + 164 * u;      // where the cut meets the top edge
+const xb = xt - 26;            // and the bottom edge
+this.b.style.clipPath =
+  `polygon(0% 0%, ${xt.toFixed(2)}% 0%, ${xb.toFixed(2)}% 100%, 0% 100%)`;</code></pre>
+    <p>When the cut completes, the hidden plate silently swaps its word, so the sequence never repeats: <em lang="de">Ordnung / Zufall / Ruhe / Stoss / Vorher / Nachher</em>. The sweep itself uses a quintic in-out — still, then violently fast, then still — because a wipe with a symmetrical curve looks like a transition, and this one is meant to look like a guillotine.</p>
+    <p>The gallery transport borrows the same vocabulary. Scroll position maps to a normalised progress, the rail is smoothed toward it with a frame-rate-independent exponential, and after 170&nbsp;ms of scroll silence a quintic tween lands the nearest wall. CSS scroll-snap was tried first and rejected: it cannot be given a custom curve, and on this site the curve is the point.</p>
+    <pre><code>curP += (targetP - curP) * (1 - Math.exp(-dt * 11));
+rail.style.transform = `translate3d(${(-curP * 5 * stageW).toFixed(2)}px,0,0)`;</code></pre>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> Performance</h2>
+    <p>There is one <code>requestAnimationFrame</code> loop for the entire exhibition. It advances the clock, runs the snap tween, writes one transform to the rail, and then updates only the active poster and its two neighbours — so at most three of the six choreographies are computing at any moment, and the two canvases that are off-stage cost nothing. An <code>IntersectionObserver</code> on the stage stops all poster work once the colophon wall covers it, and a <code>visibilitychange</code> handler cancels the loop outright when the tab is hidden.</p>
+    <p>All measurement is quarantined in <code>layout()</code>, called on real resizes and once more after <code>document.fonts.ready</code>; the per-frame path only writes. Canvas backing stores are capped at <code>devicePixelRatio 2</code>. Delta time is clamped to 1/30&nbsp;s so that returning to a backgrounded tab cannot fling the falling letters through the floor. Scroll, wheel and touch listeners are all passive. Under <code>prefers-reduced-motion</code> the loop still runs the transport, but every poster is asked for a considered still frame instead — the cut frozen mid-sweep at 58&nbsp;%, the rings caught at four different radii, the letters already landed — so the reduced experience is a set of six posters rather than a broken site.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span> What I would push further</h2>
+    <p>Three things. First, <em lang="de">Raster</em> deserves a real halftone portrait: the implicit silhouette is convincing at a glance but a signed-distance field derived from an authored contour would let the bust hold for longer without reading as a blob. Second, the posters should be printable — a static export at 128 × 90.5&nbsp;cm, one frozen frame per sheet, would close the fiction properly and is a genuinely small amount of work from here. Third, <em lang="de">Drift</em> currently loops on a wall clock; making its ninety seconds persist across reloads via <code>localStorage</code> would mean the square is always exactly where it should be, continuing its journey whether or not anyone is in the room. That is a better joke than the one it already tells.</p>
+    <p class="back-link"><a class="link" href="../">← Return to the exhibition</a></p>
+  </section>
+
+</main>
+
+<footer class="gfoot">
+  <p class="lbl">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site autonomous design experiment.</p>
+  <p class="lbl"><a class="link" href="../">Kinetik ↗</a></p>
+</footer>
+
+</body>
+</html>

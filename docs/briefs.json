@@ -1,0 +1,340 @@
+[
+  {
+    "slug": "aurora-loom",
+    "title": "Aurora Loom",
+    "genre": "Fictional arctic aurora observatory",
+    "concept": "A research station in Svalbard that 'weaves' the northern lights. Full-viewport WebGL fragment-shader aurora: layered curtains driven by fbm noise, drifting slowly, color cycling through green→teal→violet. Beneath it, a procedural mountain silhouette (layered SVG polygons with atmospheric perspective) and a twinkling star field (canvas, varying magnitudes, occasional shooting star). Content sections: live 'loom readings' (fake KP-index dials drawn in SVG), station log entries, instrument gallery.",
+    "palette": "Near-black polar night #05080f base; aurora emerald oklch(0.82 0.19 165), ice teal, deep violet accents; warm sodium #ffb26b for station-light contrast points. Never pure white text — use moonlit blue-white.",
+    "typography": "Fraunces (display, soft optical sizes, wght 300–600) + Space Grotesk (UI/labels). Wide letterspaced smallcaps for instrument labels.",
+    "techniques": [
+      "raw WebGL2 fragment shader (fbm/simplex noise aurora curtains)",
+      "canvas star field with parallax on scroll",
+      "SVG layered mountain silhouettes",
+      "scroll-linked shader uniforms (aurora intensity rises as you scroll into 'observation deck' section)"
+    ],
+    "interactions": "Mouse position gently bends the aurora curtains (uniform-driven). A 'solar wind' slider changes turbulence and hue in real time.",
+    "wow": "The aurora is genuinely mesmerizing — slow, silky, never repeating. The moment the KP dial is dragged up, the whole sky responds.",
+    "vibe_keywords": "polar night, silk curtains of light, scientific romance"
+  },
+  {
+    "slug": "gravity-type",
+    "title": "GRAVITY — A Kinetic Type Specimen",
+    "genre": "Variable-font specimen / typography playground",
+    "concept": "A type specimen site where the typeface is treated as a physical material. Hero: the word GRAVITY set in Recursive variable font, each letter an independent body in a 2D verlet physics sim (canvas-measured, DOM-rendered) — letters hang from invisible springs, respond to cursor swipes, wobble and settle; wght/slnt/CASL axes map to velocity so letters visibly 'strain' when flung. Sections: axis playground with huge live sliders, waterfall specimen, a 'stress test' where typed text rains down and stacks.",
+    "palette": "Solid signal orange #ff4d00 opening sheet with black type; paper white #f4f1ea for the reading below.",
+    "typography": "Recursive (variable: MONO, CASL, wght, slnt) as the entire show. No second family — range comes from the axes.",
+    "techniques": [
+      "verlet spring physics on DOM letter spans",
+      "variable-font axis animation mapped to physics state",
+      "canvas text-metrics for collision boxes",
+      "scroll-velocity → slnt axis on section headings"
+    ],
+    "interactions": "Grab and throw letters; type your own word and watch it drop into the pile; sliders with oversized numeric readouts.",
+    "wow": "Flinging a letter and watching its weight axis thicken under acceleration — type that feels like it has mass.",
+    "vibe_keywords": "swiss playground, physical type, tactile"
+  },
+  {
+    "slug": "paper-garden",
+    "title": "Paper Garden",
+    "genre": "Cut-paper botanical world / studio portfolio",
+    "concept": "An entire garden built from layered 'cut paper' — every plant, hill, cloud and insect is hand-authored SVG with subtle drop shadows between layers to sell physical depth. Scrolling moves through the garden left-to-right on desktop, top-down on mobile; flowers bloom via SVG path morphing as they enter view, paper butterflies flutter along bezier flight paths, a paper sun rides an arc tied to scroll progress. Sections emerge as clearings: about, seasonal collections, a 'plant a seed' interactive.",
+    "palette": "Morning pastels with real sophistication: blush #f6d8ce, sage #b7c9a8, butter #f4e3b2, sky #cfe4ef on warm cream #faf6ee; grounding stems of deep moss #3e4f3a and terracotta #c4664a. Shadows are colored (warm plum), never grey.",
+    "typography": "Cormorant Garamond (romantic display italic for headings) + Karla (clean body). Headings get gentle letter-by-letter rise-in.",
+    "techniques": [
+      "SVG path morphing (flubber-style interpolation hand-rolled)",
+      "layered paper depth with SVG filters (soft colored shadows)",
+      "scroll-driven scene choreography (IntersectionObserver + rAF timeline)",
+      "bezier-path butterfly flight with banking rotation"
+    ],
+    "interactions": "Click soil to plant a seed → a unique procedural flower grows (stem L-system, petal count/hue randomized). Hovering plants makes them sway from the root.",
+    "wow": "The procedural seed-planting — every visitor grows a flower nobody else has.",
+    "vibe_keywords": "handmade, storybook depth, gentle joy"
+  },
+  {
+    "slug": "neon-district",
+    "title": "Neon District",
+    "genre": "CSS-only 3D isometric night city",
+    "concept": "A single dense city block rendered ENTIRELY in CSS 3D transforms — no canvas, no WebGL, no SVG scenery. Buildings are transformed cuboids with gradient faces; animated neon signs (CSS text-shadow flicker with authentic duty-cycle stutter), a train that loops through on a raised rail (translate3d along the track), window lights that turn on/off on staggered animation delays, rain streaks via repeating-linear-gradient overlay. Camera slowly orbits via a rotating scene container; scroll zooms between street level and rooftop overview. Content (a fictional night-market guide) lives on billboard faces within the scene.",
+    "palette": "Wet-asphalt navy #0a0e1a, neon pink #ff2d78, electric cyan #19e3ff, sign amber #ffb300; reflections desaturate these 40%. Light pollution glow: radial gradient haze in dusty magenta.",
+    "typography": "Noto Sans JP (structure, signage in Japanese) + Chakra Petch (latin UI). Neon signs mix both scripts.",
+    "techniques": [
+      "pure CSS 3D cuboid construction (preserve-3d scene graph)",
+      "CSS keyframe choreography (train loop, sign flicker, window lights)",
+      "scroll-driven camera via animation-timeline: scroll() with rAF fallback",
+      "gradient-only lighting and reflection fakery"
+    ],
+    "interactions": "Drag horizontally to orbit the block; hover a building to lift it slightly and reveal its market stall card.",
+    "wow": "Realizing the whole living city is DOM elements — view-source is the punchline. Include a '0 canvas, 0 images' badge.",
+    "vibe_keywords": "blade-runner cozy, miniature diorama, technical flex"
+  },
+  {
+    "slug": "terra",
+    "title": "Terra",
+    "genre": "Printed planetary atlas",
+    "concept": "Every seed prints a different planet as an atlas sheet: an engraved globe, named features, a movable elevation section and twelve paper gores to cut out. All four drawings read one GPU-baked height field.",
+    "palette": "Warm paper #efe8d8, one ink #22303a, surveyor red #b0452a, and five tint sets, one per kind of world.",
+    "typography": "Libre Caslon Display and Text, Barlow Semi Condensed for figures.",
+    "techniques": [
+      "raw WebGL2 height bake",
+      "engraved hatching shader",
+      "sinusoidal globe gores",
+      "flood-fill place naming"
+    ],
+    "interactions": "Drag to turn, zoom, click a name to travel to it, move the section line, survey another world by seed.",
+    "wow": "The dark side of the planet is drawn with swelling lines, like a copperplate.",
+    "vibe_keywords": "copperplate, survey, paper"
+  },
+  {
+    "slug": "ink-echo",
+    "title": "Ink Echo 墨响",
+    "genre": "Blue-and-green landscape handscroll",
+    "concept": "A continuous procedural landscape on gold silk after A Thousand Li of Rivers and Mountains, unrolled by scrolling, with four poems, villages, boats and a seal to stamp.",
+    "palette": "Azurite, malachite, gold silk #d3b981, indigo brocade #17304f, cinnabar lacquer #a5301f.",
+    "typography": "LXGW WenKai TC, EB Garamond.",
+    "techniques": [
+      "seeded mountain painter on canvas 2D",
+      "lazy silk tiles",
+      "brocade in CSS",
+      "seal generator"
+    ],
+    "interactions": "Scroll or pull the silk. Click to add a boat, pine or geese, which persist.",
+    "wow": "The first wall of blue peaks sliding in from the right.",
+    "vibe_keywords": "mineral pigment, silk, slowness"
+  },
+  {
+    "slug": "resonance",
+    "title": "Resonance",
+    "genre": "Ambient instrument, overprinted",
+    "concept": "A playable generative instrument where each note prints a grooved disc of transparent ink, and chords mix colours by multiplication.",
+    "palette": "White paper #faf8f3 with cyan, yellow, magenta and orange inks; two alternate moods.",
+    "typography": "Syne 800 at full width.",
+    "techniques": [
+      "canvas multiply overprint",
+      "Web Audio synthesis",
+      "feedback delay room"
+    ],
+    "interactions": "Tap to play, drag to filter, switch mood.",
+    "wow": "A dense chord becomes a colour nobody chose.",
+    "vibe_keywords": "screenprint, overprint, clarity"
+  },
+  {
+    "slug": "foundry",
+    "title": "FOUNDRY*",
+    "genre": "Brutalist type foundry",
+    "concept": "A fictional type foundry with total brutalist conviction. Massive viewport-width headlines (clamp to 20vw) in Archivo Black, exposed grid (visible 8px baseline ruled lines), marquee ticker of specimen glyphs, and SVG-filter distortion: headlines run through feTurbulence displacement that intensifies on hover, like the letterpress slipping. Font 'products' are fake but fully specimen'd — each gets a plate with waterfall, glyph grid rendered live. Cursor is a crosshair with coordinates readout. Everything is hard edges; the only curve allowed is inside the letterforms.",
+    "palette": "Unbleached #e8e6e1, carbon #161616, acid #c6f31e as the only color, used with violence (full-bleed acid sections). Red #ff2b2b reserved for one 'BUY' button.",
+    "typography": "Archivo Black + Archivo (wdth/wght variable range for specimens) + JetBrains Mono for the ticker/coordinates. Type IS the imagery.",
+    "techniques": [
+      "SVG feTurbulence/feDisplacementMap hover distortion on live text",
+      "visible baseline-grid layout system (CSS custom-property ruled background)",
+      "infinite marquee with seamless loop math",
+      "scroll-snap full-bleed specimen plates"
+    ],
+    "interactions": "Hover glitch-slip on headlines; glyph grid cells pop to 10× scale on hover following cursor; konami-style easter egg: typing 'ACID' floods the screen.",
+    "wow": "The restraint — three colors, one distortion effect, giant type — reads as absolute confidence.",
+    "vibe_keywords": "letterpress violence, swiss punk, no decoration only structure"
+  },
+  {
+    "slug": "abyss",
+    "title": "ABYSS — Descent Log",
+    "genre": "Deep-sea vertical journey",
+    "concept": "One continuous 4,000-meter scroll from surface to hadal trench. The page IS a depth gauge: a fixed HUD shows live depth, pressure, temperature interpolated from scroll position. Light dies realistically — sunlit teal fades through twilight blue to absolute black by 1000m. Zones introduce canvas-drawn creatures as generative silhouettes: jelly pulses (radial sine membranes), a passing whale (huge, mostly offscreen, felt more than seen), hatchetfish shimmer, then bioluminescence takes over: particle plankton that lights up in your wake (cursor trail), an anglerfish lure glowing alone in the black. Ends at the trench floor with a single line of text and a hydrothermal vent shimmer.",
+    "palette": "A single vertical gradient masterwork: #7fd4d0 → #1a5f7a → #0b2740 → #020408, with bioluminescent cyan #58f6e4 and anglerfish warm #ffd489 as the only lights below 1000m.",
+    "typography": "Krona One (HUD/zone titles, wide and instrument-like) + Inter Tight (log entries). Text below 2000m gets a subtle glow — it's the only light source.",
+    "techniques": [
+      "scroll-position → environment interpolation (color, particle density, creature spawns)",
+      "canvas creature systems (sine-membrane jellies, boid hatchetfish school)",
+      "cursor-wake bioluminescence particles",
+      "layered parallax marine snow with depth-of-field blur"
+    ],
+    "interactions": "Cursor stirs glowing plankton; clicking in the midnight zone sends out a sonar ring that briefly reveals silhouettes.",
+    "wow": "The whale pass at 400m — screen-height silhouette, three seconds, gone. And the genuine darkness discipline below 1000m.",
+    "vibe_keywords": "pressure, awe, the dark is a place"
+  },
+  {
+    "slug": "almanac",
+    "title": "The Solar Almanac",
+    "genre": "Data-art editorial about sunlight",
+    "concept": "An editorial site where every visual is a procedural sun-path diagram. Pick any latitude with a beautiful slider (or 6 featured cities); the site draws the sun's analemma and daily arcs as layered SVG — 365 arcs stacked with day-length encoded in stroke length and season in color temperature. Sections: 'The Longest Day', 'Civil Twilight', 'Golden Hour Geometry', each with its own generated diagram (twilight bands, shadow-length curves). All charts annotate themselves with fine hairlines and serif numerals like a 19th-century observatory plate, but animated: arcs draw in, the analemma traces like a pen.",
+    "palette": "Observatory-plate cream #f5efe2, iron-gall ink #2b2620; sun path arcs run a temperature ramp from winter steel-blue #6e88a8 through equinox gold #d9a441 to solstice vermillion #cf4f2e.",
+    "typography": "Newsreader (text, real editorial sizes with drop caps) + Archivo (chart labels, tiny tracked caps). Oldstyle numerals in running text.",
+    "techniques": [
+      "real solar-position math (declination, hour angle → altitude/azimuth) driving SVG",
+      "stroke-dashoffset draw-on animation choreographed to scroll",
+      "analemma computation traced as a self-drawing pen path",
+      "latitude slider with smoothly morphing 365-arc fan"
+    ],
+    "interactions": "Latitude slider morphs the entire arc fan live (Reykjavík's arcs flatten dramatically); hover any arc to get its date and day length.",
+    "wow": "Dragging from Singapore to Longyearbyen and watching midnight sun appear as arcs that never touch the horizon.",
+    "vibe_keywords": "observatory plate, Tufte elegance, the poetry of accurate things"
+  },
+  {
+    "slug": "vitrail",
+    "title": "Vitrail",
+    "genre": "Generative stained-glass atelier",
+    "concept": "A rose-window generator presented as a gothic atelier. Core: procedural stained-glass windows built in SVG — n-fold radial symmetry, Voronoi-fractured panes within geometric tracery, each pane filled with layered translucent gradients + a subtle canvas 'streaky glass' texture behind. Light matters: a slow-moving light source behind the window shifts pane brightness pane-by-pane, and casts a projected colored-light pool onto the 'stone floor' (the page below the window, via blurred CSS-transformed copy). Gallery of 6 curated windows plus the generator (symmetry, palette, complexity controls).",
+    "palette": "Stone greys #8b8680/#3a3733 for tracery and page; glass in deep jewel sets — cobalt #1e3d8f, ruby #a31033, amber #d8891c, forest #1f5c3d, violet #582a72 — always dark-bounded by leadline near-black.",
+    "typography": "Cinzel (display, cathedral capitals) + EB Garamond (body). Illuminated-manuscript drop caps with gold gradient fill.",
+    "techniques": [
+      "procedural Voronoi fracture within radial symmetry groups (SVG)",
+      "simulated transmitted light (per-pane brightness from light-source angle)",
+      "projected light pool via transformed+blurred window clone",
+      "leadline rendering with bevel highlights (dual-stroke technique)"
+    ],
+    "interactions": "Drag the sun position — the window's glow and the floor projection move in concert; generator sliders re-fracture the window with a shattering-in-reverse animation.",
+    "wow": "The floor projection. Nobody expects the light to actually fall into the room.",
+    "vibe_keywords": "transmitted light, sacred geometry, jewel dark"
+  },
+  {
+    "slug": "mainframe",
+    "title": "MAINFRAME/OS",
+    "genre": "Interactive retro terminal OS",
+    "concept": "A 1982 mainframe you can actually use. Full-screen WebGL post-processing does the CRT: barrel distortion, scanlines, phosphor persistence (trails on bright pixels), chromatic bleed, and a degauss wobble on load. Inside: a working shell with ~12 commands (help, about, guide, weather — procedural, snake — playable, matrix, theme amber|green|blue, reboot with full POST sequence...). Boot sequence is theatrical: memory check ticking up, peripherals detected, cursor blink. Everything is real DOM text under the shader, so it's crisp AND curved.",
+    "palette": "Phosphor themes: P1 green #33ff66, P3 amber #ffb000, rare P4 blue-white — each on true black with authentic bloom. Bezel chrome: dark warm grey with a red power LED.",
+    "typography": "IBM Plex Mono everywhere, with a custom 8×8 pixel banner font (drawn to canvas) for ASCII-art headers.",
+    "techniques": [
+      "WebGL post-process pipeline over a DOM-rendered texture (html→canvas capture or layered approach: shader backdrop + CSS-distorted text)",
+      "phosphor persistence via feedback framebuffer",
+      "command parser with history, tab-complete, and easter eggs",
+      "canvas snake game rendered in-terminal at 15fps for authenticity"
+    ],
+    "interactions": "It's a terminal — everything is typed. `guide` prints the build writeup in-terminal AND /guide exists as a themed page. Konami code triggers 'ILLEGAL OPCODE' crash + reboot.",
+    "wow": "Phosphor trails when snake moves fast, and the degauss *fwoomp* — details only someone who loved these machines would build.",
+    "vibe_keywords": "WarGames, tactile latency, machines with presence"
+  },
+  {
+    "slug": "kami",
+    "title": "Kami",
+    "genre": "Origami that really folds",
+    "concept": "One square of paper and a true flat-folding engine. Scrolling folds a dog, a cup and a samurai helmet crease by crease; then the visitor folds their own.",
+    "palette": "One flat poster colour per model: yellow, mint, coral, cream, blue. Patterned papers in indigo, ochre, scarlet.",
+    "typography": "Dela Gothic One, Zen Maru Gothic.",
+    "techniques": [
+      "face-splitting fold engine",
+      "layer ordering",
+      "small WebGL2 renderer",
+      "procedural washi patterns"
+    ],
+    "interactions": "Scroll to fold and unfold. Drag any point of a fresh sheet to crease it.",
+    "wow": "Grabbing a corner and watching the crease land exactly halfway.",
+    "vibe_keywords": "poster, play, exactness"
+  },
+  {
+    "slug": "noir",
+    "title": "The Meridian — Cinema Noir",
+    "genre": "Art-deco picture palace",
+    "concept": "A 1929 cinema palace restored as a website. Gold SVG deco linework everywhere — sunburst fans, stepped frames, chevron borders — all drawn-on with stroke animation as sections enter. Marquee with individually flickering bulb lights (staggered CSS animations, occasional dying bulb). Film grain: canvas noise overlay at low opacity, plus a projector flicker on the hero. 'Now showing' cards are deco poster frames for fictional films, each with its own generative deco pattern. A ticket-purchase flow tears a perforated SVG ticket in half with physics-y rotation.",
+    "palette": "Red velvet #3b0a14 and oxblood, polished gold linework #e2bb5b, champagne text #efe3c2. Only the screen is black.",
+    "typography": "Limelight (marquee display — pure deco) + Cormorant (editorial body, elegant italics) + tracked gold smallcaps for wayfinding.",
+    "techniques": [
+      "procedural deco ornament generator (SVG sunbursts/borders from parameters)",
+      "stroke-dashoffset draw-on choreography",
+      "canvas film grain + projector flicker compositing",
+      "marquee bulb system with realistic failure states"
+    ],
+    "interactions": "Hover film posters for a slow zoom + vignette like a projected frame; tear-the-ticket micro-interaction; light switch dims house lights (whole site) before 'screenings'.",
+    "wow": "The house-lights dim — the entire page's lighting drops except the screen area, and the grain becomes visible in the 'projector beam'.",
+    "vibe_keywords": "gilt and shadow, opening night, the glamour of machines"
+  },
+  {
+    "slug": "bloom-engine",
+    "title": "Bloom Engine",
+    "genre": "Generative flow-field art gallery",
+    "concept": "A serious generative-art piece with a gallery around it. The engine: particles advected through curl-noise flow fields, drawing translucent strokes that accumulate into dense botanical/silk forms. Every artwork is seeded — the gallery shows 8 curated seeds (each genuinely distinct: 'Silk Storm', 'Kelp Cathedral', 'Ember Field') rendered live in cards, and a fullscreen studio where visitors mutate parameters (field scale, particle count, palette, stroke behavior) and mint their own seed. Palettes are procedural OKLCH: pick a base hue, derive 5-color harmonies with controlled lightness spine so every random palette is actually good. Canvas exports at 2× as PNG.",
+    "palette": "The chrome is neutral museum: #101014 walls, #e8e8ec text — all color belongs to the artworks. Procedural palettes constrained to curated OKLCH recipes (analogous-with-spark, complementary-muted, monochrome-ember).",
+    "typography": "Unbounded (gallery display — contemporary art-world) + Azeret Mono (parameter readouts, seed codes).",
+    "techniques": [
+      "curl-noise flow fields with stroke accumulation (additive + alpha strategies)",
+      "seeded PRNG (mulberry32) for reproducible artworks, shareable ?seed=",
+      "procedural OKLCH palette harmonies with lightness-spine constraint",
+      "offscreen 2× render + PNG export"
+    ],
+    "interactions": "Scrub 'field scale' and watch silk become smoke; every artwork regenerable, shareable by URL, downloadable.",
+    "wow": "That every random palette looks intentional — the OKLCH constraint system is the hidden masterstroke (explain it in the guide).",
+    "vibe_keywords": "silk, smoke, the machine as brush"
+  },
+  {
+    "slug": "kinetik",
+    "title": "KINETIK — Poster Series 01",
+    "genre": "Swiss kinetic poster exhibition",
+    "concept": "Six full-viewport animated posters, horizontally snap-scrolled like gallery walls. Each poster is a self-contained kinetic composition in strict Swiss grid language, each exploring one motion idea: (1) 'Takt' — type as metronome, a giant digit column ticking with pendulum easing; (2) 'Raster' — a dot grid that becomes a portrait-like wave interference pattern; (3) 'Schnitt' — diagonal wipes revealing alternating type blocks; (4) 'Puls' — concentric circle beats synced to an inaudible 120bpm; (5) 'Fall' — letters obeying gravity into perfect flag arrangement; (6) 'Drift' — a red square's slow patient journey across a 90-second loop. Poster chrome: exhibition labels, edition numbers, a plausible museum identity.",
+    "palette": "Swiss trinity: paper #f2f0eb, black #1a1a1a, red #e63329. Poster 2 alone may add cobalt #2b4bd7. No gradients anywhere — flat color and motion only.",
+    "typography": "Archivo (tight variable range standing in for Helvetica) with obsessive grid discipline; exhibition labels in 11px tracked caps.",
+    "techniques": [
+      "six independent rAF choreographies with shared timing utilities",
+      "scroll-snap horizontal gallery with poster-index HUD",
+      "wave-interference dot grid math (poster 2)",
+      "easing as the entire aesthetic — every poster's character IS its easing curves"
+    ],
+    "interactions": "Posters respond minimally and precisely: 'Takt' clicks advance the beat, 'Raster' ripples from cursor, 'Drift' cannot be interacted with at all (label says so — 'Bitte nicht berühren').",
+    "wow": "The discipline. Six posters, three colors, zero decoration, and each one hypnotic. 'Drift' being untouchable is the best joke on the site.",
+    "vibe_keywords": "Müller-Brockmann animated, restraint as power, tick tock"
+  },
+  {
+    "slug": "mycelium",
+    "title": "MYCELIUM — The Quiet Network",
+    "genre": "Bio-lab growth simulation / science essay",
+    "concept": "A darkened laboratory where fungal networks grow live. Core sim: hyphal tips as agents that branch, seek nutrients (attractor points), anastomose (fuse when close), rendered as fine glowing filaments on canvas with growth pulses traveling along established paths. The page is a science essay about mycorrhizal networks; each section's petri dish demonstrates its topic — nutrient trading (pulses flow between 'trees'), network resilience (click to sever, watch it reroute), communication (a wave of signal propagating). UV-lab aesthetic: everything glows faintly against near-black, with a UV lamp cursor halo.",
+    "palette": "Petri-dark #07080a, hyphae in pale bioluminescent #d8f5e8 with signal pulses in UV violet #9f6bff and nutrient amber #ffc86b. Chrome text in cool lab grey #9aa3ad.",
+    "typography": "Sora (headings) + Fragment Mono (specimen labels: 'CULTURE 07 — DAY 12'). Body in Inter Tight for long-read comfort.",
+    "techniques": [
+      "agent-based hyphal growth (branch probability, tropism toward attractors, anastomosis)",
+      "signal-pulse pathfinding along the grown graph",
+      "additive-glow canvas rendering with trail persistence",
+      "IntersectionObserver-gated sims (each dish grows when seen, pauses when not)"
+    ],
+    "interactions": "Sever filaments with a click-drag scalpel and watch rerouting; drop a nutrient with double-click; a 'time-lapse' toggle runs growth at 20×.",
+    "wow": "Severing the network and watching it heal — the essay's thesis made touchable.",
+    "vibe_keywords": "quiet intelligence, UV glow, the forest underneath"
+  },
+  {
+    "slug": "tourbillon",
+    "title": "Tourbillon — Maison de l'Heure",
+    "genre": "Luxury horology maison",
+    "concept": "A watchmaker's site whose hero is a working skeleton movement built in SVG: mainspring barrel, gear train with CORRECT ratios (each wheel's rotation derived from the real train: barrel→center→third→fourth→escape), a balance wheel oscillating at visible 2.5Hz with its hairspring breathing, and a pallet fork ticking. The movement runs on real time — the hands show the visitor's actual time. Deep-zoom sections isolate each component with editorial explanation, the full movement blurring cinematically behind. Guilloché backgrounds: procedural engine-turned patterns (SVG rosettes) shimmer subtly on scroll.",
+    "palette": "Midnight lacquer #0e1220, rhodium silver gradients #c8ccd4→#8a8f99, rose gold #d4a373→#b07d4f for the balance and accents, one deep burgundy strap section #3d1520.",
+    "typography": "Cormorant Garamond (maison display, light weights, big sizes) + Jost (technical labels, geometric like dial print). Numerals get tabular lining in specs.",
+    "techniques": [
+      "SVG gear system with mathematically correct rotation ratios driven by one master clock",
+      "balance-wheel physics animation (sinusoidal with proper amplitude/frequency)",
+      "procedural guilloché pattern generator (rose-engine curves)",
+      "scroll-driven cinematic zoom with depth-of-field (blur + scale on layered groups)"
+    ],
+    "interactions": "Hover any wheel to see its name and tooth count, and the rest of the train dims; a crown can be dragged to 'wind' — speeding the balance briefly.",
+    "wow": "Realizing the movement shows YOUR time and every gear ratio is horologically correct (the guide proves it with the math).",
+    "vibe_keywords": "micro-mechanics, patience, light on polished metal"
+  },
+  {
+    "slug": "outrun",
+    "title": "Outrun",
+    "genre": "Riviera racing poster and arcade game",
+    "concept": "A 1961 Mediterranean grand prix told as a flat-colour travel poster, with a playable coast road and a three-station radio.",
+    "palette": "Cream #fff8e6, racing red #d93521, sun yellow #f7b733, sea #0c6c93, ink #14213a.",
+    "typography": "Barlow Condensed italic 800, hand-built wordmark.",
+    "techniques": [
+      "SVG poster animation",
+      "pseudo-3D road",
+      "Web Audio synthesis"
+    ],
+    "interactions": "Arrow keys or touch to drive, radio dial, local high scores.",
+    "wow": "The poster turns out to be a place you can drive.",
+    "vibe_keywords": "noon, holiday, speed"
+  },
+  {
+    "slug": "fruteria",
+    "title": "Frutería",
+    "genre": "Corner fruit shop with a working scale",
+    "concept": "Twelve procedurally drawn fruits, each on its own colour. Throw them on a physical scale, watch the needle swing, and a receipt prints what is on the pan. There is no cart: the pan is the cart.",
+    "palette": "Shop pink #ffb8d2, awning red #f23d2e, cream, aubergine ink #2a1230, and twelve tile colours chosen per fruit.",
+    "typography": "Bagel Fat One, Figtree, DM Mono for the receipt.",
+    "techniques": [
+      "circle physics at 120 Hz",
+      "Path2D fruit",
+      "spring dial",
+      "CSS mask awning"
+    ],
+    "interactions": "Click or drag fruit onto the pan, lift it off again, pay and tear the receipt. Season calendar.",
+    "wow": "Dropping a watermelon on a pile of cherries.",
+    "vibe_keywords": "market, bounce, appetite"
+  }
+]

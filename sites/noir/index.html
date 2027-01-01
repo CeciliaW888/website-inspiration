@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Meridian — Picture Palace, MCMXXIX</title>
+<meta name="description" content="A 1929 art-deco picture palace restored as a website: gilded linework, a marquee of failing bulbs, film grain, and a projector beam you switch on yourself.">
+<meta property="og:title" content="The Meridian — Picture Palace, MCMXXIX">
+<meta property="og:description" content="Pull the switch. The house lights go down, and the grain becomes visible in the beam.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0d0a08">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0a08'/%3E%3Cg stroke='%23c9a44a' stroke-width='1.3' fill='none' stroke-linecap='round'%3E%3Cpath d='M16 25V7M16 25L7 11M16 25L25 11M16 25L4 18M16 25L28 18'/%3E%3Cpath d='M5 26h22'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Limelight&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="grain" aria-hidden="true"></canvas>
+<div id="housedark" aria-hidden="true"></div>
+
+<a class="skip" href="#programme">Skip to the programme</a>
+
+<header class="topbar">
+  <a class="monogram" href="#top" aria-label="The Meridian, home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 30V13l9 12 9-12v17"/><path d="M5 34h30"/><path d="M20 9V5M13.5 10.5 11.8 7.2M26.5 10.5 28.2 7.2"/></g></svg>
+  </a>
+  <nav aria-label="Primary">
+    <a href="#programme">Programme</a>
+    <a href="#auditorium">Auditorium</a>
+    <a href="#house">The House</a>
+    <a href="#boxoffice">Box Office</a>
+  </nav>
+  <button id="switch" class="switch" type="button" aria-pressed="false">
+    <span class="switch-label">House Lights</span>
+    <span class="switch-plate" aria-hidden="true">
+      <span class="switch-lever"></span>
+    </span>
+    <span class="sr">Toggle the house lights</span>
+  </button>
+</header>
+
+<main id="top">
+
+  <!-- ─────────────────────────  FACADE  ───────────────────────── -->
+  <section class="facade" aria-labelledby="facade-h">
+    <svg class="fan" viewBox="0 0 1400 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="facade-inner">
+      <p class="eyebrow">Reopening · Fourteenth of September</p>
+
+      <div class="marquee">
+        <svg class="marquee-frame" viewBox="0 0 900 420" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="bulbs" aria-hidden="true"></div>
+        <div class="marquee-inner">
+          <p class="strip">Now Showing · Continuous Performance</p>
+          <h1 id="facade-h">The Meridian</h1>
+          <p class="strip strip-b">Picture Palace &nbsp;·&nbsp; Anno MCMXXIX</p>
+        </div>
+      </div>
+
+      <p class="lede">Twelve hundred lamps, one carbon arc, and a plaster ceiling painted to look
+        like weather. The Meridian has been dark since 1968. Tonight the gilding is lit again.</p>
+
+      <div class="facade-links">
+        <a class="rule-link" href="#auditorium">Take a seat in the auditorium</a>
+        <a class="rule-link" href="#programme">Tonight’s programme</a>
+      </div>
+    </div>
+    <p class="scroll-cue" aria-hidden="true">Descend</p>
+  </section>
+
+  <!-- ────────────────────────  PROGRAMME  ─────────────────────── -->
+  <section class="programme" id="programme" aria-labelledby="prog-h">
+    <div class="section-head">
+      <p class="label">One · The Programme</p>
+      <h2 id="prog-h">Four features in&nbsp;repertory</h2>
+      <p class="intro">Struck from nitrate-safe duplicates and run on the original Simplex heads.
+        Reels change on the cue dot; you will see it in the top right corner if you are watching for it.</p>
+      <svg class="rule" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+
+    <ul class="posters">
+      <li class="poster" data-seed="1930">
+        <div class="poster-plate" tabindex="0">
+          <svg class="poster-art" viewBox="0 0 300 420" aria-hidden="true"></svg>
+          <span class="poster-vignette" aria-hidden="true"></span>
+          <h3>The Gilded&nbsp;Hour</h3>
+        </div>
+        <p class="poster-meta">1931 · 94 min · Sandoval</p>
+        <p class="poster-line">A jewel thief falls for the detective assigned to lose her.</p>
+      </li>
+      <li class="poster" data-seed="1936">
+        <div class="poster-plate" tabindex="0">
+          <svg class="poster-art" viewBox="0 0 300 420" aria-hidden="true"></svg>
+          <span class="poster-vignette" aria-hidden="true"></span>
+          <h3>Smoke Over Harbour&nbsp;Nine</h3>
+        </div>
+        <p class="poster-meta">1934 · 81 min · Ostrow</p>
+        <p class="poster-line">Two brothers, one manifest, and a customs officer who cannot be bought.</p>
+      </li>
+      <li class="poster" data-seed="1931">
+        <div class="poster-plate" tabindex="0">
+          <svg class="poster-art" viewBox="0 0 300 420" aria-hidden="true"></svg>
+          <span class="poster-vignette" aria-hidden="true"></span>
+          <h3>The Sleepwalker’s&nbsp;Waltz</h3>
+        </div>
+        <p class="poster-meta">1929 · 76 min · Bellamy</p>
+        <p class="poster-line">She dances only at night, and only for an audience that has already gone.</p>
+      </li>
+      <li class="poster" data-seed="1937">
+        <div class="poster-plate" tabindex="0">
+          <svg class="poster-art" viewBox="0 0 300 420" aria-hidden="true"></svg>
+          <span class="poster-vignette" aria-hidden="true"></span>
+          <h3>Orchids for a&nbsp;Liar</h3>
+        </div>
+        <p class="poster-meta">1937 · 88 min · Vance</p>
+        <p class="poster-line">Every bouquet arrives with a name he has already learned to deny.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ───────────────────────  AUDITORIUM  ─────────────────────── -->
+  <section class="auditorium" id="auditorium" aria-labelledby="aud-h">
+    <div class="aud-copy">
+      <p class="label">Two · The Auditorium</p>
+      <h2 id="aud-h">Pull the switch</h2>
+      <p class="intro">The chandeliers go down on a slow four-count — the interval the architect
+        thought a person needed in order to stop talking. Then the arc strikes, and the grain
+        that has been on this page all along becomes visible in the beam.</p>
+    </div>
+
+    <div class="stage">
+      <canvas class="beam" aria-hidden="true"></canvas>
+      <div class="booth" aria-hidden="true">
+        <p class="booth-label">Projection</p>
+        <svg viewBox="0 0 220 60"><g fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M2 58h216M12 58V26h44v32M164 58V26h44v32"/>
+          <rect x="86" y="18" width="48" height="26"/><path d="M96 18V8h28v10M110 44v14"/>
+        </g></svg>
+      </div>
+      <div class="screen-wrap">
+        <svg class="proscenium" viewBox="0 0 900 560" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="screen">
+          <canvas class="leader"></canvas>
+        </div>
+        <p class="screen-caption">Feature presentation — <em>The Gilded Hour</em></p>
+      </div>
+      <svg class="seats" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────  THE HOUSE  ────────────────────── -->
+  <section class="house" id="house" aria-labelledby="house-h">
+    <div class="house-text">
+      <p class="label">Three · The House</p>
+      <h2 id="house-h">Gold leaf, not bronze&nbsp;paint</h2>
+      <p>Built in 1929 by Arden &amp; Voss for a syndicate that folded eight months after the
+        opening night, The Meridian was the last house on the northern circuit to be finished in
+        genuine leaf. Twenty-three carat, laid over red bole, burnished by hand along every
+        chevron of the proscenium — which is the reason the room still looks warm under tungsten
+        while its contemporaries went the colour of a cold coin.</p>
+      <p>The ornament is not decoration in the modern sense. Every fan, every stepped arch, every
+        run of chevrons was cut to a standard module and repeated: an ornament factory in plaster,
+        machine logic wearing evening dress. We have rebuilt it here the same way — from
+        parameters rather than pictures. Nothing on this page is a photograph.</p>
+      <p class="pull">“A picture palace is a machine for forgetting the street.”<span>— Elise Voss, 1931</span></p>
+    </div>
+    <div class="facts-frame-wrap">
+      <svg class="facts-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <dl class="facts">
+        <div><dt>Opened</dt><dd>14 September 1929</dd></div>
+        <div><dt>Seats</dt><dd>1,842 — stalls, circle, upper</dd></div>
+        <div><dt>Proscenium</dt><dd>17.4 metres</dd></div>
+        <div><dt>Gilding</dt><dd>23 ct leaf over red bole</dd></div>
+        <div><dt>Projection</dt><dd>Simplex E-7, carbon arc</dd></div>
+        <div><dt>Dark</dt><dd>1968 — 2026</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ────────────────────────  BOX OFFICE  ────────────────────── -->
+  <section class="boxoffice" id="boxoffice" aria-labelledby="box-h">
+    <div class="section-head">
+      <p class="label">Four · The Box Office</p>
+      <h2 id="box-h">Admission is one ticket, torn&nbsp;once</h2>
+      <p class="intro">The long half goes into the brass bin by the door. The stub is yours, and
+        the girl on the door has been doing this for so long that she tears without looking.</p>
+    </div>
+
+    <div class="ticket-stage">
+      <svg class="ticket" viewBox="0 0 640 230" role="img" aria-label="A perforated admission ticket for The Meridian, stalls, row F, seat 12"></svg>
+      <div class="ticket-actions">
+        <button id="tear" class="rule-link btn" type="button">Tear the ticket</button>
+        <p class="ticket-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-mark" aria-hidden="true">
+    <svg viewBox="0 0 120 40"><g fill="none" stroke="currentColor" stroke-width="1"></g></svg>
+  </div>
+  <p class="foot-line">The Meridian · Picture Palace · Continuous performance from two o’clock</p>
+  <p class="credit">Designed &amp; built end-to-end by Claude (Fable 5) — part of a 20-site
+    autonomous design experiment. <a href="/guide/">Read the guide</a>.</p>
+</footer>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
