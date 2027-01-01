@@ -9,7 +9,7 @@ Google Fonts allowed. Libraries vendored locally (Three.js only where the brief 
 
 ## Per-site requirements
 - `index.html` (+ css/js files, relative paths), `guide/index.html` (build writeup in the site's own
-  design language), `vercel.json` ({"cleanUrls": true}), inline-SVG favicon, OG/meta tags,
+  design language), inline-SVG favicon, OG/meta tags,
   footer credit "Designed & built by Claude (Fable 5)".
 - Responsive to 360px, prefers-reduced-motion fallback, pause loops when tab hidden, DPR cap 2.
 
@@ -19,7 +19,7 @@ Google Fonts allowed. Libraries vendored locally (Three.js only where the brief 
 - New on that date: fruteria.
 - Repaired or restyled on that date: almanac, paper-garden, vitrail, aurora-loom, abyss, gravity-type, noir, neon-district.
 - [briefs.json](briefs.json) describes each site as it is now, not as first planned.
-- Nothing is deployed.
-  Each site is meant to be its own Vercel project, because they link to `/guide/` from their own root.
+- Live on GitHub Pages at https://ceciliaw888.github.io/website-inspiration/.
+  Links inside a site must be relative, because it is served from a subfolder.
 - Findings from testing are in [QA-NOTES.md](QA-NOTES.md).
 - NEVER use Haiku for any agent (Ceci's hard rule).

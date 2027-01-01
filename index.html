@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website inspiration</title>
+<meta name="description" content="Twenty small websites, each with its own look: what’s good about each one and where to use it.">
+<meta property="og:title" content="Website inspiration">
+<meta property="og:description" content="Twenty small websites, each with its own look: what’s good about each one and where to use it.">
+<meta property="og:image" content="https://ceciliaw888.github.io/website-inspiration/docs/sites.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h16v16H0z' fill='%23ff4d00'/%3E%3Cpath d='M16 0h16v16H16z' fill='%23ffc933'/%3E%3Cpath d='M0 16h16v16H0z' fill='%231f6a8f'/%3E%3Cpath d='M16 16h16v16H16z' fill='%23f2a7c3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* The pictures are loud and all different, so the page around them stays white and quiet. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: #191919; font: 400 1.125rem/1.45 'Familjen Grotesk', system-ui, sans-serif; padding: 0 clamp(18px, 4vw, 64px) 64px; }
+h1, h2, p, ul { margin: 0; padding: 0; } a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid #1f4fd8; outline-offset: 4px; }
+nav { display: flex; gap: 28px; padding: 14px 0; } nav a { min-height: 44px; display: inline-flex; align-items: center; }
+header { display: grid; grid-template-columns: 1fr minmax(260px, 400px); gap: 24px 48px; align-items: end; padding: clamp(20px, 5vw, 64px) 0 clamp(28px, 4vw, 52px); }
+h1 { font: 600 clamp(3rem, 9vw, 8.5rem)/.9 'Familjen Grotesk', system-ui, sans-serif; letter-spacing: -.045em; text-wrap: balance; }
+label { display: block; margin-bottom: 8px; }
+input { width: 100%; height: 56px; padding: 0 16px; font: inherit; color: inherit; background: #fff; border: 2px solid #191919; border-radius: 0; } input::placeholder { color: #6a6a6a; }
+ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 4.5vw, 68px) clamp(18px, 2.4vw, 36px); }
+li[hidden] { display: none; }
+img { display: block; width: 100%; height: auto; outline: 1px solid #0000001a; outline-offset: -1px; }
+li > a:first-child { display: block; text-decoration: none; } li > a:first-child:hover h2 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+h2 { font: 600 1.7rem/1.1 'Familjen Grotesk', system-ui, sans-serif; letter-spacing: -.02em; margin: 16px 0 6px; }
+.use { margin-top: 2px; color: #4a4a4a; } .use b { font-weight: 600; color: #191919; }
+.guide { display: inline-flex; align-items: center; min-height: 44px; }
+#none { font-size: 1.4rem; } #none[hidden] { display: none; } button { font: inherit; color: inherit; background: none; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.note { margin-top: clamp(48px, 7vw, 96px); padding-top: 24px; border-top: 2px solid #191919; max-width: none; } .note p { max-width: 60ch; } .note p + p { margin-top: 10px; }
+@media (max-width: 1000px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { header, ul { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a href="https://ceciliaw888.github.io/library/">Ceci’s library</a><a href="https://github.com/CeciliaW888/website-inspiration">Code on GitHub</a></nav>
+<header>
+<h1>Website inspiration</h1>
+<div><label for="q">What are you making?</label><input id="q" type="search" placeholder="Try shop, music or maps" autocomplete="off"></div>
+</header>
+<main>
+<ul id="list">
+<li data-find="deep-sea vertical journey pressure, awe, the dark is a place"><a href="sites/abyss/"><img src="docs/shots/abyss.webp" width="960" height="600" alt=""><h2>Abyss</h2></a><p>Scrolling is the journey.</p><p class="use"><b>Use it for</b> timelines, &quot;how deep does it go&quot; stories.</p><a class="guide" href="sites/abyss/guide/">How Abyss is made</a></li>
+<li data-find="data-art editorial about sunlight observatory plate, tufte elegance, the poetry of accurate things"><a href="sites/almanac/"><img src="docs/shots/almanac.webp" width="960" height="600" alt=""><h2>Almanac</h2></a><p>Charts that feel like a printed book.</p><p class="use"><b>Use it for</b> data stories, annual reports.</p><a class="guide" href="sites/almanac/guide/">How Almanac is made</a></li>
+<li data-find="fictional arctic aurora observatory polar night, silk curtains of light, scientific romance"><a href="sites/aurora-loom/"><img src="docs/shots/aurora-loom.webp" width="960" height="600" alt=""><h2>Aurora Loom</h2></a><p>One slider changes the whole mood.</p><p class="use"><b>Use it for</b> atmospheric launches, music, travel.</p><a class="guide" href="sites/aurora-loom/guide/">How Aurora Loom is made</a></li>
+<li data-find="generative flow-field art gallery silk, smoke, the machine as brush"><a href="sites/bloom-engine/"><img src="docs/shots/bloom-engine.webp" width="960" height="600" alt=""><h2>Bloom Engine</h2></a><p>Random colours that always work together.</p><p class="use"><b>Use it for</b> art tools, unique covers.</p><a class="guide" href="sites/bloom-engine/guide/">How Bloom Engine is made</a></li>
+<li data-find="brutalist type foundry letterpress violence, swiss punk, no decoration only structure"><a href="sites/foundry/"><img src="docs/shots/foundry.webp" width="960" height="600" alt=""><h2>Foundry</h2></a><p>Huge type, three colours.</p><p class="use"><b>Use it for</b> agencies, bold brands.</p><a class="guide" href="sites/foundry/guide/">How Foundry is made</a></li>
+<li data-find="corner fruit shop with a working scale market, bounce, appetite"><a href="sites/fruteria/"><img src="docs/shots/fruteria.webp" width="960" height="600" alt=""><h2>Frutería</h2></a><p>The product is the interface.</p><p class="use"><b>Use it for</b> food, shops, children’s products.</p><a class="guide" href="sites/fruteria/guide/">How Frutería is made</a></li>
+<li data-find="variable-font specimen / typography playground swiss playground, physical type, tactile"><a href="sites/gravity-type/"><img src="docs/shots/gravity-type.webp" width="960" height="600" alt="" loading="lazy"><h2>Gravity</h2></a><p>One word and one colour fill the screen.</p><p class="use"><b>Use it for</b> campaigns, events, font launches.</p><a class="guide" href="sites/gravity-type/guide/">How Gravity is made</a></li>
+<li data-find="blue-and-green landscape handscroll mineral pigment, silk, slowness"><a href="sites/ink-echo/"><img src="docs/shots/ink-echo.webp" width="960" height="600" alt="" loading="lazy"><h2>Ink Echo</h2></a><p>A long sideways picture.</p><p class="use"><b>Use it for</b> museums, heritage, Chinese culture.</p><a class="guide" href="sites/ink-echo/guide/">How Ink Echo is made</a></li>
+<li data-find="origami that really folds poster, play, exactness"><a href="sites/kami/"><img src="docs/shots/kami.webp" width="960" height="600" alt="" loading="lazy"><h2>Kami</h2></a><p>Scrolling teaches a step at a time.</p><p class="use"><b>Use it for</b> tutorials, instructions, onboarding.</p><a class="guide" href="sites/kami/guide/">How Kami is made</a></li>
+<li data-find="swiss kinetic poster exhibition müller-brockmann animated, restraint as power, tick tock"><a href="sites/kinetik/"><img src="docs/shots/kinetik.webp" width="960" height="600" alt="" loading="lazy"><h2>Kinetik</h2></a><p>Strict rules, one idea per screen.</p><p class="use"><b>Use it for</b> exhibitions, portfolios.</p><a class="guide" href="sites/kinetik/guide/">How Kinetik is made</a></li>
+<li data-find="interactive retro terminal os wargames, tactile latency, machines with presence"><a href="sites/mainframe/"><img src="docs/shots/mainframe.webp" width="960" height="600" alt="" loading="lazy"><h2>Mainframe</h2></a><p>The whole site is a character.</p><p class="use"><b>Use it for</b> developer tools, hidden extras.</p><a class="guide" href="sites/mainframe/guide/">How Mainframe is made</a></li>
+<li data-find="bio-lab growth simulation / science essay quiet intelligence, uv glow, the forest underneath"><a href="sites/mycelium/"><img src="docs/shots/mycelium.webp" width="960" height="600" alt="" loading="lazy"><h2>Mycelium</h2></a><p>You test the essay’s argument yourself.</p><p class="use"><b>Use it for</b> science writing, explainers.</p><a class="guide" href="sites/mycelium/guide/">How Mycelium is made</a></li>
+<li data-find="css-only 3d isometric night city blade-runner cozy, miniature diorama, technical flex"><a href="sites/neon-district/"><img src="docs/shots/neon-district.webp" width="960" height="600" alt="" loading="lazy"><h2>Neon District</h2></a><p>A 3D city without a 3D library.</p><p class="use"><b>Use it for</b> games, nightlife, tech events.</p><a class="guide" href="sites/neon-district/guide/">How Neon District is made</a></li>
+<li data-find="art-deco picture palace gilt and shadow, opening night, the glamour of machines"><a href="sites/noir/"><img src="docs/shots/noir.webp" width="960" height="600" alt="" loading="lazy"><h2>Noir</h2></a><p>The light switch changes the room.</p><p class="use"><b>Use it for</b> cinema, theatre, hotels, bars.</p><a class="guide" href="sites/noir/guide/">How Noir is made</a></li>
+<li data-find="riviera racing poster and arcade game noon, holiday, speed"><a href="sites/outrun/"><img src="docs/shots/outrun.webp" width="960" height="600" alt="" loading="lazy"><h2>Outrun</h2></a><p>A poster you can play.</p><p class="use"><b>Use it for</b> travel, motoring, summer campaigns.</p><a class="guide" href="sites/outrun/guide/">How Outrun is made</a></li>
+<li data-find="cut-paper botanical world / studio portfolio handmade, storybook depth, gentle joy"><a href="sites/paper-garden/"><img src="docs/shots/paper-garden.webp" width="960" height="600" alt="" loading="lazy"><h2>Paper Garden</h2></a><p>Gentle, with something to grow.</p><p class="use"><b>Use it for</b> children, wellbeing, gardens.</p><a class="guide" href="sites/paper-garden/guide/">How Paper Garden is made</a></li>
+<li data-find="ambient instrument, overprinted screenprint, overprint, clarity"><a href="sites/resonance/"><img src="docs/shots/resonance.webp" width="960" height="600" alt="" loading="lazy"><h2>Resonance</h2></a><p>Sound you can see, on white.</p><p class="use"><b>Use it for</b> music, audio, creative tools.</p><a class="guide" href="sites/resonance/guide/">How Resonance is made</a></li>
+<li data-find="printed planetary atlas copperplate, survey, paper"><a href="sites/terra/"><img src="docs/shots/terra.webp" width="960" height="600" alt="" loading="lazy"><h2>Terra</h2></a><p>Dense information that stays calm.</p><p class="use"><b>Use it for</b> maps, dashboards, reference pages.</p><a class="guide" href="sites/terra/guide/">How Terra is made</a></li>
+<li data-find="luxury horology maison micro-mechanics, patience, light on polished metal"><a href="sites/tourbillon/"><img src="docs/shots/tourbillon.webp" width="960" height="600" alt="" loading="lazy"><h2>Tourbillon</h2></a><p>Scrolling zooms into the details.</p><p class="use"><b>Use it for</b> luxury, engineering, product pages.</p><a class="guide" href="sites/tourbillon/guide/">How Tourbillon is made</a></li>
+<li data-find="generative stained-glass atelier transmitted light, sacred geometry, jewel dark"><a href="sites/vitrail/"><img src="docs/shots/vitrail.webp" width="960" height="600" alt="" loading="lazy"><h2>Vitrail</h2></a><p>One object, lit beautifully.</p><p class="use"><b>Use it for</b> craft, jewellery, galleries.</p><a class="guide" href="sites/vitrail/guide/">How Vitrail is made</a></li>
+</ul>
+<p id="none" role="status" hidden>Nothing matches that yet. <button type="button" id="all">Show all twenty</button></p>
+<div class="note"><p>Abyss, Mainframe and Neon District are for mood more than reading. Avoid them for long text, or for anything people need to do quickly.</p><p>The sites are fictional. They were designed and built with Claude.</p></div>
+</main>
+<script>
+const q = document.getElementById('q'), none = document.getElementById('none');
+const items = [...document.querySelectorAll('#list li')].map(el => [el, (el.textContent + ' ' + el.dataset.find).toLowerCase()]);
+function filter() {
+  const words = q.value.toLowerCase().split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/s$/, '') : w);
+  let shown = 0;
+  for (const [el, text] of items) { const ok = words.every(w => text.includes(w)); el.hidden = !ok; shown += ok; }
+  none.hidden = shown > 0;
+}
+q.addEventListener('input', filter);
+document.getElementById('all').addEventListener('click', () => { q.value = ''; filter(); q.focus(); });
+filter();
+</script>
+</body>
+</html>
