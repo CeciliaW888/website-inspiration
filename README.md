@@ -8,9 +8,13 @@ The sites are fictional and were designed and built with Claude.
 The pictures are drawn in code, so there are no photos or image files in any site.
 No two share the same layout idea.
 
-## See them
+### **[Open the gallery →](https://ceciliaw888.github.io/website-inspiration/)**
 
-**[Open the gallery](https://ceciliaw888.github.io/website-inspiration/)**
+```text
+https://ceciliaw888.github.io/website-inspiration/
+```
+
+## See them
 
 Type what you're making, such as "shop" or "music", to narrow the list.
 Every site has a guide that explains how it was made.
